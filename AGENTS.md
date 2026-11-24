@@ -1,0 +1,148 @@
+# AGENTS.md
+
+Instructions for AI coding agents. This file is the single source of rules for this
+repo: `CLAUDE.md` only imports it, and Codex and Antigravity read it directly.
+
+Abdy Remote Desktop controls a Windows laptop from an Android phone while the phone,
+the laptop and the home server may all be on different networks. It is a university
+Mobile Programming project built by one person.
+
+## Read first
+
+| File | Read it when |
+| :--- | :--- |
+| [docs/prd.md](docs/prd.md) | Always. Requirements (FR, NFR), decisions (K), risks (R), security model |
+| [docs/roadmap.md](docs/roadmap.md) | Always. Task list (T) and what is in progress |
+| [docs/crd-analizi.md](docs/crd-analizi.md) | Working on UI, or on anything compared with Chrome Remote Desktop |
+
+Docs are in Turkish because the class and the instructor read them. Cite IDs (FR-22,
+K-04, T-015) in branches, commits, PRs and code comments where they help.
+
+## Current state
+
+There is no code yet. T-003 creates the workspace and must fill in the Commands table
+and the Repo map below. Don't document a command that hasn't been run.
+
+## Working across agents
+
+Claude Code, Codex and Antigravity all work here. They don't share chats or memory, so
+the repo is the only shared memory.
+
+1. **Start.** Run `git status`, `git fetch` and `git branch -r`. Another agent may have
+   left uncommitted work; don't revert or reformat changes you didn't make.
+2. **Pick one task.** Use the task the user names, otherwise the first `yapılacak` task
+   in the roadmap whose dependencies are `bitti`. One task per session.
+3. **Claim it.** Work on the branch `t-015-short-name`. A remote branch with that task
+   number means it is taken. Only push when the user has asked for it, so if you can't
+   push, tell the user which task you are holding.
+4. **Isolate.** Two agents never share a working tree. Use a git worktree per task and
+   don't run two tasks that touch the same package at once. `packages/protocol` changes
+   go alone and merge first.
+5. **Stay in scope.** Build what the task's FR acceptance criteria say. Put anything
+   else you notice in the PR under "Follow-ups".
+6. **Verify.** See Checking your work. Paste real output in the PR, never a claim.
+7. **Hand off.** The PR description is the handoff. Use these headings: `Task`,
+   `What changed`, `How it was verified`, `Not done or not verified`, `Follow-ups`.
+   Work stopped midway goes in a draft PR with the same headings.
+8. **Cross-review.** A different agent from the author reviews each PR against the FR
+   criteria and the security model. The reviewer reports; the author fixes.
+9. **Merge.** Only the user merges. The PR that finishes a task also sets its status to
+   `bitti` in the roadmap.
+
+### Who may decide what
+
+| Change | Rule |
+| :--- | :--- |
+| Implementation detail inside one package | Agent decides, notes it in the PR |
+| New dependency, message type or table | Agent proposes in the PR with the reason |
+| Anything in PRD section 10 (K), security model, scope or priorities | Ask the user first, then update the PRD in the same PR |
+
+If code and docs disagree, stop and ask which one is right. Don't silently fix either.
+
+### Keeping this file useful
+
+- If the next agent needs to know something, put it here, in the docs or in a code
+  comment. Personal preferences and machine details stay in your own tool's config.
+- `CLAUDE.md` must keep importing this file with `@AGENTS.md` and hold nothing else.
+- Keep this file under 200 lines and 24,000 bytes, the smallest limit among the agents.
+- When a package needs its own rules, add `AGENTS.md` in its folder plus a `CLAUDE.md`
+  containing only `@AGENTS.md`.
+
+## Repo map
+
+Planned layout (K-06). Update it as folders appear.
+
+| Path | Holds | Exists |
+| :--- | :--- | :--- |
+| `docs/` | PRD, roadmap, analysis, weekly reports, screenshots | Yes |
+| `apps/mobile/` | Flutter Android client | T-003 |
+| `apps/host/` | Flutter Windows host | T-003 |
+| `apps/server/` | Dart server: registration, presence, signaling, sync | T-003 |
+| `packages/protocol/` | Shared messages, signing, versioning. No Flutter imports | T-003 |
+| `packages/rtc/` | Shared WebRTC session wrapper for mobile and host | T-015 |
+| `infra/` | Docker Compose, Tailscale Serve config, backups | T-012 |
+
+## Commands
+
+To be filled in by T-003 after each command has been run once.
+
+## Rules that protect the user
+
+This app gives full control of a computer. Don't weaken these without being asked to.
+
+- **Nothing on the public internet.** The server is reachable only inside the tailnet.
+  No Tailscale Funnel, no port forwarding, no public TURN (K-03).
+- **The server is not trusted with control.** Session descriptions are signed end to end
+  with device keys exchanged by QR. The server relays; it can't impersonate a device.
+- **Media and files never pass through the server** (K-04), unless the R-01 fallback has
+  been approved in the PRD.
+- **The host always shows an active session.** The indicator can't be turned off, and
+  one click ends the session.
+- **Pairing is short-lived and confirmed.** 120 seconds, single use, approved on the host.
+- **No free-form shell execution.** Macros are key sequences or apps on the host's allow
+  list.
+- **File writes are confined.** Fixed target folder, sanitized names, no `..` or absolute
+  paths, no overwriting.
+- **Never log input.** No keystrokes, clipboard contents, file contents, keys or tokens
+  in logs, crash reports or test fixtures.
+- **No telemetry.** The apps contact only the user's own server, their paired devices,
+  and the operating system services a feature needs, such as speech recognition.
+
+## Code
+
+- Dart everywhere, strict analysis, no `dynamic` outside JSON decoding boundaries.
+- `packages/protocol` is the only place message shapes are defined. Every message has an
+  encode/decode round-trip test and a rejection test.
+- Platform calls (camera, sensors, `SendInput`, capture, Keystore) sit behind interfaces,
+  so logic can be tested without a device.
+- Pointer movement goes on the unreliable channel; clicks and keys on the reliable one.
+  Never mix them (PRD 7.2).
+- Text input goes as Unicode, not key codes, so Turkish characters survive. Test with
+  `ğüşıİöç`.
+- User-facing strings live in the localization files, Turkish first, then English.
+- Code, comments, commits and PRs are in English. Comments explain why, not what.
+- Pin dependency versions. A new dependency must be maintained and must not phone home.
+- Package APIs change often. Check the current pub.dev docs instead of relying on memory.
+
+## Checking your work
+
+- Run the format, analyze and test commands before calling anything done.
+- If it touches UI, run the app, look at it in portrait, landscape, light and dark, and
+  attach screenshots.
+- If it touches capture, input or networking, test on a real phone and laptop. If you
+  can't, write "not verified on device" in the PR.
+- Compare network changes on the same Wi-Fi and on different networks.
+- Security rules need a test that shows the bad input being rejected.
+
+## Screenshots and data
+
+Mask email addresses, tailnet names, device names and tokens before adding an image. The
+instructor and other students may see this repo.
+
+## Git
+
+- Commit or push only when asked. `main` stays releasable; work goes through PRs.
+- Short imperative subjects with the task ID: `T-014: show offline hosts from SQLite`.
+- Never commit `.env`, keys, keystores, build output, or local agent files such as
+  `CLAUDE.local.md`.
+- Don't rewrite history that has been pushed.
