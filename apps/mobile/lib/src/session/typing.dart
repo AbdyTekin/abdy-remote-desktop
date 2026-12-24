@@ -52,7 +52,14 @@ class TypingValue {
   final String text;
   final int cursor;
 
-  bool get isEmpty => text == padding && cursor == padding.length;
+  TypingValue inserting(String inserted) =>
+      TypingValue(text.replaceRange(cursor, cursor, inserted), cursor + inserted.length);
+
+  /// Without the character in front of the cursor.
+  TypingValue deleting() {
+    final before = text.substring(0, cursor).characters.skipLast(1).toString();
+    return TypingValue('$before${text.substring(cursor)}', before.length);
+  }
 
   @override
   bool operator ==(Object other) =>

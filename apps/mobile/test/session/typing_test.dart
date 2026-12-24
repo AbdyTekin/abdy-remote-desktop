@@ -121,6 +121,12 @@ void main() {
     }
   });
 
+  test('keys that bypass the keyboard are mirrored', () {
+    expect(const TypingValue('kod 👩‍💻!', 9).deleting(), const TypingValue('kod !', 4));
+    expect(const TypingValue('ac', 1).inserting('b'), const TypingValue('abc', 2));
+    expect(const TypingValue('', 0).deleting(), const TypingValue('', 0));
+  });
+
   test('keys for shortcuts', () {
     expect(keyForCharacter('c'), RemoteKey.c);
     expect(keyForCharacter('Z'), RemoteKey.z);

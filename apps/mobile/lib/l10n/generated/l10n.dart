@@ -1434,7 +1434,7 @@ abstract class L10n {
   /// No description provided for @pairDeclinedText.
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de istek reddedildi. Yanlışlıkla olduysa yeni bir kodla yeniden dene.'**
+  /// **'PC\'de istek reddedildi ya da şu an bir uzaktan oturum sürüyor. Yeni bir kodla yeniden dene.'**
   String get pairDeclinedText;
 
   /// No description provided for @pairDeclinedTitle.

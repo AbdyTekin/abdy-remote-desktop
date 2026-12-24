@@ -1,3 +1,4 @@
+import 'package:ard_mobile/src/app/app.dart';
 import 'package:ard_mobile/src/data/macro.dart';
 import 'package:ard_mobile/src/data/shortcut_layout.dart';
 import 'package:ard_mobile/src/data/synced_repository.dart';
@@ -41,6 +42,13 @@ void main() {
       await app.settle();
       expect(find.text('Bu kodla bekleyen PC yok'), findsOneWidget);
       expect(find.text('0000-0000-0000'), findsOneWidget);
+
+      // Coming back starts afresh.
+      Navigator.of(TestApp.navigator).pop();
+      await tester.pump();
+      app.container.read(routerProvider).push('/pair/manual').ignore();
+      await app.settle();
+      expect(find.text('Bu kodla bekleyen PC yok'), findsNothing);
     });
 
     testWidgets('the camera page handles foreign codes and refusals', (tester) async {

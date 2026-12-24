@@ -1,4 +1,4 @@
-import 'package:ard_protocol/ard_protocol.dart' show KeyStroke, RemoteKey;
+import 'package:ard_protocol/ard_protocol.dart' show KeyCombo, KeyStroke, RemoteKey;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +26,7 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
   static const int _maxLength = 400;
 
   final FocusNode _focus = FocusNode(debugLabel: 'remote keyboard');
-  final Set<LogicalKeyboardKey> _held = {};
+  final Set<RemoteKey> _heldModifiers = {};
   TextInputConnection? _connection;
   TypingValue _value = TypingValue.empty;
   bool _wasVisible = false;
@@ -165,44 +165,62 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
   @override
   void showAutocorrectionPromptRect(int start, int end) {}
 
-  // Hardware keyboard.
+  // Keys: from a hardware keyboard, but also Backspace of some on-screen keyboards.
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final key = remoteKeyFor(event.logicalKey) ?? _shortcutKey(event);
-    if (event is KeyUpEvent) {
-      if (!_held.remove(event.logicalKey)) return KeyEventResult.ignored;
-      if (key != null) _desk.session.send(KeyStroke(key: key, down: false));
+    if (key != null && key.isModifier) {
+      _onModifier(event, key);
       return KeyEventResult.handled;
     }
+    if (event is KeyUpEvent) {
+      return key != null ? KeyEventResult.handled : KeyEventResult.ignored;
+    }
     if (key != null) {
-      _held.add(event.logicalKey);
-      _desk.session.send(KeyStroke(key: key, down: true));
+      // A complete press for each event. If the release got lost on its way, a key that was
+      // only pressed would stay down on the PC.
+      _desk.session.send(KeyCombo(_desk.modifiers.combine([key])));
+      _mirror(key);
       return KeyEventResult.handled;
     }
     final text = event.character;
     if (text == null || text.isEmpty || text.codeUnitAt(0) < 0x20) return KeyEventResult.ignored;
     _desk.input.type([TypeText(text)]);
+    _setValue(_value.inserting(text));
     return KeyEventResult.handled;
+  }
+
+  void _onModifier(KeyEvent event, RemoteKey key) {
+    if (event is KeyDownEvent && _heldModifiers.add(key)) {
+      _desk.session.send(KeyStroke(key: key, down: true));
+    } else if (event is KeyUpEvent && _heldModifiers.remove(key)) {
+      _desk.session.send(KeyStroke(key: key, down: false));
+    }
   }
 
   /// With Ctrl, Alt or Win held, a letter is a shortcut and not text.
   RemoteKey? _shortcutKey(KeyEvent event) {
-    if (_held.contains(event.logicalKey)) return keyForCharacter(event.logicalKey.keyLabel);
-    final keyboard = HardwareKeyboard.instance;
-    final isShortcut =
-        keyboard.isControlPressed ||
-        keyboard.isMetaPressed ||
-        _held.contains(LogicalKeyboardKey.altLeft);
+    final isShortcut = _heldModifiers.any((key) => key != RemoteKey.shift);
     return isShortcut ? keyForCharacter(event.logicalKey.keyLabel) : null;
   }
 
-  /// A key whose release never arrives would repeat on the PC for ever.
+  /// Keeps the on-screen keyboard's idea of the text right. It doesn't see keys that were
+  /// handled here, and would otherwise correct words that are no longer there.
+  void _mirror(RemoteKey key) =>
+      _setValue(key == RemoteKey.backspace ? _value.deleting() : TypingValue.empty);
+
+  void _setValue(TypingValue value) {
+    final next = value.cursor < 2 ? TypingValue.empty : value;
+    if (next == _value) return;
+    _value = next;
+    _push();
+  }
+
   void _releaseHeld() {
-    for (final logical in _held) {
-      final key = remoteKeyFor(logical) ?? keyForCharacter(logical.keyLabel);
-      if (key != null) _desk.session.send(KeyStroke(key: key, down: false));
+    for (final key in _heldModifiers) {
+      _desk.session.send(KeyStroke(key: key, down: false));
     }
-    _held.clear();
+    _heldModifiers.clear();
   }
 
   @override

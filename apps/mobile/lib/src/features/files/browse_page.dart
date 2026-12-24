@@ -60,7 +60,14 @@ class _BrowsePageState extends ConsumerState<BrowsePage> {
     try {
       _lease.retry();
       final session = await _lease.usable();
-      final answer = await session.ask((ref) => ListFolder(ref: ref, path: path.join('/')));
+      Future<ControlMessage> list() =>
+          session.ask((ref) => ListFolder(ref: ref, path: path.join('/')));
+      var answer = await list();
+      if (answer case ActionResult(code: 'busy')) {
+        // The PC reads one folder at a time and may still be busy with the last one.
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        answer = await list();
+      }
       if (answer is FolderListing) {
         listing = answer;
       } else {

@@ -30,6 +30,10 @@ class _ManualPairPageState extends ConsumerState<ManualPairPage> {
     // Whoever adds a second PC uses the same server.
     final known = ref.read(hostsProvider).value?.firstOrNull;
     if (known != null) _server.text = known.server;
+    // A provider can't be changed while the page is being built.
+    Future.microtask(() {
+      if (mounted) ref.read(pairingControllerProvider.notifier).open();
+    });
   }
 
   @override

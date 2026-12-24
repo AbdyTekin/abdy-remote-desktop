@@ -275,7 +275,10 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
   }
 
   Widget _body(String name) {
-    final problem = _status.problem;
+    // Removed on this phone, for example while a link on the home-screen widget still exists.
+    final isUnknown =
+        ref.watch(hostsProvider).hasValue && ref.watch(hostProvider(widget.hostId)) == null;
+    final problem = isUnknown ? SessionProblem.notPaired : _status.problem;
     if (problem != null) {
       return SessionProblemView(
         key: const ValueKey('problem'),

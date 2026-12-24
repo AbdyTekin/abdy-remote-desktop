@@ -763,7 +763,7 @@ class L10nEn extends L10n {
 
   @override
   String get pairDeclinedText =>
-      'The request was declined on the PC. If that was a mistake, try again with a new code.';
+      'The request was declined on the PC, or a remote session is running there. Try again with a new code.';
 
   @override
   String get pairDeclinedTitle => 'Request declined';

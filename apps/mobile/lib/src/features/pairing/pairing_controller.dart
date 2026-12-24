@@ -45,6 +45,12 @@ class PairingController extends Notifier<PairingState> {
     return const PairingIdle();
   }
 
+  /// Forgets the result of an earlier attempt when a page is opened again before Riverpod
+  /// has thrown the old state away.
+  void open() {
+    if (state is! PairingBusy) reset();
+  }
+
   void reset() {
     _cancelled?.complete();
     _cancelled = null;

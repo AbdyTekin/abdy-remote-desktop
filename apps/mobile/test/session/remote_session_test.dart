@@ -35,7 +35,7 @@ void main() {
   setUp(() async {
     // The offer must arrive before the channels open, as with a real host.
     host = await testHost()
-      ..delay = const Duration(milliseconds: 4);
+      ..delay = const Duration(milliseconds: 15);
     signaling = FakeSignaling(identity: await DeviceIdentity.generate(), hosts: [host]);
     addTearDown(signaling.dispose);
   });

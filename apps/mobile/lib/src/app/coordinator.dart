@@ -30,6 +30,11 @@ class AppCoordinator extends ConsumerStatefulWidget {
 class _AppCoordinatorState extends ConsumerState<AppCoordinator> with WidgetsBindingObserver {
   final List<StreamSubscription<void>> _subscriptions = [];
   late final SystemBridge _system = ref.read(systemBridgeProvider);
+
+  /// Android doesn't freeze an app that was away for less than this.
+  static const Duration _healthyAbsence = Duration(seconds: 8);
+
+  DateTime? _leftAt;
   Timer? _widgetTimer;
   String? _lastWidget;
 
@@ -61,8 +66,17 @@ class _AppCoordinatorState extends ConsumerState<AppCoordinator> with WidgetsBin
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) _leftAt = DateTime.now();
     if (state != AppLifecycleState.resumed) return;
-    ref.read(serverDirectoryProvider).retry();
+    final left = _leftAt;
+    _leftAt = null;
+    final directory = ref.read(serverDirectoryProvider);
+    if (left != null && DateTime.now().difference(left) >= _healthyAbsence) {
+      unawaited(directory.reconnect());
+    } else {
+      // Glancing at a notification is no reason to drop a working connection.
+      directory.retry();
+    }
     unawaited(_handleRequests());
   }
 

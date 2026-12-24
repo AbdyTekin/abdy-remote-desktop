@@ -216,15 +216,25 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await app.settle(2);
-      expect(_sent(app), [
-        'text k',
-        'ctrl down',
-        'c down',
-        'c up',
-        'ctrl up',
-        'arrowLeft down',
-        'arrowLeft up',
-      ]);
+      expect(_sent(app), ['text k', 'ctrl down', 'c', 'ctrl up', 'arrowLeft']);
+    });
+
+    testWidgets('Backspace that comes as a key keeps both texts equal', (tester) async {
+      final app = await openSession(tester);
+      await app.tap(_tool('Klavye'));
+      final base = tester.testTextInput.editingState!['text']! as String;
+      TextEditingValue value(String text) => TextEditingValue(
+        text: '$base$text',
+        selection: TextSelection.collapsed(offset: base.length + text.length),
+      );
+      await edit(app, value('evet'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await app.settle(2);
+      expect(tester.testTextInput.editingState!['text'], '${base}eve');
+      app.host.received.clear();
+      // The keyboard now corrects the word it was told about.
+      await edit(app, value('evi'));
+      expect(_sent(app), ['backspace', 'text i']);
     });
   });
 

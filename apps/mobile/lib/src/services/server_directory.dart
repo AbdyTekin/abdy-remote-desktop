@@ -135,9 +135,14 @@ class ServerDirectory {
     }
   }
 
+  /// Replaces every connection, because one that looks alive may be dead: after a change of
+  /// network, or after Android has frozen the app in the background.
+  ///
+  /// A server that is part of a pairing is left out. The answer of the PC would be lost with
+  /// the connection, and pings notice within seconds if it really is dead.
   Future<void> reconnect() async {
-    for (final port in _ports.values.toList()) {
-      await port.reconnect();
+    for (final MapEntry(:key, :value) in _ports.entries.toList()) {
+      _pairingWith.contains(key) ? value.retryNow() : await value.reconnect();
     }
   }
 

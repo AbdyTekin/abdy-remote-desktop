@@ -224,7 +224,7 @@
   "pairBadServerTitle": "The server address can't be read",
   "pairConnectingText": "This usually takes a few seconds.",
   "pairConnectingTitle": "Connecting to the server",
-  "pairDeclinedText": "The request was declined on the PC. If that was a mistake, try again with a new code.",
+  "pairDeclinedText": "The request was declined on the PC, or a remote session is running there. Try again with a new code.",
   "pairDeclinedTitle": "Request declined",
   "pairDoneText": "The computer is now in your list. You can connect with one tap.",
   "pairDoneTitle": "{name} is paired",

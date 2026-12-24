@@ -750,7 +750,7 @@ class L10nTr extends L10n {
 
   @override
   String get pairDeclinedText =>
-      'PC\'de istek reddedildi. Yanlışlıkla olduysa yeni bir kodla yeniden dene.';
+      'PC\'de istek reddedildi ya da şu an bir uzaktan oturum sürüyor. Yeni bir kodla yeniden dene.';
 
   @override
   String get pairDeclinedTitle => 'İstek reddedildi';

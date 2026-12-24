@@ -415,7 +415,7 @@
   "pairBadServerTitle": "Sunucu adresi okunamadı",
   "pairConnectingText": "Bu genellikle birkaç saniye sürer.",
   "pairConnectingTitle": "Sunucuya bağlanılıyor",
-  "pairDeclinedText": "PC'de istek reddedildi. Yanlışlıkla olduysa yeni bir kodla yeniden dene.",
+  "pairDeclinedText": "PC'de istek reddedildi ya da şu an bir uzaktan oturum sürüyor. Yeni bir kodla yeniden dene.",
   "pairDeclinedTitle": "İstek reddedildi",
   "pairDoneText": "Bilgisayar artık listende. Bir dokunuşla bağlanabilirsin.",
   "pairDoneTitle": "{name} eşleşti",
