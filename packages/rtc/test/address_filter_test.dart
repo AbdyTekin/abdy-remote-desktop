@@ -84,4 +84,13 @@ void main() {
     expect(lines, containsAll(['a=fmtp:111 minptime=10', 'a=fmtp:97 apt=96', '']));
     expect(withStartBitrate('v=0'), 'v=0');
   });
+
+  test('plain http is limited to private addresses', () {
+    for (final ok in ['https://a.ts.net', 'http://10.0.2.2:8080', 'http://localhost:8080']) {
+      expect(isServerUrlAllowed(Uri.parse(ok)), isTrue, reason: ok);
+    }
+    for (final bad in ['http://a.ts.net', 'http://8.8.8.8', 'ftp://10.0.0.1']) {
+      expect(isServerUrlAllowed(Uri.parse(bad)), isFalse, reason: bad);
+    }
+  });
 }

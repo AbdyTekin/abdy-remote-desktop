@@ -51,3 +51,9 @@ ConnectionKind classifyConnection(String? localAddress, String? remoteAddress) {
   if (known.isEmpty) return ConnectionKind.unknown;
   return known.any(isTailscaleAddress) ? ConnectionKind.tailscale : ConnectionKind.local;
 }
+
+/// Unencrypted `http` is only accepted for a private address, for the local demo server.
+/// Everything else must use `https`, which Tailscale Serve provides.
+bool isServerUrlAllowed(Uri url) =>
+    url.isScheme('https') ||
+    (url.isScheme('http') && (url.host == 'localhost' || isPrivateAddress(url.host)));
