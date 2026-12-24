@@ -32,8 +32,8 @@ verebilirsiniz. Vermezseniz ilk açılışta log'da bir giriş bağlantısı ç�
 
 TrueNAS 24.10 veya üstü gerekir (uygulamalar Docker Compose ile çalışır).
 
-1. **İmaj erişimi.** İmajı `server-image` GitHub Actions iş akışı üretir. Depo private olduğu için
-   paket de private başlar. İki seçenek var:
+1. **İmaj erişimi.** İmajı `server-image` GitHub Actions iş akışı üretir. Yeni bir GHCR paketi
+   private başlar. İki seçenek var:
    - GitHub'da paketin sayfasında **Package settings > Change visibility > Public**. İmajda yalnızca
      derlenmiş sunucu bulunur; anahtar ya da ayar bulunmaz.
    - Ya da TrueNAS'ta **Apps > Configuration > Sign-in to a Docker registry**: adres

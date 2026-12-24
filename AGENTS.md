@@ -157,7 +157,8 @@ This app gives full control of a computer. Don't weaken these without being aske
 ## Screenshots and data
 
 Mask email addresses, tailnet names, device names and tokens before adding an image. The
-instructor and other students may see this repo.
+repo is public. The same goes for code, docs, commits and PRs: no tailnet names, no addresses
+of the user's devices.
 
 ## Git
 
