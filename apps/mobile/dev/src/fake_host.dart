@@ -44,6 +44,9 @@ class FakeHost {
   /// Set to refuse the next pairing with this code.
   String? pairingRejection;
   Duration delay = const Duration(milliseconds: 350);
+
+  /// Time for each piece of a file in the preview, so that the progress can be seen.
+  Duration chunkDelay = const Duration(milliseconds: 3);
   List<AllowedApp> apps = const [
     AllowedApp(id: 'browser', name: 'Tarayıcı'),
     AllowedApp(id: 'slides', name: 'Sunum'),
@@ -483,6 +486,7 @@ class FakePeerLink implements PeerLink {
     await Future<void>.delayed(host.delay);
     for (var offset = 0; offset < bytes.length; offset += kFileChunkSize) {
       final end = math.min(bytes.length, offset + kFileChunkSize);
+      if (isLive) await Future<void>.delayed(host.chunkDelay);
       _onFileChunk(
         FileChunk(transfer: 1, offset: offset, data: Uint8List.sublistView(bytes, offset, end)),
       );
@@ -496,7 +500,7 @@ class FakePeerLink implements PeerLink {
     final file = _incoming[chunk.transfer];
     if (file == null) return;
     // Makes progress visible in the preview.
-    if (isLive) await Future<void>.delayed(const Duration(milliseconds: 3));
+    if (isLive) await Future<void>.delayed(host.chunkDelay);
     file.bytes.add(chunk.data);
     _onFileMessage(FileProgress(transfer: chunk.transfer, received: file.bytes.length));
   }

@@ -270,3 +270,14 @@ void showMessage(BuildContext context, String text, {SnackBarAction? action}) {
     ..clearSnackBars()
     ..showSnackBar(SnackBar(content: Text(text), action: action, persist: false));
 }
+
+/// How a list row looks while it is being dragged to another place.
+Widget liftedRow(Widget child, int index, Animation<double> animation) => Builder(
+  builder: (context) => Material(
+    elevation: 4,
+    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+    borderRadius: BorderRadius.circular(Corners.tile),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  ),
+);

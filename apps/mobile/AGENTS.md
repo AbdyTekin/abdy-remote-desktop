@@ -25,6 +25,7 @@ matters in this folder. All commands run from `apps/mobile`.
 | After changing a table | raise `schemaVersion`, then `dart run drift_dev make-migrations`, fill in the step, delete the generated `migration_test.dart` and extend `test/data/migration_test.dart` |
 | Regenerate the texts | `flutter gen-l10n` (also runs with every build) |
 | Every screen with made-up data | `flutter run -t dev/preview_main.dart` |
+| The same for recording videos: only PC and server made up, smooth | `flutter run --profile -t dev/preview_main.dart --dart-define=ANDROID=true` |
 | Real server and WebRTC without a PC | `flutter run -t dev/loopback_main.dart --dart-define=ARD_SERVER=http://10.0.2.2:8080` |
 
 Both `dev` programs listen for commands, which makes them usable from a script:
@@ -67,6 +68,10 @@ Both `dev` programs listen for commands, which makes them usable from a script:
   1.4 s in a profile build. Measure only profile or release builds.
 - The emulator crashes when the keyboard opens unless it runs with
   `-gpu host -feature -Vulkan`.
+- The emulator's frame rate drops from 60 to about 20 after an hour or two. Restart it
+  before judging animations or recording.
+- While a foreground service detaches, Android posts its last notification once more. The
+  result of a transfer therefore goes through the service (`TransferService.stop`).
 - Gboard sends Backspace as a key event and not as a text change. `RemoteKeyboard` has to
   mirror it, otherwise autocorrect deletes too much on the PC.
 - `retryNow()` does nothing while the connection looks alive. Use

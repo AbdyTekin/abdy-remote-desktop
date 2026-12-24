@@ -419,6 +419,11 @@ class _StepList extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       buildDefaultDragHandles: false,
+      // The gap below a step belongs to its row, so a shadow around the row would be too tall.
+      proxyDecorator: (child, _, _) => Transform.scale(
+        scale: 1.03,
+        child: Material(type: MaterialType.transparency, child: child),
+      ),
       itemCount: steps.length,
       onReorderItem: onReorder,
       itemBuilder: (context, index) {
