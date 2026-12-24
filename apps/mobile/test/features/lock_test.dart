@@ -101,6 +101,20 @@ void main() {
       });
     }
 
+    testWidgets('waits even if the return is reported before the lock has heard of it', (
+      tester,
+    ) async {
+      final app = await start(tester);
+      app
+        ..leave()
+        ..elapsed += minutes
+        ..system.requests = [RunMacroRequest(hostId: app.host.id, macroId: 'm')]
+        ..lifecycle([AppLifecycleState.resumed]);
+      await app.settle(40);
+      expect(find.text('Kilitli'), findsOneWidget);
+      expect(macros(app), isEmpty);
+    });
+
     testWidgets('waits in the background even before the lock is due', (tester) async {
       final app = await start(tester);
       app
