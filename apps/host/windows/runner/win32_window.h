@@ -36,6 +36,10 @@ class Win32Window {
   // |Show| is called. Returns true if the window was created successfully.
   bool Create(const std::wstring& title, const Point& origin, const Size& size);
 
+  // Creates the window in the middle of the primary monitor's work area, never larger
+  // than that area. |size| is in logical pixels.
+  bool CreateCentered(const std::wstring& title, const Size& size);
+
   // Show the current window. Returns true if the window was successfully shown.
   bool Show();
 
