@@ -6,6 +6,10 @@ class ServerLimits {
     this.maxFrameBytes = 256 * 1024,
     this.maxBodyBytes = 1024 * 1024,
     this.helloTimeout = const Duration(seconds: 10),
+    this.loginTimeout = const Duration(seconds: 8),
+    this.databasePatience = const Duration(seconds: 3),
+    this.maxQueuedBytes = 512 * 1024,
+    this.maxQueuedFrames = 512,
     this.pingInterval = const Duration(seconds: 4),
     this.maxConnections = 256,
     this.maxUnauthenticated = 64,
@@ -25,6 +29,17 @@ class ServerLimits {
   final int maxFrameBytes;
   final int maxBodyBytes;
   final Duration helloTimeout;
+
+  /// Longest answer to a login. Clients give up after 10 seconds and would then know
+  /// nothing about the reason.
+  final Duration loginTimeout;
+
+  /// How long a request waits for its turn at the database before it is refused.
+  final Duration databasePatience;
+
+  /// Frames of one connection that may wait while an earlier one is being handled.
+  final int maxQueuedBytes;
+  final int maxQueuedFrames;
 
   /// A dead peer is noticed after at most two intervals: one until the next ping and one
   /// waiting for the pong. FR-03 allows 10 seconds, so 4 leaves room for delivery.

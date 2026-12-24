@@ -127,7 +127,7 @@ Kamera (FR-01) ve biyometri (FR-05) de bu başlığın parçasıdır.
 | :--- | :--- | :--- | :--- |
 | FR-60 | P0 | Telefonda SQLite | Cihazlar, oturumlar, ayarlar; sunucu kapalıyken liste açılır. |
 | FR-61 | P0 | Uzak sunucu depolama | Cihaz, eşleşme, durum ve oturum kayıtları PostgreSQL'de. |
-| FR-62 | P1 | Senkronizasyon | Kısayol ve makrolar sunucuya yedeklenir; yeni telefonda geri gelir. |
+| FR-62 | P1 | Senkronizasyon | Kısayol ve makrolar sunucuya yedeklenir; yeni telefonda geri gelir. Yeni telefon bunları bir kez gösterip onay ister, hepsi tek dokunuşla eklenebilir. |
 | FR-63 | P1 | Oturum geçmişi | Süre, bağlantı türü ve ortalama gecikmeyle listelenir. |
 
 ## 6. Fonksiyonel olmayan gereksinimler
@@ -210,7 +210,7 @@ Bilinmeyen `v` reddedilir; bilinmeyen `type` yok sayılıp kaydedilir.
 
 | SQLite (telefon) | PostgreSQL (sunucu) |
 | :--- | :--- |
-| `hosts`, `session_logs`, `shortcut_layouts`, `macros`, `transfers`, `settings`, `sync_queue` | `devices`, `pairings`, `presence`, `session_logs`, `sync_items` |
+| `hosts`, `session_logs`, `shortcut_layouts`, `macros`, `transfers`, `settings`, `sync_queue`, `restored_items`, `sync_versions` | `devices`, `pairings`, `presence`, `session_logs`, `sync_items` |
 
 Özel anahtarlar SQLite'ta değil, Android Keystore destekli güvenli depodadır.
 
@@ -223,8 +223,10 @@ Bu uygulama bir bilgisayarın tam denetimini verir; güvenlik özellik değil ö
 | İnternetten saldırı | Sunucu yalnızca tailnet'e açık (Tailscale Serve). Funnel ve port yönlendirme yok. |
 | Tailnet'teki başka cihaz | Her istek eşleşmiş cihazın Ed25519 anahtarıyla imzalı. |
 | Ele geçirilmiş sunucu araya girer | SDP ve içindeki DTLS parmak izi uçtan uca imzalı; karşı tarafın açık anahtarı QR ile yüz yüze alınır. |
+| Ele geçirilmiş sunucu yedekteki makroları ya da kısayolları değiştirir, siler, yenisini ekler veya eski bir sürümü geri getirir | Telefon her kaydı cihaz anahtarıyla imzalar; imza bilgisayarı, türü, kimliği, zamanı, silinme durumunu ve içeriği kapsar. Yalnızca kendi imzası olan ve bildiği son sürümden eski olmayan kayıt doğrudan uygulanır. Diğerleri "yedekten geldi" diye ayrı durur; kullanıcı adımlarını görüp onaylamadan çalışmaz, telefondaki kaydı değiştirmez ve silmez. |
 | Eşleştirme kodunun çalınması | 120 sn ömür, tek kullanım, host'ta onay penceresi. |
-| Çalınan telefon | Biyometrik kilit, host'tan ve sunucudan tek tıkla iptal. |
+| Çalınan telefon | Biyometrik kilit, host'tan ve sunucudan tek tıkla iptal. Kilitliyken tuş ve pano gönderilmez; widget'tan istenen makro kilit açılana kadar bekler. Kilit süresi saat değiştirilerek uzatılamaz. |
+| Bağlı telefonun kendi yetkisini artırması | Oturum sürerken host'ta eşleştirme başlatılamaz ve onaylanamaz; izinler (uygulamalar, klasörler, pano) değiştirilemez. Bağlı telefon host penceresindeki düğmelere de basabildiği için önce oturum bitirilir. |
 | Gizli izleme | Oturum süresince host'ta görünür gösterge; kapatılamaz. |
 | Dosya yoluyla yazma | Hedef klasör sabit, dosya adı temizlenir, `..` ve mutlak yol reddedilir, var olan dosyanın üstüne yazılmaz. |
 | Makro kötüye kullanımı | Yalnızca host'ta tanımlı izin listesi. |
@@ -238,10 +240,10 @@ Sürümler 24 Kasım 2026'da pub.dev ve Flutter sürüm listesinden okundu; T-00
 | :--- | :--- |
 | SDK | Flutter 3.50.1, Dart 3.14.0 |
 | Gerçek zamanlı | flutter_webrtc 1.6.3 (Windows ekran yakalama desteği var; 1.5.0'dan beri sistem sesi de var) |
-| Durum, gezinme | flutter_riverpod 3.5.0, go_router 18.1.4 |
-| Yerel veri | drift 2.35.4 (SQLite), flutter_secure_storage 11.2.0 |
-| Cihaz | mobile_scanner 7.5.0, local_auth 3.0.2, sensors_plus 7.1.1, speech_to_text 7.5.0, receive_sharing_intent 1.9.0, flutter_local_notifications 23.0.4, home_widget 0.10.0 |
-| Host | win32 6.4.0 (`SendInput`), tray_manager 0.9.1, launch_at_startup 0.5.1 |
+| Durum, gezinme | flutter_riverpod 3.5.0, go_router 18.2.1 |
+| Yerel veri | drift 2.36.0 (SQLite), flutter_secure_storage 11.2.0 |
+| Cihaz | mobile_scanner 7.5.1, local_auth 3.0.4, sensors_plus 7.1.1, speech_to_text 7.5.0; paylaşım menüsü, dosya okuma ve yazma, aktarım bildirimi ve widget Kotlin ile |
+| Host | win32 6.4.0 (`SendInput`), qr 3.0.2; tepsi simgesi, oturum çubuğu ve pano C++ runner içinde |
 | Sunucu | shelf 1.4.3, shelf_web_socket 3.0.0, PostgreSQL 17, Docker Compose |
 | Kripto | cryptography 2.9.0 (Ed25519) |
 | Ağ | Tailscale Personal planı: altı kullanıcıya kadar ücretsiz, ticari olmayan kullanım ([kaynak](https://tailscale.com/pricing)) |

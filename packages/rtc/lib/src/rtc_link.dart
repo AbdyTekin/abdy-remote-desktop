@@ -17,6 +17,30 @@ enum LinkState {
   closed,
 }
 
+/// Size of [text] in UTF-8 without encoding it.
+int utf8Length(String text) {
+  var length = text.length;
+  for (var i = 0; i < text.length; i++) {
+    final unit = text.codeUnitAt(i);
+    if (unit < 0x80) continue;
+    // Each half of a surrogate pair counts two of the pair's four bytes.
+    length += unit < 0x800 || (unit & 0xF800) == 0xD800 ? 1 : 2;
+  }
+  return length;
+}
+
+/// State of a link after it has answered an offer.
+///
+/// An ICE restart doesn't have to interrupt the connection: when the old path still works,
+/// WebRTC stays connected and reports no change. Waiting for one would leave the link
+/// reconnecting until it gives up. If the path is broken after all, WebRTC reports that a
+/// moment later and the search starts again.
+LinkState stateAfterAnswer(LinkState state, RTCPeerConnectionState? connection) =>
+    state == LinkState.reconnecting &&
+        connection == RTCPeerConnectionState.RTCPeerConnectionStateConnected
+    ? LinkState.connected
+    : state;
+
 /// Must run once before the first renderer or connection. Showing each frame as soon as
 /// it is decoded removes about 35 ms of buffering, which matters more here than smoothness.
 Future<void> initializeWebRtc() => WebRTC.initialize(options: {'zeroPlayoutDelay': true});
@@ -64,6 +88,10 @@ class RtcLink {
   Timer? _restartTimer;
   DateTime? _brokenSince;
   bool _hasRemoteDescription = false;
+
+  /// True while the client doesn't know about the newest media, because the offer for it
+  /// couldn't be delivered.
+  bool _offerPending = false;
   Future<void> _signalQueue = Future.value();
   LinkState _state = LinkState.connecting;
 
@@ -132,22 +160,34 @@ class RtcLink {
   }
 
   Future<void> _sendOffer({required bool restart}) async {
+    _offerPending = true;
     final description = await _pc.createOffer({if (restart) 'iceRestart': true});
     await _pc.setLocalDescription(description);
     await _sendSignal(
       SessionDescription.offer(sessionId: sessionId, sdp: filterSdp(description.sdp ?? '')),
     );
+    _offerPending = false;
+  }
+
+  /// Host: repeats an offer that couldn't be sent. Call it when signaling is back.
+  Future<void> resendPendingOffer() => _enqueue('offer', () async {
+    if (_state != LinkState.closed && _offerPending) await _sendOffer(restart: false);
+  });
+
+  /// Runs [action] after all signals and offers before it, so two offers can't be prepared
+  /// at once. The caller gets the error; the queue goes on.
+  Future<void> _enqueue(String name, Future<void> Function() action) {
+    final result = _signalQueue.then((_) => action());
+    _signalQueue = result.catchError((Object error) {
+      debugPrint('$name failed: ${error.runtimeType}');
+    });
+    return result;
   }
 
   /// Feeds a verified envelope of this session. Messages are handled one at a time so a
   /// candidate can't overtake the description it belongs to.
-  Future<void> handleSignal(Envelope envelope) {
-    final result = _signalQueue.then((_) => _handleSignal(envelope));
-    _signalQueue = result.catchError((Object error) {
-      debugPrint('signal ${envelope.type} failed: ${error.runtimeType}');
-    });
-    return result;
-  }
+  Future<void> handleSignal(Envelope envelope) =>
+      _enqueue('signal ${envelope.type}', () => _handleSignal(envelope));
 
   Future<void> _handleSignal(Envelope envelope) async {
     if (_state == LinkState.closed) return;
@@ -160,6 +200,10 @@ class RtcLink {
         await _sendSignal(
           SessionDescription.answer(sessionId: sessionId, sdp: filterSdp(answer.sdp ?? '')),
         );
+        if (stateAfterAnswer(_state, _pc.connectionState) != _state) {
+          _stopReconnecting();
+          _setState(LinkState.connected);
+        }
       case SignalType.sessionAnswer when isHost:
         final answer = SessionDescription.fromJson(envelope.reader, isOffer: false);
         await _setRemote(withStartBitrate(answer.sdp), 'answer');
@@ -305,8 +349,11 @@ class RtcLink {
     await _channels['file']!.send(RTCDataChannelMessage.fromBinary(chunk.encode()));
   }
 
+  /// Largest message both ends accept. libwebrtc closes the channel on a longer one.
+  static const int maxMessageBytes = 256 * 1024;
+
   bool _sendText(String label, String text) {
-    if (!_isOpen(label)) return false;
+    if (!_isOpen(label) || utf8Length(text) > maxMessageBytes) return false;
     unawaited(_channels[label]!.send(RTCDataChannelMessage(text)));
     return true;
   }
@@ -341,6 +388,34 @@ class RtcLink {
 
   /// Host: swaps the captured monitor inside the running session (FR-13).
   Future<void> replaceVideoTrack(MediaStreamTrack track) async => _videoSender?.replaceTrack(track);
+
+  /// Host: starts, replaces or, with null, silences system sound (FR-14).
+  ///
+  /// The first track needs a new offer, because an audio section that is negotiated in
+  /// advance would delay every session. Later changes don't. [stream] is the stream of the
+  /// screen, so that the client gets both tracks together.
+  ///
+  /// When this throws, the track isn't used and can be disposed. The place for sound may
+  /// already exist then; the client hears about it with [resendPendingOffer].
+  Future<void> setAudioTrack(MediaStreamTrack? track, {MediaStream? stream}) {
+    assert(isHost, 'only the host sends media');
+    return _enqueue('audio track', () async {
+      if (_state == LinkState.closed) throw const ProtocolException('channel_closed');
+      final sender = _audioSender;
+      try {
+        if (sender != null) {
+          await sender.replaceTrack(track);
+        } else if (track != null && stream != null) {
+          _audioSender = await _pc.addTrack(track, stream);
+          _offerPending = true;
+        }
+        if (track != null && _offerPending) await _sendOffer(restart: false);
+      } on Object {
+        await _audioSender?.replaceTrack(null);
+        rethrow;
+      }
+    });
+  }
 
   bool get hasAudio => _audioSender != null;
 

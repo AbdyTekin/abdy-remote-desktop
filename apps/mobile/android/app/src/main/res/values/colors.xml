@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#0F5E52</color>
+    <!-- The same surfaces as ardTheme, so nothing flashes while the app starts. -->
+    <color name="surface">#F3F5F0</color>
+    <color name="on_surface">#16211F</color>
+    <color name="on_surface_soft">#43524E</color>
+    <color name="accent">#0F5E52</color>
+    <color name="on_accent">#F3F5F0</color>
+    <color name="offline">#B9C5BD</color>
 </resources>

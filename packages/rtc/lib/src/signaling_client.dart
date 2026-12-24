@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io' show WebSocket;
 import 'dart:math';
 
 import 'package:ard_protocol/ard_protocol.dart';
 import 'package:flutter/foundation.dart';
+import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 enum SignalingStatus { offline, connecting, online }
@@ -18,14 +20,30 @@ class SignalingClient {
     required DevicePublicKey? Function(String deviceId) keyFor,
     this.macAddresses = const [],
     ReplayGuard? replayGuard,
+    Duration pingInterval = defaultPingInterval,
     WebSocketChannel Function(Uri uri)? connect,
-  }) : _connect = connect ?? WebSocketChannel.connect,
+  }) : _connect =
+           connect ??
+           ((uri) => IOWebSocketChannel(
+             WebSocket.connect(
+               '$uri',
+               maxPayloadLength: _maxFrameBytes,
+             ).then((socket) => socket..pingInterval = pingInterval).timeout(_connectTimeout),
+           )),
        _verifier = EnvelopeVerifier(
          selfAddress: identity.deviceId,
          keyFor: keyFor,
          replayGuard: replayGuard,
        );
 
+  /// A connection that died without a word, for example during sleep, is noticed when a
+  /// ping stays unanswered: after at most two intervals and a few seconds for closing.
+  static const Duration defaultPingInterval = Duration(seconds: 5);
+
+  /// [Envelope.decode] refuses longer messages too, but only after they were received
+  /// completely. A UTF-16 unit needs up to three bytes.
+  static const int _maxFrameBytes = 3 * 256 * 1024;
+  static const Duration _connectTimeout = Duration(seconds: 8);
   static const Duration _handshakeTimeout = Duration(seconds: 10);
   static const Duration _maxBackoff = Duration(seconds: 15);
 
@@ -85,6 +103,16 @@ class SignalingClient {
     if (!_running || _status != SignalingStatus.offline) return;
     _attempt = 0;
     _retryTimer?.cancel();
+    _open();
+  }
+
+  /// Replaces the connection, whatever its state. For moments when the old one is probably
+  /// dead but nobody has noticed: after sleep, or when the network has changed.
+  void reconnect() {
+    if (!_running) return;
+    _attempt = 0;
+    _retryTimer?.cancel();
+    unawaited(_drop());
     _open();
   }
 

@@ -1,16 +1,22 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:ui';
 
-void main() {
-  runApp(const MainApp());
-}
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+import 'src/app/bootstrap.dart';
+import 'src/app/providers.dart';
+import 'src/ui/host_app.dart';
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final runtime = await createRuntime();
+  // A stray error in one feature must not take the remote connection down.
+  PlatformDispatcher.instance.onError = (error, stack) {
+    runtime.log.error('uncaught', error);
+    return true;
+  };
+  await runtime.start();
+  runApp(
+    ProviderScope(overrides: [runtimeProvider.overrideWithValue(runtime)], child: const HostApp()),
+  );
 }

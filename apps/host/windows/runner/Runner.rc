@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "dev.abdy" "\0"
-            VALUE "FileDescription", "ard_host" "\0"
+            VALUE "FileDescription", "Abdy Remote Desktop" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "ard_host" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 dev.abdy. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 dev.abdy" "\0"
             VALUE "OriginalFilename", "ard_host.exe" "\0"
-            VALUE "ProductName", "ard_host" "\0"
+            VALUE "ProductName", "Abdy Remote Desktop" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

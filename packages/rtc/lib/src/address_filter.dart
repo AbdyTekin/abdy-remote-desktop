@@ -39,11 +39,17 @@ bool isAllowedCandidate(String candidate) {
   return parts[7] == 'host' && isPrivateAddress(parts[4]);
 }
 
+final RegExp _lineBreak = RegExp(r'\r?\n');
+
+/// Lines of a session description. The standard asks for CR LF, but libwebrtc also reads
+/// plain LF, so a check that only knows CR LF could be avoided.
+List<String> sdpLines(String sdp) => sdp.split(_lineBreak);
+
 /// Removes disallowed candidates that are embedded in a session description.
-String filterSdp(String sdp) => sdp
-    .split('\r\n')
-    .where((line) => !line.startsWith('a=candidate:') || isAllowedCandidate(line))
-    .join('\r\n');
+String filterSdp(String sdp) =>
+    sdpLines(sdp)
+        .where((line) => !line.startsWith('a=candidate:') || isAllowedCandidate(line))
+        .join('\r\n');
 
 /// Tells from the selected pair which network carries the session.
 ConnectionKind classifyConnection(String? localAddress, String? remoteAddress) {
