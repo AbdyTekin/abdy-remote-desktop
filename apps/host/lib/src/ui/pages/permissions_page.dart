@@ -1,0 +1,215 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:ard_protocol/ard_protocol.dart' show newId;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+import '../../../l10n/generated/app_localizations.dart';
+import '../../app/providers.dart';
+import '../../core/host_config.dart';
+import '../../files/shared_folders.dart';
+import '../../system/app_launcher.dart';
+import '../widgets/page_frame.dart';
+
+/// What a paired phone may do. Nothing here can be changed over the network.
+class PermissionsPage extends StatelessWidget {
+  const PermissionsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = L10n.of(context);
+    return PageFrame(
+      title: texts.navPermissions,
+      subtitle: texts.permissionsBody,
+      children: const [_ClipboardAndFiles(), _SharedFolders(), _AllowedApps()],
+    );
+  }
+}
+
+class _ClipboardAndFiles extends ConsumerWidget {
+  const _ClipboardAndFiles();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = L10n.of(context);
+    final runtime = ref.watch(runtimeProvider);
+    final config = ref.watch(configProvider);
+    return Section(
+      children: [
+        SwitchRow(
+          icon: Icons.content_paste,
+          title: texts.clipboardTitle,
+          subtitle: texts.clipboardBody,
+          value: config.clipboardSync,
+          onChanged: (value) =>
+              unawaited(runtime.config.update((c) => c.copyWith(clipboardSync: value))),
+        ),
+        SectionRow(
+          icon: Icons.download_outlined,
+          title: texts.receiveTitle,
+          subtitle: '${texts.receiveBody}\n${runtime.receiveFolder}',
+          trailing: OutlinedButton(
+            onPressed: () async {
+              final path = await runtime.shell.pickFolder(texts.pickFolderReceive);
+              if (path != null) await runtime.config.update((c) => c.copyWith(receiveFolder: path));
+            },
+            child: Text(texts.changeFolder),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SharedFolders extends ConsumerWidget {
+  const _SharedFolders();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = L10n.of(context);
+    final runtime = ref.watch(runtimeProvider);
+    final folders = ref.watch(configProvider.select((config) => config.folders));
+    return Section(
+      title: texts.sharedTitle,
+      subtitle: texts.sharedBody,
+      action: OutlinedButton.icon(
+        onPressed: () async {
+          final path = await runtime.shell.pickFolder(texts.pickFolderShare);
+          if (path == null) return;
+          await runtime.config.update((config) {
+            if (config.folders.any((folder) => p.windows.equals(folder.path, path))) return config;
+            final name = shareNameFor(path, config.folders.map((folder) => folder.name));
+            return config.copyWith(
+              folders: [
+                ...config.folders,
+                SharedFolder(name: name, path: path),
+              ],
+            );
+          });
+        },
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(texts.addFolder),
+      ),
+      children: [
+        if (folders.isEmpty) EmptyRow(text: texts.sharedEmpty),
+        for (final folder in folders)
+          SectionRow(
+            icon: Icons.folder_outlined,
+            title: folder.name,
+            subtitle: folder.path,
+            trailing: _RemoveButton(
+              onPressed: () => unawaited(
+                runtime.config.update(
+                  (c) => c.copyWith(folders: [...c.folders.where((f) => f != folder)]),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _AllowedApps extends ConsumerWidget {
+  const _AllowedApps();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = L10n.of(context);
+    final runtime = ref.watch(runtimeProvider);
+    final apps = ref.watch(configProvider.select((config) => config.apps));
+    final suggestions = _suggestions(texts).where((app) => !apps.any((a) => a.id == app.id));
+
+    Future<void> add(ApprovedApp app) => runtime.config.update(
+      (c) => c.apps.any((other) => p.windows.equals(other.path, app.path))
+          ? c
+          : c.copyWith(apps: [...c.apps, app]),
+    );
+
+    return Section(
+      title: texts.appsTitle,
+      subtitle: texts.appsBody,
+      action: OutlinedButton.icon(
+        onPressed: () async {
+          final messenger = ScaffoldMessenger.of(context);
+          final path = await runtime.shell.pickApp(texts.pickApp, texts.pickAppFilter);
+          if (path == null) return;
+          if (!isProgramPath(path)) {
+            messenger.showSnackBar(SnackBar(content: Text(texts.appNotSupported)));
+            return;
+          }
+          await add(
+            ApprovedApp(id: newId(), name: p.windows.basenameWithoutExtension(path), path: path),
+          );
+        },
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(texts.addApp),
+      ),
+      children: [
+        if (apps.isEmpty) EmptyRow(text: texts.appsEmpty),
+        for (final app in apps)
+          SectionRow(
+            icon: Icons.apps,
+            title: app.name,
+            subtitle: app.path,
+            trailing: _RemoveButton(
+              onPressed: () => unawaited(
+                runtime.config.update(
+                  (c) => c.copyWith(apps: [...c.apps.where((a) => a.id != app.id)]),
+                ),
+              ),
+            ),
+          ),
+        if (suggestions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(texts.suggestions, style: Theme.of(context).textTheme.bodySmall),
+                for (final app in suggestions)
+                  ActionChip(
+                    avatar: const Icon(Icons.add, size: 16),
+                    label: Text(app.name),
+                    onPressed: () => unawaited(add(app)),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  static List<ApprovedApp> _suggestions(L10n texts) => [
+    for (final app in builtInApps(
+      windowsFolder: Platform.environment['SystemRoot'] ?? r'C:\Windows',
+    ))
+      ApprovedApp(
+        id: app.id,
+        path: app.path,
+        name: switch (app.id) {
+          'notepad' => texts.appNotepad,
+          'calculator' => texts.appCalculator,
+          'explorer' => texts.appExplorer,
+          _ => app.name,
+        },
+      ),
+  ];
+}
+
+class _RemoveButton extends StatelessWidget {
+  const _RemoveButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: L10n.of(context).remove,
+    onPressed: onPressed,
+    icon: const Icon(Icons.close, size: 18),
+  );
+}
