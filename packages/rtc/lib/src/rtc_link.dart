@@ -1,0 +1,359 @@
+import 'dart:async';
+
+import 'package:ard_protocol/ard_protocol.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+
+import 'address_filter.dart';
+import 'link_stats.dart';
+import 'quality.dart';
+
+enum LinkState {
+  connecting,
+  connected,
+
+  /// The path broke and is being rebuilt; the session is still alive (FR-07).
+  reconnecting,
+  closed,
+}
+
+/// One WebRTC connection between a client and a host, with the four data channels of
+/// PRD 7.2. The host offers because it owns the media; the client answers.
+class RtcLink {
+  RtcLink._({
+    required this.sessionId,
+    required this.isHost,
+    required Future<void> Function(SignalPayload payload) sendSignal,
+  }) : _sendSignal = sendSignal;
+
+  static Future<RtcLink> create({
+    required String sessionId,
+    required bool isHost,
+    required Future<void> Function(SignalPayload payload) sendSignal,
+  }) async {
+    final link = RtcLink._(sessionId: sessionId, isHost: isHost, sendSignal: sendSignal);
+    await link._open();
+    return link;
+  }
+
+  static const Duration _disconnectGrace = Duration(seconds: 2);
+  static const Duration _restartInterval = Duration(seconds: 3);
+
+  /// How long a broken path may stay broken before the session is given up.
+  static const Duration reconnectTimeout = Duration(seconds: 60);
+
+  final String sessionId;
+  final bool isHost;
+  final Future<void> Function(SignalPayload payload) _sendSignal;
+
+  late final RTCPeerConnection _pc;
+  final Map<String, RTCDataChannel> _channels = {};
+  final List<RTCIceCandidate> _pendingCandidates = [];
+  final Completer<void> _channelsOpen = Completer<void>();
+  final StreamController<LinkState> _states = StreamController.broadcast();
+  final StreamController<MediaStream> _remoteStreams = StreamController.broadcast();
+  final LinkStatsReader _statsReader = LinkStatsReader();
+
+  RTCRtpSender? _videoSender;
+  RTCRtpSender? _audioSender;
+  Timer? _graceTimer;
+  Timer? _restartTimer;
+  DateTime? _brokenSince;
+  bool _hasRemoteDescription = false;
+  Future<void> _signalQueue = Future.value();
+  LinkState _state = LinkState.connecting;
+
+  LinkState get state => _state;
+  Stream<LinkState> get states => _states.stream;
+  Stream<MediaStream> get remoteStreams => _remoteStreams.stream;
+
+  /// Completes when all channels can carry messages.
+  Future<void> get channelsOpen => _channelsOpen.future;
+
+  /// Called for each message; content is never logged here.
+  void Function(String text)? onControl;
+  void Function(Uint8List bytes)? onPointer;
+  void Function(String text)? onStats;
+  void Function(String text)? onFileMessage;
+  void Function(Uint8List bytes)? onFileChunk;
+
+  Future<void> _open() async {
+    // No STUN or TURN: both ends share the tailnet or the local network (K-04).
+    _pc = await createPeerConnection({
+      'iceServers': <Map<String, Object?>>[],
+      'sdpSemantics': 'unified-plan',
+      'bundlePolicy': 'max-bundle',
+      'continualGatheringPolicy': 'gather_continually',
+    });
+    _pc
+      ..onIceCandidate = _onLocalCandidate
+      ..onConnectionState = _onConnectionState
+      ..onDataChannel = _attachChannel
+      ..onTrack = (event) {
+        if (event.streams.isNotEmpty && !_remoteStreams.isClosed) {
+          _remoteStreams.add(event.streams.first);
+        }
+      };
+    if (isHost) {
+      final unreliable = RTCDataChannelInit()
+        ..ordered = false
+        ..maxRetransmits = 0;
+      final reliable = RTCDataChannelInit()..ordered = true;
+      for (final (label, init) in [
+        ('pointer', unreliable),
+        ('control', reliable),
+        ('file', reliable),
+        ('stats', unreliable),
+      ]) {
+        _attachChannel(await _pc.createDataChannel(label, init));
+      }
+    }
+  }
+
+  /// Host: adds the captured screen and sends the first offer. [stream] is null for a
+  /// data-only session.
+  Future<void> offer({MediaStream? stream}) async {
+    assert(isHost, 'only the host offers');
+    if (stream != null) {
+      for (final track in stream.getTracks()) {
+        final sender = await _pc.addTrack(track, stream);
+        if (track.kind == 'video') {
+          _videoSender = sender;
+        } else {
+          _audioSender = sender;
+        }
+      }
+    }
+    await _sendOffer(restart: false);
+  }
+
+  Future<void> _sendOffer({required bool restart}) async {
+    final description = await _pc.createOffer({if (restart) 'iceRestart': true});
+    await _pc.setLocalDescription(description);
+    await _sendSignal(
+      SessionDescription.offer(sessionId: sessionId, sdp: filterSdp(description.sdp ?? '')),
+    );
+  }
+
+  /// Feeds a verified envelope of this session. Messages are handled one at a time so a
+  /// candidate can't overtake the description it belongs to.
+  Future<void> handleSignal(Envelope envelope) {
+    final result = _signalQueue.then((_) => _handleSignal(envelope));
+    _signalQueue = result.catchError((Object error) {
+      debugPrint('signal ${envelope.type} failed: ${error.runtimeType}');
+    });
+    return result;
+  }
+
+  Future<void> _handleSignal(Envelope envelope) async {
+    if (_state == LinkState.closed) return;
+    switch (envelope.type) {
+      case SignalType.sessionOffer when !isHost:
+        final offer = SessionDescription.fromJson(envelope.reader, isOffer: true);
+        await _setRemote(offer.sdp, 'offer');
+        final answer = await _pc.createAnswer();
+        await _pc.setLocalDescription(answer);
+        await _sendSignal(
+          SessionDescription.answer(sessionId: sessionId, sdp: filterSdp(answer.sdp ?? '')),
+        );
+      case SignalType.sessionAnswer when isHost:
+        final answer = SessionDescription.fromJson(envelope.reader, isOffer: false);
+        await _setRemote(answer.sdp, 'answer');
+      case SignalType.sessionCandidate:
+        final candidate = SessionCandidate.fromJson(envelope.reader);
+        if (candidate.candidate.isEmpty || !isAllowedCandidate(candidate.candidate)) return;
+        final ice = RTCIceCandidate(candidate.candidate, candidate.sdpMid, candidate.sdpMLineIndex);
+        if (_hasRemoteDescription) {
+          await _pc.addCandidate(ice);
+        } else {
+          _pendingCandidates.add(ice);
+        }
+      case SignalType.sessionRestart when isHost:
+        await _sendOffer(restart: true);
+    }
+  }
+
+  Future<void> _setRemote(String sdp, String type) async {
+    await _pc.setRemoteDescription(RTCSessionDescription(filterSdp(sdp), type));
+    _hasRemoteDescription = true;
+    final pending = [..._pendingCandidates];
+    _pendingCandidates.clear();
+    for (final candidate in pending) {
+      await _pc.addCandidate(candidate);
+    }
+  }
+
+  void _onLocalCandidate(RTCIceCandidate candidate) {
+    final text = candidate.candidate ?? '';
+    if (text.isEmpty || !isAllowedCandidate(text)) return;
+    unawaited(
+      _sendSignal(
+        SessionCandidate(
+          sessionId: sessionId,
+          candidate: text,
+          sdpMid: candidate.sdpMid,
+          sdpMLineIndex: candidate.sdpMLineIndex,
+        ),
+      ).catchError((Object _) {}),
+    );
+  }
+
+  void _onConnectionState(RTCPeerConnectionState state) {
+    if (_state == LinkState.closed) return;
+    switch (state) {
+      case RTCPeerConnectionState.RTCPeerConnectionStateConnected:
+        _stopReconnecting();
+        _setState(LinkState.connected);
+      case RTCPeerConnectionState.RTCPeerConnectionStateDisconnected:
+        // Short gaps heal by themselves; only act when the gap persists.
+        _graceTimer ??= Timer(_disconnectGrace, startReconnecting);
+      case RTCPeerConnectionState.RTCPeerConnectionStateFailed:
+        startReconnecting();
+      default:
+        break;
+    }
+  }
+
+  /// Rebuilds the path. The client asks repeatedly because its own signaling connection
+  /// is usually coming back at the same time; the host only waits.
+  void startReconnecting() {
+    if (_state == LinkState.closed || _restartTimer != null) return;
+    _graceTimer?.cancel();
+    _graceTimer = null;
+    _brokenSince = DateTime.now();
+    _setState(LinkState.reconnecting);
+    _requestRestart();
+    _restartTimer = Timer.periodic(_restartInterval, (_) {
+      if (DateTime.now().difference(_brokenSince!) > reconnectTimeout) {
+        unawaited(close());
+      } else {
+        _requestRestart();
+      }
+    });
+  }
+
+  void _requestRestart() {
+    if (isHost) return;
+    unawaited(_sendSignal(SessionRestart(sessionId)).catchError((Object _) {}));
+  }
+
+  void _stopReconnecting() {
+    _graceTimer?.cancel();
+    _restartTimer?.cancel();
+    _graceTimer = null;
+    _restartTimer = null;
+    _brokenSince = null;
+  }
+
+  void _attachChannel(RTCDataChannel channel) {
+    final label = channel.label;
+    if (label == null || _channels.containsKey(label)) return;
+    _channels[label] = channel;
+    channel
+      ..onDataChannelState = (state) {
+        if (state == RTCDataChannelState.RTCDataChannelOpen) _checkChannels();
+      }
+      ..onMessage = (message) {
+        if (_state == LinkState.closed) return;
+        switch (label) {
+          case 'control' when !message.isBinary:
+            onControl?.call(message.text);
+          case 'pointer' when message.isBinary:
+            onPointer?.call(message.binary);
+          case 'stats' when !message.isBinary:
+            onStats?.call(message.text);
+          case 'file':
+            message.isBinary
+                ? onFileChunk?.call(message.binary)
+                : onFileMessage?.call(message.text);
+        }
+      };
+    _checkChannels();
+  }
+
+  void _checkChannels() {
+    final open = _channels.values.where((c) => c.state == RTCDataChannelState.RTCDataChannelOpen);
+    if (open.length == 4 && !_channelsOpen.isCompleted) _channelsOpen.complete();
+  }
+
+  bool _isOpen(String label) =>
+      _state != LinkState.closed &&
+      _channels[label]?.state == RTCDataChannelState.RTCDataChannelOpen;
+
+  /// Sends on the reliable channel. Returns false when the message could not be queued.
+  bool sendControl(ControlMessage message) => _sendText('control', message.encode());
+
+  bool sendStats(StatsMessage message) => _sendText('stats', message.encode());
+
+  bool sendFileMessage(FileMessage message) => _sendText('file', message.encode());
+
+  bool sendPointer(PointerMove move) {
+    if (!_isOpen('pointer')) return false;
+    // A queue of outdated positions would only add delay.
+    if ((_channels['pointer']!.bufferedAmount ?? 0) > 4096) return false;
+    unawaited(_channels['pointer']!.send(RTCDataChannelMessage.fromBinary(move.encode())));
+    return true;
+  }
+
+  /// Queues one chunk. The caller limits unconfirmed data with [kFileWindow].
+  Future<void> sendFileChunk(FileChunk chunk) async {
+    if (!_isOpen('file')) throw const ProtocolException('channel_closed');
+    await _channels['file']!.send(RTCDataChannelMessage.fromBinary(chunk.encode()));
+  }
+
+  bool _sendText(String label, String text) {
+    if (!_isOpen(label)) return false;
+    unawaited(_channels[label]!.send(RTCDataChannelMessage(text)));
+    return true;
+  }
+
+  /// Host: applies encoder limits without interrupting the stream (FR-12).
+  Future<void> applyQuality(QualityMode mode, {required int sourceWidth}) async {
+    final sender = _videoSender;
+    if (sender == null) return;
+    final profile = QualityProfile.of(mode);
+    final parameters = sender.parameters;
+    final encodings = parameters.encodings;
+    if (encodings == null || encodings.isEmpty) return;
+    for (final encoding in encodings) {
+      encoding
+        ..maxBitrate = profile.maxBitrate
+        ..maxFramerate = profile.maxFps
+        ..scaleResolutionDownBy = profile.scaleDownFor(sourceWidth);
+    }
+    parameters.degradationPreference = mode == QualityMode.sharp
+        ? RTCDegradationPreference.MAINTAIN_RESOLUTION
+        : RTCDegradationPreference.MAINTAIN_FRAMERATE;
+    await sender.setParameters(parameters);
+  }
+
+  /// Host: swaps the captured monitor inside the running session (FR-13).
+  Future<void> replaceVideoTrack(MediaStreamTrack track) async => _videoSender?.replaceTrack(track);
+
+  bool get hasAudio => _audioSender != null;
+
+  Future<LinkStats> readStats() async => _statsReader.read(await _pc.getStats());
+
+  void _setState(LinkState state) {
+    if (_state == state) return;
+    _state = state;
+    if (!_states.isClosed) _states.add(state);
+  }
+
+  Future<void> close() async {
+    if (_state == LinkState.closed) return;
+    _stopReconnecting();
+    _setState(LinkState.closed);
+    if (!_channelsOpen.isCompleted) {
+      _channelsOpen.future.ignore();
+      _channelsOpen.completeError(const ProtocolException('channel_closed'));
+    }
+    await _states.close();
+    await _remoteStreams.close();
+    for (final channel in _channels.values) {
+      await channel.close();
+    }
+    await _pc.close();
+    await _pc.dispose();
+  }
+}

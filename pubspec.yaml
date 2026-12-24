@@ -1,0 +1,11 @@
+name: abdy_remote_desktop_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/protocol
+  - packages/rtc
+  - apps/mobile
+  - apps/host

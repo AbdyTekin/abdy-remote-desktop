@@ -1,0 +1,17 @@
+name: ard_protocol
+description: Messages, signing and versioning shared by the mobile, host and server apps.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  crypto: 3.0.8
+  cryptography: 2.9.0
+
+dev_dependencies:
+  lints: 6.1.0
+  test: any

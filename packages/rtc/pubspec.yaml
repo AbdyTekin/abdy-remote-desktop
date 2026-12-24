@@ -1,0 +1,22 @@
+name: ard_rtc
+description: WebRTC session wrapper shared by the mobile client and the Windows host.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  ard_protocol: any
+  flutter:
+    sdk: flutter
+  flutter_webrtc: 1.8.0
+  web_socket_channel: 3.0.3
+
+dev_dependencies:
+  stream_channel: any
+  flutter_lints: 6.0.0
+  flutter_test:
+    sdk: flutter

@@ -20,8 +20,8 @@ K-04, T-015) in branches, commits, PRs and code comments where they help.
 
 ## Current state
 
-There is no code yet. T-003 creates the workspace and must fill in the Commands table
-and the Repo map below. Don't document a command that hasn't been run.
+The workspace, `packages/protocol` and `packages/rtc` exist. The roadmap has the status of
+each task. Don't document a command that hasn't been run.
 
 ## Working across agents
 
@@ -70,21 +70,35 @@ If code and docs disagree, stop and ask which one is right. Don't silently fix e
 
 ## Repo map
 
-Planned layout (K-06). Update it as folders appear.
+One pub workspace (K-06): a single `pubspec.lock` at the root, and every package's
+`pubspec.yaml` has `resolution: workspace`.
 
-| Path | Holds | Exists |
-| :--- | :--- | :--- |
-| `docs/` | PRD, roadmap, analysis, weekly reports, screenshots | Yes |
-| `apps/mobile/` | Flutter Android client | T-003 |
-| `apps/host/` | Flutter Windows host | T-003 |
-| `apps/server/` | Dart server: registration, presence, signaling, sync | T-003 |
-| `packages/protocol/` | Shared messages, signing, versioning. No Flutter imports | T-003 |
-| `packages/rtc/` | Shared WebRTC session wrapper for mobile and host | T-015 |
-| `infra/` | Docker Compose, Tailscale Serve config, backups | T-012 |
+| Path | Holds |
+| :--- | :--- |
+| `docs/` | PRD, roadmap, analysis, reports, screenshots |
+| `apps/mobile/` | Flutter Android client (`ard_mobile`) |
+| `apps/host/` | Flutter Windows host (`ard_host`) |
+| `apps/server/` | Dart server: registration, presence, signaling, sync (`ard_server`) |
+| `packages/protocol/` | Shared messages, signing, versioning. No Flutter imports |
+| `packages/rtc/` | Signaling connection and WebRTC session shared by mobile and host |
+| `infra/` | Docker Compose, Tailscale Serve config, backups |
 
 ## Commands
 
-To be filled in by T-003 after each command has been run once.
+Run from the repo root. Flutter 3.50.4; the Android build needs JDK 17
+(`flutter config --jdk-dir`), the Windows build needs Visual Studio Build Tools 2022 with
+C++ and ATL, and Windows Developer Mode for plugin symlinks.
+
+| Purpose | Command |
+| :--- | :--- |
+| Get dependencies | `flutter pub get` |
+| Format | `dart format apps packages` |
+| Analyze | `dart analyze --fatal-infos` |
+| Test protocol | `dart test packages/protocol` |
+| Test rtc | `flutter test packages/rtc` |
+
+Material widgets come from `package:material_ui/material_ui.dart`, not from
+`package:flutter/material.dart`.
 
 ## Rules that protect the user
 
