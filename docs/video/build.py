@@ -108,7 +108,7 @@ def still(image: Path, seconds: float, out: Path) -> None:
     )
 
 
-def clip_scene(clip: Path, title: str, seconds: float, out: Path, work: Path) -> None:
+def clip_scene(clip: Path, title: str, seconds: float, out: Path, work: Path, start: float) -> None:
     """Puts a recording on the project background, with a rounded frame and a text."""
     probe = subprocess.run(
         [FFPROBE, "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
@@ -137,11 +137,10 @@ def clip_scene(clip: Path, title: str, seconds: float, out: Path, work: Path) ->
         f"<div style='width:{box_w}px;height:{box_h}px;background:#fff;border-radius:{34 if portrait else 20}px'></div>",
         mask,
     )
-    speed = 1.0
-    length = duration(clip)
-    pad = f",tpad=stop_mode=clone:stop_duration={max(0, seconds - length / speed) + .1:.3f}"
+    length = duration(clip) - start
+    pad = f",tpad=stop_mode=clone:stop_duration={max(0, seconds - length) + .1:.3f}"
     run(
-        FFMPEG, "-y", "-loop", "1", "-framerate", str(FPS), "-i", str(back), "-i", str(clip),
+        FFMPEG, "-y", "-loop", "1", "-framerate", str(FPS), "-i", str(back), "-ss", str(start), "-i", str(clip),
         "-loop", "1", "-framerate", str(FPS), "-i", str(mask), "-filter_complex",
         f"[1:v]fps={FPS},scale={box_w}:{box_h}{pad},setsar=1[c];[2:v]crop={box_w}:{box_h}:0:0,format=gray[m];"
         f"[c][m]alphamerge[r];[0:v][r]overlay={x}:{y}:shortest=0,fade=t=in:d=0.25,"
@@ -199,7 +198,7 @@ def main() -> None:
             out = work / f"{scene['id']}.mp4"
             if kind == "clip":
                 title = scene.get("altyazi") or titles[value]
-                clip_scene(args.clips / f"{value}.mp4", title, seconds, out, work)
+                clip_scene(args.clips / f"{value}.mp4", title, seconds, out, work, scene.get("bas", 0))
             else:
                 image = work / f"{scene['id']}.png"
                 if kind == "kod":

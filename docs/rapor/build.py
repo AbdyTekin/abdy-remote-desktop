@@ -1,8 +1,11 @@
 """Builds docs/rapor/rapor.pdf from rapor.md.
 
 `{{tablo prd.md#5.1}}` copies the table under that heading, so requirements, tasks and
-risks have a single source. Needs `pip install markdown` and Edge or Chrome.
+risks have a single source. `@@NAME@@` is filled from a JSON file that stays out of the
+repository: `python docs/rapor/build.py teslim/kapak.json teslim/proje-raporu.pdf`.
+Needs `pip install markdown` and Edge or Chrome.
 """
+import json
 import re
 import subprocess
 import sys
@@ -39,6 +42,8 @@ def table(match: re.Match) -> str:
 def main() -> None:
     source = (HERE / "rapor.md").read_text(encoding="utf-8")
     source = re.sub(r"\{\{tablo (\S+?)#([^}]+)\}\}", table, source)
+    values = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")) if len(sys.argv) > 1 else {}
+    source = re.sub(r"@@(\w+)@@", lambda m: values.get(m[1], "(doldurulacak)"), source)
     source = source.replace("\n{: .serbest }", "\n\n<!--serbest-->")
     body = markdown.markdown(source, extensions=["tables", "attr_list", "md_in_html", "toc"])
     # `{: .serbest }` below a table lets its first column wrap. python-markdown can't give a
@@ -58,7 +63,7 @@ def main() -> None:
     browser = next((b for b in BROWSERS if Path(b).exists()), None)
     if browser is None:
         sys.exit("Edge or Chrome is needed to print the PDF")
-    output = HERE / "rapor.pdf"
+    output = (Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "rapor.pdf").resolve()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         subprocess.run(
             [browser, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",

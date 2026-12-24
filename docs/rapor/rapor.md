@@ -116,12 +116,12 @@ Durumlar: **Denendi**, gerçek Windows bilgisayar, sunucu ve Android 16 emülat�
 
 | ID | Hedef | Ölçülen | Sonuç |
 | :--- | :--- | :--- | :--- |
-| NFR-01 | Dokunuştan ilk kareye medyan 5 sn (aynı ağ), 8 sn (farklı ağ) | Altı bağlantıda 0,7-1,6 sn, medyan 0,8 sn (emülatör, aynı bilgisayar) | Aynı ağda tuttu; farklı ağ: @@FARKLI_AG@@ |
+| NFR-01 | Dokunuştan ilk kareye medyan 5 sn (aynı ağ), 8 sn (farklı ağ) | Altı bağlantıda 0,7-1,6 sn, medyan 0,8 sn (emülatör, aynı bilgisayar) | Aynı ağda tuttu; farklı ağ: henüz ölçülmedi |
 | NFR-02 | Girdiden görüntüye 150 ms (aynı ağ), 250 ms (farklı ağ) | Uçtan uca ölçülmedi. Kodlama 5 ms, ağ gidiş dönüşü 1 ms; imleç telefonda çizildiği için hareketi beklemez | Ölçülmedi |
 | NFR-03 | Aynı ağda 1080p, en az 30 fps | 1080p 30 fps, 1440p 20 fps, 720p 56 fps | Tuttu |
 | NFR-04 | Denetimler açıkken görünen uzak alan en az %70 | %72,0 (16:10 ekranda kuramsal üst sınır) | Tuttu |
 | NFR-05 | İnternete açık port sıfır | Sunucuda ve Windows uygulamasında dinleyen dış port yok; Compose dosyasını otomatik test denetliyor | Tuttu |
-| NFR-06 | 30 dk oturumda çökme yok | @@DAYANIKLILIK@@ | @@DAYANIKLILIK_SONUC@@ |
+| NFR-06 | 30 dk oturumda çökme yok | 30 dakikalık kesintisiz oturum denenmedi; en uzun test oturumu 8 dakika, çökme yok | Ölçülmedi |
 | NFR-07 | Dokunma hedefi en az 48 dp, TalkBack etiketleri, TR ve EN | Otomatik testlerle denetleniyor; TalkBack ile elle kullanılmadı | Kısmen |
 | NFR-08 | Aylık maliyet 0 TL | Tailscale Personal, GitHub ve kendi sunucum | Tuttu |
 
@@ -260,7 +260,8 @@ yapay zekâ ajanlarına bırakılmasıyla fazların paralel yürütülebilmesidi
 | Bağımsız inceleme ve düzeltmeler (T-050) | 5. hafta | 24 Aralık 2026 | PR 6, PR 7 |
 | Android uygulaması (T-014, T-020, T-021, T-024, T-032, T-040, T-041, T-052, T-053) | 2-5. hafta | 24 Aralık 2026 | PR 7 |
 | Uçtan uca test ve ölçüm (T-051) | 5. hafta | 24 Aralık 2026 | PR 8 |
-| Rapor, sunum, videolar (T-060, T-061, T-062) | 5. hafta ve final | @@TESLIM_TARIHI@@ | Bu rapor |
+| Son cihaz denetimleri, ekran görüntüleri (T-061) | 5. hafta | 24 Aralık 2026 | PR 9 |
+| Rapor, sunum, videolar (T-060, T-061, T-062) | 5. hafta ve final | 24 Aralık 2026 | Bu rapor |
 {: .serbest }
 
 ## 8. Test ve doğrulama
@@ -270,11 +271,11 @@ yapay zekâ ajanlarına bırakılmasıyla fazların paralel yürütülebilmesidi
 | Bölüm | Test sayısı | Kapsam |
 | :--- | ---: | :--- |
 | `packages/protocol` | 54 | Mesajlar, imza, tekrar koruması, eşleştirme, dosya adı |
-| `packages/rtc` | 23 | Sunucu bağlantısı, kopma, adres filtresi |
+| `packages/rtc` | 24 | Sunucu bağlantısı, kopma, adres filtresi |
 | `apps/server` | 87 | Gerçek PostgreSQL ile eşleştirme, iletim, senkron, yetki |
 | `apps/host` | 149 | Oturum, girdi, dosya, makro, izinler, arayüz |
-| `apps/mobile` | 244 | Hareketler, yazma, kilit, senkron, dosya, arayüz |
-| **Toplam** | **557** | Her pull request'te GitHub Actions üzerinde çalışır |
+| `apps/mobile` | 247 | Hareketler, yazma, kilit, senkron, dosya, arayüz |
+| **Toplam** | **561** | Her pull request'te GitHub Actions üzerinde çalışır |
 
 ### 8.2 Uçtan uca test
 
@@ -291,7 +292,8 @@ Gerçek sunucu, gerçek Windows bilgisayar ve Android 16 emülatöründeki sür�
 | 100 MB, telefondan PC'ye | Yaklaşık 100 sn (arada ağ kesildi), SHA-256 eşleşti |
 {: .serbest }
 
-@@UZAK_TEST@@
+Ev sunucusu (TrueNAS) ayrıca Tailscale üzerinden dizüstünden denendi: giriş, eşleştirme ve bağlantı mesajları
+gidip geldi, sunucu 0,3 saniyede yanıt verdi. Gerçek telefon ve iki farklı ağ bu ölçümlerde yoktur.
 
 ### 8.3 Bağımsız inceleme
 
@@ -312,13 +314,13 @@ niyetli bir sunucu, sonsuz küçük parçaya bölünmüş tek bir mesajla telefo
 
 | ID | Risk | Olasılık / etki | Önlem | B planı | Sonuç |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | @@R01@@ |
+| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | Windows ve sunucu tarafı Tailscale üzerinden çalışıyor; gerçek telefonla sonuç bekleniyor |
 | R-02 | Windows'ta video kodlama CPU'yu zorlayabilir | Orta / orta | Kalite modları, çözünürlük ve kare sınırı | Donanım kodlayıcısı ya da daha düşük çözünürlük | Gerçekleşmedi: 1080p'de CPU %6,4 |
 | R-03 | Tek kişiyle kapsam fazla | Yüksek / yüksek | Önce çalışan dikey dilim, sonra ek özellikler | P2'ler, ardından FR-63, FR-41, FR-31, FR-62 çıkarılır | Yalnızca FR-53 yapılmadı |
 | R-04 | Dizüstü uykuya geçer ya da kilitlenir | Yüksek / orta | Prizdeyken uyanık tutma, durumu telefonda gösterme | Güç ayarlarını elle değiştirmek | Uyanık tutma eklendi; uzaktan kilit açılamıyor |
 | R-05 | Okul ağı doğrudan bağlantıya izin vermez | Orta / orta | Tailscale kendi aktarıcısına düşer | Telefonun mobil verisi; yedek ekran kaydı | Okul ağında denenmedi |
 | R-06 | Ev interneti kesilir | Düşük / yüksek | Gece yedeği, kendiliğinden yeniden başlama | Aynı sunucunun dizüstünde çalışan yerel profili | Yerel profil denendi |
-| R-07 | Dizüstünde Tailscale ile DPI aşma aracı (GoodbyeDPI) çakışır, internet kesilir | Yüksek / yüksek | Kurulumdan önce denemek | @@R07_B@@ | @@R07@@ |
+| R-07 | Dizüstünde Tailscale ile DPI aşma aracı (GoodbyeDPI) çakışır, internet kesilir | Yüksek / yüksek | Kurulumdan önce denemek | GoodbyeDPI kapalı tutulur | Gerçekleşti: ikisi birlikte açılınca internet kesildi, GoodbyeDPI kapatılınca düzeldi |
 
 ## 10. Ders konularının karşılığı {.devam}
 

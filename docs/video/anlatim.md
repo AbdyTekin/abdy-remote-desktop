@@ -1,7 +1,7 @@
 # Uygulama anlatım videosu: metin
 
 Her bölüm videoda bir sahnedir. Başlıktaki `[...]` ekranda ne göründüğünü söyler. Metni doğal hızında
-oku; sahnenin süresi metne göre ayarlandı, erken bitirirsen bekle. Toplam yaklaşık 19 dakika.
+oku; sahnenin süresi metne göre ayarlandı, erken bitirirsen bekle. Toplam yaklaşık 15 dakika.
 
 ## a01 [slide:kapak]
 Merhaba, ben Abdullah Tekin. Bu videoda Mobile Programming dersi için hazırladığım Abdy Remote Desktop projesini anlatacağım. Uygulama, Android telefonumdan Windows dizüstümü yönetmemi sağlıyor; üstelik telefon, dizüstü ve sunucu farklı ağlardayken bile. İlk yarıda kodu ve modüllerin birbiriyle ilişkisini, ikinci yarıda uygulamanın kullanımını göstereceğim.
@@ -15,7 +15,7 @@ Sistem üç parçadan oluşuyor. Telefonda Flutter ile yazılmış Android uygul
 ## a04 [slide:moduller]
 Kod tek bir depoda, Dart workspace olarak duruyor. Ortadaki protocol paketi üç uygulamanın ortak dili: bütün mesajlar, imzalar ve kurallar yalnızca burada tanımlı. Onun üstünde rtc paketi var; sunucu bağlantısını ve WebRTC oturumunu yönetiyor, telefon ve dizüstü aynı kodu kullanıyor. ui paketi ortak temayı ve yazı tiplerini taşıyor. Sunucu yalnızca protocol'e bağlı, Flutter'dan haberi bile yok. Bu yapının faydası şu: bir mesajı değiştirdiğimde üç uygulama aynı anda, aynı pull request içinde güncelleniyor.
 
-## a05 [kod:packages/protocol/lib/src/envelope.dart@class Envelope {]
+## a05 [kod:packages/protocol/lib/src/envelope.dart@  final int version;]
 Şimdi koda bakalım. Bu sınıf, sunucudan geçen her mesajın zarfı. İçinde sürüm, tür, gönderen, alıcı, zaman ve asıl veri var. En alttaki sig alanı gönderen cihazın Ed25519 imzası. İmza diğer bütün alanları kapsıyor. Yani sunucu ele geçse bile mesajın ne göndereni ne de içeriği değiştirilebilir, çünkü sunucuda cihazların özel anahtarı yok.
 
 ## a06 [kod:packages/protocol/lib/src/envelope.dart@class ReplayGuard {]
@@ -33,7 +33,7 @@ Sunucuya geçelim. Hub sınıfı kimin bağlı olduğunu biliyor ve mesajları y
 ## a10 [kod:infra/compose.yaml@services:]
 Sunucunun kurulumu bu Docker Compose dosyası. Dört konteyner var: Tailscale, sunucu, veritabanı ve gece yedeği. Hiçbirinde dışarı açılan port yok. Veritabanı konteynerinin internete çıkışı da kapalı. Bunu bir otomatik test denetliyor; biri yanlışlıkla port eklerse test kırılıyor.
 
-## a11 [kod:packages/rtc/lib/src/rtc_link.dart@class RtcLink {]
+## a11 [kod:packages/rtc/lib/src/rtc_link.dart@  Future<void> _open() async {]
 rtc paketinin merkezi RtcLink. Bir WebRTC bağlantısı ve dört veri kanalı açıyor. İmleç hareketi sırasız ve tekrarsız kanaldan gidiyor, çünkü geciken bir imleç konumunun değeri yok. Tıklar ve tuşlar sıralı ve güvenilir kanaldan gidiyor, çünkü tek bir tık bile kaybolmamalı. Dosyalar ve telemetri için de ayrı kanallar var. Ağ koparsa oturum kapanmıyor; yeni yol bulunana kadar bekleyip kaldığı yerden sürüyor.
 
 ## a12 [kod:packages/rtc/lib/src/address_filter.dart@bool isAllowedCandidate(String candidate) {]
@@ -70,7 +70,7 @@ Telefonda kodu okutuyorum ya da elle giriyorum. Telefon bilgisayarın onayını 
 Ana ekranda bilgisayarımın kartı var. Çevrimiçi olup olmadığı, pili ve işlemci kullanımı yazıyor. Kapalıysa en son ne zaman görüldüğünü söylüyor. Altta sık kullandığım makrolar duruyor. Menü yok, her şey tek ekranda.
 
 ## b06 [clip:baglan]
-Bağlan'a basıyorum ve bilgisayarımın ekranı geliyor. İlk kare emülatörde yaklaşık bir saniyenin altında geldi. İlk bağlantıda dokunma rehberi açılıyor ve hangi hareketin ne yaptığını gösteriyor.
+Bağlan'a basıyorum ve bilgisayarımın ekranı geliyor. Videoda gizlilik için örnek bir bilgisayar görüntüsü kullanıyorum. Gerçek dizüstümle yaptığım testte ilk kare çoğunlukla bir saniyenin altında geldi. İlk bağlantıda dokunma rehberi açılıyor ve hangi hareketin ne yaptığını gösteriyor.
 
 ## b07 [clip:oturum-dikey]
 Telefon dikken ekranın üstünde bilgisayar, altında geniş bir trackpad alanı var. Parmağımı gezdirince imleç hareket ediyor. İmleci telefon kendisi çizdiği için hareket gecikmesiz görünüyor. Bir dokunuş sol tık, iki parmakla dokunuş sağ tık, iki parmakla sürükleme kaydırma yapıyor.
