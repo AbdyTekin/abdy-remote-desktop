@@ -11,6 +11,7 @@ resolution: workspace
 dependencies:
   ard_protocol: any
   ard_rtc: any
+  ard_ui: any
   flutter:
     sdk: flutter
   flutter_localizations:
