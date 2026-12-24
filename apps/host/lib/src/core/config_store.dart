@@ -45,16 +45,23 @@ class ConfigStore {
   Future<void> _write(HostConfig config) async {
     try {
       await folder.create(recursive: true);
-      final temporary = File(p.join(folder.path, 'config.tmp'));
-      final text = const JsonEncoder.withIndent('  ').convert(config.toJson());
-      await temporary.writeAsString(text, flush: true);
-      // Only a readable file may become the backup.
-      if (await _read(_file) != null) await _file.copy(_backup.path);
-      await temporary.rename(_file.path);
+      // Only a readable file may become the backup. It is written first and loses every
+      // right that the new version takes away: a restored backup must not let a revoked
+      // phone back in or share a folder again.
+      final previous = await _read(_file) ?? await _read(_backup);
+      if (previous != null) await _replace(_backup, previous.withoutRightsMissingIn(config));
+      await _replace(_file, config);
     } on FileSystemException {
       // Nothing better can be done here: the settings stay valid for this run.
       _log.add('config', 'write_failed');
     }
+  }
+
+  Future<void> _replace(File target, HostConfig config) async {
+    final temporary = File('${target.path}.tmp');
+    final text = const JsonEncoder.withIndent('  ').convert(config.toJson());
+    await temporary.writeAsString(text, flush: true);
+    await temporary.rename(target.path);
   }
 
   Future<HostConfig?> _read(File file) async {

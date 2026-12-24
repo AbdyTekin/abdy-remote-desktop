@@ -83,6 +83,19 @@ void main() {
     expect((await store.load()).deviceName, 'Dizüstü');
   });
 
+  test('a restored backup does not bring back rights that were taken away', () async {
+    await store.save(full);
+    await store.save(full.copyWith(deviceName: 'Yeni ad'));
+    await store.save(full.copyWith(devices: [], apps: [], folders: []));
+    // Torn by a power cut.
+    file('config.json').writeAsBytesSync(List.filled(500, 0));
+    final loaded = await store.load();
+    expect(loaded.deviceName, 'Yeni ad');
+    expect(loaded.devices, isEmpty);
+    expect(loaded.apps, isEmpty);
+    expect(loaded.folders, isEmpty);
+  });
+
   test('starts fresh when everything is damaged', () async {
     file('config.json').writeAsBytesSync([0, 159, 146, 150]);
     file('config.backup.json').writeAsStringSync('[]');

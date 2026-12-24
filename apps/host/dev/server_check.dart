@@ -65,6 +65,9 @@ Future<void> _run(Directory folder) async {
   Future<PairingState> requestPairing({bool wrongCode = false}) async {
     await runtime.pairing.start();
     final link = (runtime.pairing.value as PairingWaiting).link;
+    // A person needs seconds to scan the code. Without a pause the request of this phone can
+    // reach the server before the code does, because they use different connections.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     final code = wrongCode ? PairingCode.generate() : link.code;
     final payload = PairRequest(
       publicKey: identity.publicKey,

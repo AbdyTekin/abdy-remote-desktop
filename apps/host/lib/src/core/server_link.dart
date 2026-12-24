@@ -123,6 +123,9 @@ class ServerLink extends ValueNotifier<ServerLinkState> {
 
   void retryNow() => _client?.retryNow();
 
+  /// Replaces a connection that may be dead without anybody having noticed.
+  void reconnect() => _client?.reconnect();
+
   Future<void> close() async {
     await _disconnect();
     value = const ServerLinkState();

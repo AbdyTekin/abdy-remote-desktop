@@ -85,6 +85,29 @@ void main() {
     expect(withStartBitrate('v=0'), 'v=0');
   });
 
+  test('a description with other line ends is filtered as well', () {
+    const lines = [
+      'v=0',
+      'm=video 9 UDP/TLS/RTP/SAVPF 96',
+      'a=rtpmap:96 VP8/90000',
+      'a=candidate:1 1 udp 1 8.8.8.8 9 typ host',
+      'a=candidate:2 1 udp 1 192.168.1.2 9 typ host',
+      '',
+    ];
+    const kept = [
+      'v=0',
+      'm=video 9 UDP/TLS/RTP/SAVPF 96',
+      'a=rtpmap:96 VP8/90000',
+      'a=candidate:2 1 udp 1 192.168.1.2 9 typ host',
+      '',
+    ];
+    for (final end in ['\n', '\r\n']) {
+      expect(filterSdp(lines.join(end)), kept.join('\r\n'));
+      expect(withStartBitrate(lines.join(end)), contains('x-google-start-bitrate'));
+    }
+    expect(filterSdp('a=candidate:1 1 udp 1 8.8.8.8 9 typ host\r\nv=0\nb'), 'v=0\r\nb');
+  });
+
   test('plain http is limited to private addresses', () {
     for (final ok in ['https://a.ts.net', 'http://10.0.2.2:8080', 'http://localhost:8080']) {
       expect(isServerUrlAllowed(Uri.parse(ok)), isTrue, reason: ok);

@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
 
 import 'package:ard_host/src/core/host_config.dart';
 import 'package:ard_host/src/input/input_events.dart';
 import 'package:ard_host/src/session/session_controller.dart';
 import 'package:ard_protocol/ard_protocol.dart';
 import 'package:ard_rtc/ard_rtc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
@@ -231,6 +235,84 @@ void main() {
       expect((transport.control.first as HostInfo).audioEnabled, isFalse);
       await until(() => transport.last<HostInfo>().audioEnabled);
       expect(transport.audio, isTrue);
+    });
+
+    test('goes on without sound when it can not be started', () async {
+      bench.transports.audioFails = true;
+      final transport = await connect(phone, audio: true);
+      await until(() => transport.control.whereType<HostInfo>().length == 2);
+      expect(transport.last<HostInfo>().audioEnabled, isFalse);
+      expect(sessions.value, isNotNull);
+      expect(transport.closed, isFalse);
+      await until(() => connected.isNotEmpty);
+    });
+
+    test('keeps the display when another one can not be captured', () async {
+      final transport = await connect(phone);
+      transport.switchFails = true;
+      transport.receive(const SelectMonitor('3'));
+      await until(() => transport.control.whereType<HostInfo>().length == 2);
+      expect(transport.last<HostInfo>().activeMonitorId, '0');
+      bench.injector.take();
+      transport.handlers.onPointer(PointerMove.fromFraction(seq: 1, x: 0, y: 0).encode());
+      expect(bench.injector.events, const [MoveEvent(Point(0, 0))]);
+    });
+
+    test('a flood of folder requests reads one folder at a time', () async {
+      final folder = Directory.systemTemp.createTempSync('ard-list-');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      File('${folder.path}/a.txt').createSync();
+      await bench.config.update(
+        (c) => c.copyWith(
+          folders: [SharedFolder(name: 's', path: folder.path)],
+        ),
+      );
+      final transport = await connect(phone);
+      for (var i = 0; i < 100; i++) {
+        transport.receive(ListFolder(ref: '$i', path: 's'));
+      }
+      await until(
+        () => transport.control.whereType<FolderListing>().any((listing) => listing.ref == '99'),
+      );
+      // The first was already running and the last is the newest; the rest is refused.
+      expect(transport.control.whereType<FolderListing>().map((l) => l.ref), ['0', '99']);
+      final refused = transport.control.whereType<ActionResult>();
+      expect(refused.map((r) => r.ref), [for (var i = 1; i < 99; i++) '$i']);
+      expect(refused.map((r) => r.code).toSet(), {'busy'});
+    });
+
+    test('typed and copied text never reaches the log', () async {
+      final printed = <String>[];
+      final original = debugPrint;
+      debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
+      addTearDown(() => debugPrint = original);
+      const secret = 'Parola123';
+      final transport = await connect(phone);
+      transport
+        ..receive(const TextInput(secret))
+        ..receive(const ClipboardText(secret))
+        ..receive(const RunMacro(ref: secret, steps: [MacroText(secret), MacroOpenApp(secret)]))
+        ..receive(const ListFolder(ref: secret, path: secret));
+      transport.handlers
+        ..onControl('{"t":"text","s":5,"x":"$secret"}')
+        ..onControl('{"t":"$secret"}')
+        ..onControl('{"t":"text","s":"$secret"')
+        ..onControl(jsonEncode({'t': 'text', 's': secret * 2000}))
+        ..onFileMessage(const FileGet(ref: secret, path: '$secret/$secret').encode())
+        ..onFileMessage('{"t":"$secret"}');
+      bench.injector.accepts = false;
+      transport.receive(const TextInput(secret));
+      // From the PC to the phone as well.
+      bench.shell.clipboard = '$secret-PC';
+      sessions.withSession((session) => unawaited(session.onLocalClipboard()));
+      await until(() => transport.control.whereType<ClipboardText>().isNotEmpty);
+      await until(() => transport.files.isNotEmpty);
+      await sessions.end(SessionEndReason.hostEnded);
+      expect(bench.shell.clipboard, contains(secret));
+      expect(bench.injector.events, isNotEmpty);
+      expect(printed, isNotEmpty);
+      final log = [...printed, for (final e in bench.log.entries) '${e.area} ${e.code}'].join('\n');
+      expect(log, isNot(contains(secret)));
     });
 
     test('locks after answering', () async {

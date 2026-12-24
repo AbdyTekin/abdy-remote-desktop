@@ -217,6 +217,98 @@ void main() {
     expect(bench.runtime.config.value.folders.single.name, 'Belgeler');
   });
 
+  testWidgets('permissions are locked while a phone is connected', (tester) async {
+    final key = (await tester.runAsync(DeviceIdentity.generate))!;
+    final bench = await show(
+      tester,
+      HostConfig(
+        deviceName: 'Dizüstü',
+        server: server,
+        devices: [paired(key, name: 'Galaxy')],
+        folders: const [SharedFolder(name: 'Belgeler', path: r'C:\Belgeler')],
+      ),
+    );
+    await tester.runAsync(() async {
+      await bench.fromPhone(key, const SessionRequest(sessionId: 's', mode: SessionMode.screen));
+      await until(() => bench.session.transports.all.isNotEmpty);
+    });
+    await tester.tap(find.text('İzinler'));
+    await tester.pumpAndSettle();
+    expect(find.text('İzinler oturum sürerken değiştirilemez'), findsOneWidget);
+    final before = bench.runtime.config.value;
+    bench.shell
+      ..folderToPick = r'C:\'
+      ..appToPick = r'C:\Windows\System32\cmd.exe';
+    for (final control in [
+      find.text('Değiştir'),
+      find.text('Klasör ekle'),
+      find.text('Uygulama seç'),
+      find.text('Hesap Makinesi'),
+      find.byTooltip('Kaldır'),
+      find.byType(Switch),
+    ]) {
+      await tester.ensureVisible(control);
+      await tester.tap(control, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+    expect(bench.runtime.config.value, same(before));
+
+    await tester.ensureVisible(find.text('Oturumu bitir'));
+    await tester.tap(find.text('Oturumu bitir'));
+    await tester.runAsync(() => until(() => bench.runtime.sessions.value == null));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Hesap Makinesi'));
+    await tester.tap(find.text('Hesap Makinesi'));
+    await tester.pumpAndSettle();
+    expect(bench.runtime.config.value.apps, hasLength(1));
+  });
+
+  testWidgets('approval is locked while another phone is connected', (tester) async {
+    final key = (await tester.runAsync(DeviceIdentity.generate))!;
+    final bench = await show(
+      tester,
+      HostConfig(
+        deviceName: 'Dizüstü',
+        server: server,
+        devices: [paired(key, name: 'Galaxy')],
+      ),
+    );
+    final pairing = bench.runtime.pairing;
+    await tester.runAsync(() async {
+      await pairing.start();
+      final code = (pairing.value as PairingWaiting).code;
+      await bench.fromPhone(key, const SessionRequest(sessionId: 's', mode: SessionMode.screen));
+      await until(() => bench.runtime.sessions.value != null);
+      await bench.fromPhone(
+        phone,
+        PairRequest(
+          publicKey: phone.publicKey,
+          name: 'Yabancı',
+          proof: code.requestProof(client: phone.publicKey, clientName: 'Yabancı'),
+        ),
+        to: code.address,
+      );
+      await until(() => pairing.value is PairingApproval);
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('onay düğmesine o telefon basmış olabilir'), findsOneWidget);
+    await tester.tap(find.text('Onayla'), warnIfMissed: false);
+    await tester.pump();
+    expect(bench.runtime.config.value.devices, hasLength(1));
+
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Oturumu bitir')),
+    );
+    await tester.runAsync(() => until(() => bench.runtime.sessions.value == null));
+    await tester.pump();
+    await tester.tap(find.text('Onayla'));
+    await tester.runAsync(() => until(() => pairing.value is PairingDone));
+    expect(bench.runtime.config.value.devices, hasLength(2));
+    await tester.runAsync(pairing.cancel);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a running session is shown first and can be ended', (tester) async {
     final key = (await tester.runAsync(DeviceIdentity.generate))!;
     final bench = await show(

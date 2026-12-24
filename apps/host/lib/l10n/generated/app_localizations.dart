@@ -938,6 +938,36 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Ekran {number}'**
   String monitorName(int number);
+
+  /// No description provided for @unnamedPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adsız telefon'**
+  String get unnamedPhone;
+
+  /// No description provided for @pairFailedSession.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir telefon bağlıyken yeni telefon eşleştirilemez. Bağlı telefon bu penceredeki düğmelere basabilir. Önce oturumu bitir.'**
+  String get pairFailedSession;
+
+  /// No description provided for @pairApproveBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir telefon bağlıyken onay verilemez, çünkü onay düğmesine o telefon basmış olabilir. Önce oturumu bitir.'**
+  String get pairApproveBlocked;
+
+  /// No description provided for @permissionsBlockedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinler oturum sürerken değiştirilemez'**
+  String get permissionsBlockedTitle;
+
+  /// No description provided for @permissionsBlockedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlı telefon bu penceredeki düğmelere basabilir ve kendi yetkisini artırabilir. Değişiklik için önce oturumu bitir.'**
+  String get permissionsBlockedBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

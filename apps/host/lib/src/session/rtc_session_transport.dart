@@ -61,7 +61,12 @@ class RtcSessionTransport implements SessionTransport {
     final previous = _video;
     if (previous == null) return;
     final next = await ScreenCapture.openVideo(monitor);
-    await _link.replaceVideoTrack(next.getVideoTracks().first);
+    try {
+      await _link.replaceVideoTrack(next.getVideoTracks().first);
+    } on Object {
+      await next.dispose();
+      rethrow;
+    }
     _video = next;
     _monitor = monitor;
     await previous.dispose();
@@ -84,30 +89,40 @@ class RtcSessionTransport implements SessionTransport {
   /// Sound starts only when it is asked for: preparing it takes more than a second, which
   /// would delay the first picture of every session.
   @override
-  Future<bool> setAudio({required bool enabled}) => _serialized(() async {
+  Future<void> setAudio({required bool enabled}) => _serialized(() async {
     final monitor = _monitor;
-    if (monitor == null || _video == null) return false;
-    if (enabled == (_audio != null)) return enabled;
-    if (enabled) {
-      await _restartAudio(monitor);
-      return true;
-    }
-    await _link.setAudioTrack(null);
-    await _audio?.dispose();
-    _audio = null;
-    return false;
+    if (monitor == null || _video == null || enabled == isAudioOn) return;
+    enabled ? await _restartAudio(monitor) : await _stopAudio();
   });
 
+  @override
+  bool get isAudioOn => _audio != null;
+
+  @override
+  Future<void> onSignalingBack() => _link.resendPendingOffer();
+
   Future<void> _restartAudio(DisplayMonitor monitor) async {
-    final previous = _audio;
-    _audio = null;
-    if (previous != null) {
-      await _link.setAudioTrack(null);
-      await previous.dispose();
-    }
+    await _stopAudio();
     final next = await ScreenCapture.openAudio(monitor);
-    await _link.setAudioTrack(next.getAudioTracks().first, stream: _video);
+    try {
+      await _link.setAudioTrack(next.getAudioTracks().first, stream: _video);
+    } on Object {
+      // Nobody else knows this capture; it would run until the program ends.
+      await next.dispose();
+      rethrow;
+    }
     _audio = next;
+  }
+
+  Future<void> _stopAudio() async {
+    final audio = _audio;
+    if (audio == null) return;
+    _audio = null;
+    try {
+      await _link.setAudioTrack(null);
+    } finally {
+      await audio.dispose();
+    }
   }
 
   Future<T> _serialized<T>(Future<T> Function() action) {

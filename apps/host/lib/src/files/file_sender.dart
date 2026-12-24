@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:ard_protocol/ard_protocol.dart';
+import 'package:flutter/foundation.dart';
 
 import '../core/host_config.dart';
 import 'send_worker.dart';
@@ -21,33 +23,49 @@ class FileSender {
   final Future<void> Function(FileChunk chunk) _sendChunk;
   final List<SharedFolder> Function() _shares;
   final Map<int, _Outgoing> _active = {};
+
+  /// Isolates that were told to stop but still exist. They count as active, so a phone
+  /// can't collect them by asking and cancelling quickly.
+  int _closing = 0;
   int _nextTransfer = 1;
   bool _closed = false;
 
   bool get isIdle => _active.isEmpty;
 
+  /// Isolates that exist right now.
+  @visibleForTesting
+  int get workerCount => _active.length + _closing;
+
   Future<void> onGet(FileGet request) async {
     if (_closed) return;
-    if (_active.length >= maxActive) {
+    if (workerCount >= maxActive) {
       _send(FileGetFailed(ref: request.ref, code: 'busy'));
       return;
     }
     final file = _Outgoing(_nextTransfer++, request.ref);
     _active[file.transfer] = file;
-    final worker = await SendWorker.start(
+    file.starting = SendWorker.start(
       shares: _shares(),
       path: request.path,
       onEvent: (event) => _onEvent(file, event),
     );
-    file.worker = worker;
-    // The session may have ended while the isolate was starting.
-    if (_active[file.transfer] != file) await worker.stop();
+    file.worker = await file.starting;
   }
 
-  void onAccept(FileAccept accept) => _active[accept.transfer]?.worker?.allowUntil(kFileWindow);
+  void onAccept(FileAccept accept) => _allow(_active[accept.transfer], confirmed: 0);
 
   void onProgress(FileProgress progress) =>
-      _active[progress.transfer]?.worker?.allowUntil(progress.received + kFileWindow);
+      _allow(_active[progress.transfer], confirmed: progress.received);
+
+  /// Opens the window behind [confirmed]. Nobody can have received more than was sent; a
+  /// larger number would make the worker read the whole file into memory.
+  void _allow(_Outgoing? file, {required int confirmed}) {
+    if (file == null) return;
+    final limit = min(confirmed, file.sent) + kFileWindow;
+    if (limit <= file.allowed) return;
+    file.allowed = limit;
+    file.worker?.allowUntil(limit);
+  }
 
   /// The receiver's last word, also when it gave up in the middle.
   void onResult(FileResult result) => _stop(_active.remove(result.transfer));
@@ -68,6 +86,8 @@ class FileSender {
         file.queue = file.queue
             .then((_) async {
               if (_active[file.transfer] != file) return;
+              // Counted first: the confirmation can arrive before this call returns.
+              file.sent = offset + data.length;
               await _sendChunk(FileChunk(transfer: file.transfer, offset: offset, data: data));
             })
             .catchError((Object _) => _abort(file));
@@ -79,7 +99,7 @@ class FileSender {
           }
         });
       case SendFailed(:final code):
-        _active.remove(file.transfer);
+        _abort(file);
         _send(file.offered ? FileCancel(file.transfer) : FileGetFailed(ref: file.ref, code: code));
     }
   }
@@ -89,7 +109,11 @@ class FileSender {
     _stop(file);
   }
 
-  void _stop(_Outgoing? file) => unawaited(file?.worker?.stop());
+  void _stop(_Outgoing? file) {
+    if (file == null) return;
+    _closing++;
+    unawaited(file.starting.then((worker) => worker.stop()).whenComplete(() => _closing--));
+  }
 }
 
 class _Outgoing {
@@ -97,7 +121,12 @@ class _Outgoing {
 
   final int transfer;
   final String ref;
+  late final Future<SendWorker> starting;
   SendWorker? worker;
   bool offered = false;
+
+  /// Bytes handed to the connection, and the position up to which the worker may read.
+  int sent = 0;
+  int allowed = 0;
   Future<void> queue = Future.value();
 }

@@ -8,6 +8,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../app/providers.dart';
 import '../pairing/pairing_controller.dart';
 import 'widgets/qr_view.dart';
+import 'widgets/session_notice.dart';
 
 /// The whole pairing process in one dialog: code, approval and result (FR-01).
 class PairingDialog extends ConsumerWidget {
@@ -135,6 +136,7 @@ class _ApprovalView extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final pairing = ref.read(runtimeProvider).pairing;
+    final isBlocked = ref.watch(sessionProvider.select((session) => session != null));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -173,6 +175,10 @@ class _ApprovalView extends ConsumerWidget {
             ),
           ),
         ),
+        if (isBlocked) ...[
+          const SizedBox(height: 16),
+          SessionNotice(body: texts.pairApproveBlocked),
+        ],
         const SizedBox(height: 28),
         Row(
           children: [
@@ -186,7 +192,7 @@ class _ApprovalView extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             FilledButton(
-              onPressed: () => unawaited(pairing.approve()),
+              onPressed: isBlocked ? null : () => unawaited(pairing.approve()),
               child: Text(texts.pairApprove),
             ),
           ],
@@ -238,14 +244,18 @@ class _FailedView extends ConsumerWidget {
         PairingFailure.expired => texts.pairFailedExpired,
         PairingFailure.badProof => texts.pairFailedProof,
         PairingFailure.phoneLeft => texts.pairFailedLeft,
+        PairingFailure.sessionRunning => texts.pairFailedSession,
       },
       actions: [
         OutlinedButton(onPressed: () => unawaited(pairing.cancel()), child: Text(texts.close)),
-        FilledButton(
-          autofocus: true,
-          onPressed: () => unawaited(pairing.start()),
-          child: Text(texts.pairNewCode),
-        ),
+        if (failure == PairingFailure.sessionRunning)
+          EndSessionButton(onEnded: pairing.start)
+        else
+          FilledButton(
+            autofocus: true,
+            onPressed: () => unawaited(pairing.start()),
+            child: Text(texts.pairNewCode),
+          ),
       ],
     );
   }

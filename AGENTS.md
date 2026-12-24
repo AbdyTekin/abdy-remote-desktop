@@ -119,6 +119,8 @@ Material widgets come from `package:material_ui/material_ui.dart`, not from
   (`host_shell.cpp`, seen from Dart as `NativeShell`). Plain Win32 calls go through FFI.
 - A session starts and ends only in `SessionController`. Its value is set before anything
   is captured, and the session bar follows that value.
+- Whatever gives a phone more rights (pairing, permissions) is refused while a session runs,
+  because the phone can press the buttons of the host window too. Use `changePermissions`.
 - System sound is added after the picture and needs a second offer in the session. The
   capture plugin stops the sound whenever any screen capture ends.
 - `ActionResult` with ref `host` is a notice, not an answer: `input_blocked`, `locked`,

@@ -225,6 +225,7 @@ Bu uygulama bir bilgisayarın tam denetimini verir; güvenlik özellik değil ö
 | Ele geçirilmiş sunucu araya girer | SDP ve içindeki DTLS parmak izi uçtan uca imzalı; karşı tarafın açık anahtarı QR ile yüz yüze alınır. |
 | Eşleştirme kodunun çalınması | 120 sn ömür, tek kullanım, host'ta onay penceresi. |
 | Çalınan telefon | Biyometrik kilit, host'tan ve sunucudan tek tıkla iptal. |
+| Bağlı telefonun kendi yetkisini artırması | Oturum sürerken host'ta eşleştirme başlatılamaz ve onaylanamaz; izinler (uygulamalar, klasörler, pano) değiştirilemez. Bağlı telefon host penceresindeki düğmelere de basabildiği için önce oturum bitirilir. |
 | Gizli izleme | Oturum süresince host'ta görünür gösterge; kapatılamaz. |
 | Dosya yoluyla yazma | Hedef klasör sabit, dosya adı temizlenir, `..` ve mutlak yol reddedilir, var olan dosyanın üstüne yazılmaz. |
 | Makro kötüye kullanımı | Yalnızca host'ta tanımlı izin listesi. |

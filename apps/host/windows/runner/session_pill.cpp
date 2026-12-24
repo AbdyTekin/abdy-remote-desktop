@@ -78,15 +78,19 @@ bool SessionPill::EnsureWindow() {
   return true;
 }
 
-void SessionPill::Show(const std::wstring& text, const std::wstring& button, bool screen) {
+bool SessionPill::Show(const std::wstring& text, const std::wstring& button, bool screen) {
   text_ = text;
   button_ = button;
   screen_ = screen;
-  if (!EnsureWindow()) return;
+  if (!EnsureWindow()) return false;
   ::SetWindowTextW(window_, text_.c_str());
   Layout();
   ::ShowWindow(window_, SW_SHOWNOACTIVATE);
-  ::SetTimer(window_, kGuardTimer, kGuardInterval, nullptr);
+  // The timer keeps the bar on top, so the bar isn't dependable without it.
+  const bool guarded = ::SetTimer(window_, kGuardTimer, kGuardInterval, nullptr) != 0;
+  RECT rect = {};
+  return guarded && ::IsWindowVisible(window_) && ::GetWindowRect(window_, &rect) &&
+         !::IsRectEmpty(&rect) && ::MonitorFromRect(&rect, MONITOR_DEFAULTTONULL) != nullptr;
 }
 
 void SessionPill::Hide() {

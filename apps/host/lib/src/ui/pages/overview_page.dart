@@ -12,6 +12,7 @@ import '../../core/server_link.dart';
 import '../../session/session_controller.dart';
 import '../app_shell.dart';
 import '../widgets/page_frame.dart';
+import '../widgets/session_notice.dart';
 import '../widgets/status_dot.dart';
 
 /// Answers the first question of the owner: can my phone connect, and is somebody
@@ -162,15 +163,7 @@ class _SessionPanel extends ConsumerWidget {
           : texts.sessionDataTitle(session.deviceName),
       body: isScreen ? texts.sessionScreenBody : texts.sessionDataBody,
       footer: '$state  ·  ${texts.sessionSince(since)}',
-      action: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: scheme.tertiary,
-          foregroundColor: scheme.onTertiary,
-        ),
-        onPressed: () =>
-            unawaited(ref.read(runtimeProvider).sessions.end(SessionEndReason.hostEnded)),
-        child: Text(texts.endSession),
-      ),
+      action: const EndSessionButton(),
     );
   }
 }

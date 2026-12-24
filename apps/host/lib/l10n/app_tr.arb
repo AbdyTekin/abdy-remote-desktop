@@ -170,5 +170,11 @@
     "placeholders": {"others": {"type": "int"}, "name": {"type": "String"}}
   },
   "monitorName": "Ekran {number}",
-  "@monitorName": {"placeholders": {"number": {"type": "int"}}}
+  "@monitorName": {"placeholders": {"number": {"type": "int"}}},
+
+  "unnamedPhone": "Adsız telefon",
+  "pairFailedSession": "Bir telefon bağlıyken yeni telefon eşleştirilemez. Bağlı telefon bu penceredeki düğmelere basabilir. Önce oturumu bitir.",
+  "pairApproveBlocked": "Bir telefon bağlıyken onay verilemez, çünkü onay düğmesine o telefon basmış olabilir. Önce oturumu bitir.",
+  "permissionsBlockedTitle": "İzinler oturum sürerken değiştirilemez",
+  "permissionsBlockedBody": "Bağlı telefon bu penceredeki düğmelere basabilir ve kendi yetkisini artırabilir. Değişiklik için önce oturumu bitir."
 }

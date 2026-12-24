@@ -12,6 +12,7 @@ import '../core/host_config.dart';
 import '../core/server_link.dart';
 import '../files/receiving_file.dart';
 import '../input/input_events.dart';
+import '../input/release_guard.dart';
 import '../pairing/pairing_controller.dart';
 import '../session/session_controller.dart';
 import '../session/session_services.dart';
@@ -23,6 +24,7 @@ import '../system/monitors.dart';
 import '../system/native_shell.dart';
 import '../system/power_control.dart';
 import 'keep_awake.dart';
+import 'keep_awake_power.dart';
 import 'shell_presenter.dart';
 
 /// The parts of the host that touch the operating system or the network.
@@ -83,12 +85,16 @@ class HostRuntime {
       onIndicatorFailed: () => unawaited(sessions.end(SessionEndReason.hostEnded)),
     );
     _keepAwake = KeepAwake(platform.shell);
+    _input = ReleaseGuard(platform.injector);
   }
 
   static const List<Locale> _locales = L10n.supportedLocales;
 
   /// A new pairing may be missing from a list the server sent a moment earlier.
   static const Duration _presenceGrace = Duration(minutes: 1);
+
+  /// Addresses change several times while a network comes up.
+  static const Duration _networkSettleTime = Duration(seconds: 2);
 
   final DeviceIdentity identity;
   final ConfigController config;
@@ -102,6 +108,7 @@ class HostRuntime {
   late final ServerLink link;
   late final ShellPresenter presenter;
   late final KeepAwake _keepAwake;
+  late final ReleaseGuard _input;
 
   late final PairingController pairing = PairingController(
     identity: identity,
@@ -109,6 +116,8 @@ class HostRuntime {
     config: () => config.value,
     onPaired: (device) => unawaited(config.update((c) => c.withDevice(device))),
     onPairingUndone: (id) => unawaited(config.update((c) => c.withoutDevice(id))),
+    isSessionRunning: () => isRemoteControlled,
+    unnamed: () => texts.unnamedPhone,
     log: log,
   );
 
@@ -120,9 +129,9 @@ class HostRuntime {
       shell: shell,
       monitors: _platform.monitors,
       cursor: _platform.cursor,
-      injector: _platform.injector,
+      injector: _input,
       launcher: _platform.launcher,
-      power: _platform.power,
+      power: KeepAwakePower(_platform.power, _keepAwake),
       createTransport: _platform.createTransport,
       receiveFolder: () => receiveFolder,
       monitorName: (monitor) => texts.monitorName(monitor.number),
@@ -135,10 +144,14 @@ class HostRuntime {
   final List<StreamSubscription<Object?>> _subscriptions = [];
   HostConfig? _applied;
   bool _isLocked = false;
+  Timer? _networkTimer;
 
   NativeShell get shell => _platform.shell;
   Autostart get autostart => _platform.autostart;
   String get receiveFolder => config.value.receiveFolder ?? defaultReceiveFolder;
+
+  /// While a phone is connected, a click or a key in this window may come from the phone.
+  bool get isRemoteControlled => sessions.value != null;
 
   Locale get locale => switch (config.value.language) {
     LanguageChoice.tr => const Locale('tr'),
@@ -153,7 +166,7 @@ class HostRuntime {
 
   Future<void> start() async {
     config.addListener(_onConfigChanged);
-    link.addListener(_refreshTray);
+    link.addListener(_onLinkChanged);
     sessions.addListener(_onSessionChanged);
     pairing.addListener(_onPairingChanged);
     _subscriptions
@@ -163,6 +176,18 @@ class HostRuntime {
     _onConfigChanged();
     // Off the UI thread: the folder may be on a slow disk.
     unawaited(compute(ReceivingFile.deleteLeftovers, receiveFolder));
+  }
+
+  /// Changes what phones may do: allowed apps, shared folders and the receive folder.
+  /// Refused while a phone is connected, so that it can't widen its own rights by pressing
+  /// the buttons here. Returns whether the change was made.
+  Future<bool> changePermissions(HostConfig Function(HostConfig config) change) async {
+    if (isRemoteControlled) {
+      log.add('permissions', 'refused_during_session');
+      return false;
+    }
+    await config.update(change);
+    return true;
   }
 
   /// Removes a phone at the owner's request. Works offline: the key is deleted here right
@@ -189,10 +214,12 @@ class HostRuntime {
   }
 
   Future<void> dispose() async {
+    _networkTimer?.cancel();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
     await sessions.end(SessionEndReason.shuttingDown);
+    _input.dispose();
     await link.close();
     pairing.dispose();
   }
@@ -247,6 +274,11 @@ class HostRuntime {
     }
   }
 
+  void _onLinkChanged() {
+    _refreshTray();
+    if (link.value.isOnline) sessions.withSession((session) => session.onSignalingBack());
+  }
+
   void _onSessionChanged() {
     presenter.showSession(sessions.value);
     _refreshTray();
@@ -297,11 +329,15 @@ class HostRuntime {
         sessions.withSession((session) => session.onLockChanged(locked: true));
       case ShellEvent.unlocked:
         _isLocked = false;
+        _input.retry();
         sessions.withSession((session) => session.onLockChanged(locked: false));
       case ShellEvent.resumed:
         // Sleep released the request, and the old connection is dead.
         _keepAwake.renew();
-        link.retryNow();
+        link.reconnect();
+      case ShellEvent.networkChanged:
+        _networkTimer?.cancel();
+        _networkTimer = Timer(_networkSettleTime, link.reconnect);
       case ShellEvent.powerSourceChanged:
         unawaited(shell.isOnAcPower().then((onAc) => _keepAwake.setPluggedIn(pluggedIn: onAc)));
       case ShellEvent.systemShutdown:

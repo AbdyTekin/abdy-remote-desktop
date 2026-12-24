@@ -38,9 +38,13 @@ class HostSession {
   SessionTransport? _transport;
   List<DisplayMonitor> _monitors = const [];
   DisplayMonitor? _monitor;
-  bool _audioEnabled = false;
   bool _closed = false;
   DateTime? _lastBlockedNotice;
+
+  /// One folder is read at a time. Of the requests that arrive meanwhile only the newest
+  /// is kept, because the phone shows one folder.
+  bool _isListing = false;
+  ListFolder? _nextListing;
 
   late final InputController _input = InputController(
     injector: _services.injector,
@@ -146,7 +150,7 @@ class HostSession {
         activeMonitorId: _monitor?.id,
         clipboardEnabled: config.clipboardSync,
         audioAvailable: isScreen,
-        audioEnabled: _audioEnabled,
+        audioEnabled: _transport?.isAudioOn ?? false,
         fileBrowsing: config.folders.isNotEmpty,
       ),
     );
@@ -168,8 +172,11 @@ class HostSession {
     final after = chooseMonitor(_monitors, before?.id);
     // Nothing to switch to, for example while the lid is being closed.
     if (after == null) return;
-    _monitor = _input.monitor = after;
-    if (after.id != before?.id) await _switchTo(after);
+    if (after.id == before?.id) {
+      _monitor = _input.monitor = after;
+    } else {
+      await _switchTo(after);
+    }
     sendHostInfo();
   }
 
@@ -212,7 +219,7 @@ class HostSession {
       case SetAudio(:final enabled):
         _run('audio', _setAudio(enabled: enabled));
       case ListFolder():
-        _run('folder', _list(message));
+        _run('folder', _queueListing(message));
       case Ping(:final ts):
         _send(Pong(ts));
       case HostInfo() || ActionResult() || FolderListing() || Pong():
@@ -266,22 +273,32 @@ class HostSession {
     sendHostInfo();
   }
 
+  /// Keeps the current display when the new one can't be captured.
   Future<void> _switchTo(DisplayMonitor monitor) async {
     // A drag that began on the other display would end in the wrong place.
     _input.releaseAll();
-    await _transport?.switchMonitor(monitor);
-    _monitor = _input.monitor = monitor;
+    try {
+      await _transport?.switchMonitor(monitor);
+      _monitor = _input.monitor = monitor;
+    } on Object catch (error) {
+      _services.log.error('monitor', error);
+    }
   }
 
+  /// Sound is an extra: whatever goes wrong with it, the session goes on without.
   Future<void> _setAudio({required bool enabled}) async {
-    try {
-      _audioEnabled = isScreen && (await _transport?.setAudio(enabled: enabled) ?? false);
-    } on CaptureException {
-      _audioEnabled = false;
-      _services.log.add('audio', 'capture_failed');
+    if (isScreen) {
+      try {
+        await _transport?.setAudio(enabled: enabled);
+      } on Object catch (error) {
+        _services.log.error('audio', error);
+      }
     }
     sendHostInfo();
   }
+
+  /// The server can be reached again, so offers that got lost can be repeated.
+  void onSignalingBack() => _run('signal', _transport?.onSignalingBack());
 
   /// The answer goes out first, because the connection doesn't survive sleep.
   Future<void> _power(PowerCommand command) async {
@@ -293,6 +310,24 @@ class HostSession {
       PowerAction.sleep => await _services.power.sleep(),
     };
     if (!done) _services.log.add('power', '${command.action.name}_refused');
+  }
+
+  Future<void> _queueListing(ListFolder request) async {
+    final replaced = _nextListing;
+    if (replaced != null) _result(replaced.ref, 'busy');
+    _nextListing = request;
+    if (_isListing) return;
+    _isListing = true;
+    try {
+      while (!_closed) {
+        final next = _nextListing;
+        if (next == null) return;
+        _nextListing = null;
+        await _list(next);
+      }
+    } finally {
+      _isListing = false;
+    }
   }
 
   Future<void> _list(ListFolder request) async {
