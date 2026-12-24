@@ -286,7 +286,7 @@ Sürümler 24 Kasım 2026'da pub.dev ve Flutter sürüm listesinden okundu; T-00
 | :--- | :--- | :--- | :--- |
 | 1 | Başlık, kapsam, iş planı dokümanı | Bu PRD ve [roadmap](roadmap.md) | Hazır |
 | 2 | Yürütücü ve organizasyon şeması | [Roadmap bölüm 2](roadmap.md#2-organizasyon-şeması) | Hazır |
-| 3 | GitHub, private ise hocaya görüntüleme izni | Private repo açıldı | **Hocayı davet etmek gerekiyor** |
+| 3 | GitHub, private ise hocaya görüntüleme izni | Repo 24 Aralık 2026'dan beri herkese açık; davet gerekmiyor | Hazır |
 | 4 | Haftalık ilerleme raporu | `docs/raporlar/`, her hafta | 1. haftada başlar |
 | 5 | Halkla ilişkiler | Her faz sonunda bir YouTube/blog paylaşımı | Planlı |
 | 6 | SQLite ve/veya uzak depolama | İkisi de (FR-60, FR-61) | Planlı |

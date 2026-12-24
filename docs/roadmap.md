@@ -53,9 +53,9 @@ Her görev tek oturumda bitecek büyüklüktedir; bitmiyorsa bölünür.
 | :--- | :--- | :--- | :--- | :--- |
 | T-001 | Repo, CRD analizi, PRD, roadmap, ajan kuralları | - | Dosyalar `main` dalında | bitti |
 | T-002 | 1. tur sunumu | T-001 | 5 dakikada prova edildi | inceleme |
-| T-003 | Flutter SDK kurulumu, pub workspace iskeleti, CI (format, analyze, test) | T-001 | Üç uygulama açılır, CI yeşil, `AGENTS.md` komutları dolu | yapılacak |
-| T-004 | Spike R-01: Android ve Windows arasında Tailscale üzerinden WebRTC veri kanalı | T-003 | Dört ağ koşulunda sonuç tablosu ve karar | yapılacak |
-| T-005 | Spike R-02: Windows ekran yakalama, `SendInput`, CPU/fps/gecikme ölçümü | T-003 | Ölçüm tablosu, NFR güncellemesi | yapılacak |
+| T-003 | Flutter SDK kurulumu, pub workspace iskeleti, CI (format, analyze, test) | T-001 | Üç uygulama açılır, CI yeşil, `AGENTS.md` komutları dolu | bitti |
+| T-004 | Spike R-01: Android ve Windows arasında Tailscale üzerinden WebRTC veri kanalı | T-003 | Dört ağ koşulunda sonuç tablosu ve karar | bitti |
+| T-005 | Spike R-02: Windows ekran yakalama, `SendInput`, CPU/fps/gecikme ölçümü | T-003 | Ölçüm tablosu, NFR güncellemesi | bitti |
 
 T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, Tailscale yalnızca relay.
 
@@ -63,9 +63,9 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 
 | ID | Görev | FR | Bağlı | Bitti sayılır | Durum |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| T-010 | `packages/protocol` v1: zarf, imza, sürüm | - | T-003 | Reddetme testleri dâhil yeşil | yapılacak |
-| T-011 | Sunucu: şema, cihaz kaydı, durum, signaling | FR-03, FR-61 | T-010 | İki sahte cihaz testte eşleşir | yapılacak |
-| T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | yapılacak |
+| T-010 | `packages/protocol` v1: zarf, imza, sürüm | - | T-003 | Reddetme testleri dâhil yeşil | bitti |
+| T-011 | Sunucu: şema, cihaz kaydı, durum, signaling | FR-03, FR-61 | T-010 | İki sahte cihaz testte eşleşir | bitti |
+| T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | sürüyor |
 | T-013 | Host: tray, QR, onay penceresi, iptal | FR-01, FR-06 | T-010, T-011 | Süresi geçen kod reddedilir | bitti |
 | T-014 | Mobil: QR okuma, cihaz listesi, SQLite | FR-01, FR-02, FR-60 | T-010, T-011 | Sunucu kapalıyken liste açılır | yapılacak |
 | T-015 | `packages/rtc` ve ekran yayını | FR-04, FR-10 | T-004, T-005, T-013, T-014 | Farklı ağdan ilk kare | sürüyor |
