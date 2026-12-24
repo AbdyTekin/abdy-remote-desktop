@@ -73,7 +73,7 @@ class _Landscape extends ConsumerWidget {
       view: visible.size,
       content: desk.contentSize(),
       baseScale: bottom > 0 ? picture.width / desk.contentSize().width : null,
-      keepVisible: bottom > 0 ? desk.session.cursor.position : null,
+      keepVisible: bottom > 0 ? desk.session.cursor.focus : null,
     );
     final controlsHeight = size.height - keyboard;
     return Stack(
@@ -172,7 +172,7 @@ class _Portrait extends ConsumerWidget {
       view: Size(size.width, pictureHeight),
       content: content,
       baseScale: pictureHeight < fitted ? size.width / content.width : null,
-      keepVisible: isKeyboardOpen ? desk.session.cursor.position : null,
+      keepVisible: isKeyboardOpen ? desk.session.cursor.focus : null,
     );
     return Padding(
       padding: EdgeInsets.only(top: padding.top, bottom: bottom),
