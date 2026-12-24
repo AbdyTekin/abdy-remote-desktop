@@ -76,6 +76,10 @@ class RtcLink {
   Timer? _restartTimer;
   DateTime? _brokenSince;
   bool _hasRemoteDescription = false;
+
+  /// True while the client doesn't know about the newest media, because the offer for it
+  /// couldn't be delivered.
+  bool _offerPending = false;
   Future<void> _signalQueue = Future.value();
   LinkState _state = LinkState.connecting;
 
@@ -144,22 +148,34 @@ class RtcLink {
   }
 
   Future<void> _sendOffer({required bool restart}) async {
+    _offerPending = true;
     final description = await _pc.createOffer({if (restart) 'iceRestart': true});
     await _pc.setLocalDescription(description);
     await _sendSignal(
       SessionDescription.offer(sessionId: sessionId, sdp: filterSdp(description.sdp ?? '')),
     );
+    _offerPending = false;
+  }
+
+  /// Host: repeats an offer that couldn't be sent. Call it when signaling is back.
+  Future<void> resendPendingOffer() => _enqueue('offer', () async {
+    if (_state != LinkState.closed && _offerPending) await _sendOffer(restart: false);
+  });
+
+  /// Runs [action] after all signals and offers before it, so two offers can't be prepared
+  /// at once. The caller gets the error; the queue goes on.
+  Future<void> _enqueue(String name, Future<void> Function() action) {
+    final result = _signalQueue.then((_) => action());
+    _signalQueue = result.catchError((Object error) {
+      debugPrint('$name failed: ${error.runtimeType}');
+    });
+    return result;
   }
 
   /// Feeds a verified envelope of this session. Messages are handled one at a time so a
   /// candidate can't overtake the description it belongs to.
-  Future<void> handleSignal(Envelope envelope) {
-    final result = _signalQueue.then((_) => _handleSignal(envelope));
-    _signalQueue = result.catchError((Object error) {
-      debugPrint('signal ${envelope.type} failed: ${error.runtimeType}');
-    });
-    return result;
-  }
+  Future<void> handleSignal(Envelope envelope) =>
+      _enqueue('signal ${envelope.type}', () => _handleSignal(envelope));
 
   Future<void> _handleSignal(Envelope envelope) async {
     if (_state == LinkState.closed) return;
@@ -362,23 +378,27 @@ class RtcLink {
   /// The first track needs a new offer, because an audio section that is negotiated in
   /// advance would delay every session. Later changes don't. [stream] is the stream of the
   /// screen, so that the client gets both tracks together.
+  ///
+  /// When this throws, the track isn't used and can be disposed. The place for sound may
+  /// already exist then; the client hears about it with [resendPendingOffer].
   Future<void> setAudioTrack(MediaStreamTrack? track, {MediaStream? stream}) {
     assert(isHost, 'only the host sends media');
-    final result = _signalQueue.then((_) async {
-      if (_state == LinkState.closed) return;
+    return _enqueue('audio track', () async {
+      if (_state == LinkState.closed) throw const ProtocolException('channel_closed');
       final sender = _audioSender;
-      if (sender != null) {
-        await sender.replaceTrack(track);
-      } else if (track != null && stream != null) {
-        _audioSender = await _pc.addTrack(track, stream);
-        await _sendOffer(restart: false);
+      try {
+        if (sender != null) {
+          await sender.replaceTrack(track);
+        } else if (track != null && stream != null) {
+          _audioSender = await _pc.addTrack(track, stream);
+          _offerPending = true;
+        }
+        if (track != null && _offerPending) await _sendOffer(restart: false);
+      } on Object {
+        await _audioSender?.replaceTrack(null);
+        rethrow;
       }
     });
-    // In the same queue as the signals, so two offers can't be prepared at once.
-    _signalQueue = result.catchError((Object error) {
-      debugPrint('audio track failed: ${error.runtimeType}');
-    });
-    return result;
   }
 
   bool get hasAudio => _audioSender != null;

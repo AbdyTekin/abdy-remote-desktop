@@ -19,3 +19,4 @@ dev_dependencies:
   lints: 6.1.0
   test: any
   web_socket_channel: 3.0.3
+  yaml: 3.1.4

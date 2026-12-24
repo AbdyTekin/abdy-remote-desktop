@@ -2,6 +2,7 @@
 #define RUNNER_SYSTEM_INFO_H_
 
 #include <flutter/encodable_value.h>
+#include <windows.h>
 
 #include <string>
 #include <vector>
@@ -15,5 +16,10 @@ flutter::EncodableList WiredMacAddresses();
 
 // Sets the volume of the default output, 0..1, and unmutes it when it becomes audible.
 bool SetSystemVolume(double level);
+
+// Posts |message| to |window| whenever this PC gets or loses an IP address. Returns null
+// on failure; the server connection then only notices the change by itself.
+HANDLE WatchNetwork(HWND window, UINT message);
+void StopWatchingNetwork(HANDLE watch);
 
 #endif  // RUNNER_SYSTEM_INFO_H_

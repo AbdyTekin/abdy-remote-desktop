@@ -497,4 +497,22 @@ class L10nEn extends L10n {
   String monitorName(int number) {
     return 'Display $number';
   }
+
+  @override
+  String get unnamedPhone => 'Unnamed phone';
+
+  @override
+  String get pairFailedSession =>
+      'A new phone can\'t be paired while a phone is connected. The connected phone can press the buttons in this window. End the session first.';
+
+  @override
+  String get pairApproveBlocked =>
+      'You can\'t approve while a phone is connected, because that phone could have pressed the button. End the session first.';
+
+  @override
+  String get permissionsBlockedTitle => 'Permissions can\'t be changed during a session';
+
+  @override
+  String get permissionsBlockedBody =>
+      'The connected phone can press the buttons in this window and give itself more rights. End the session first to make changes.';
 }

@@ -1,10 +1,8 @@
-#include "system_info.h"
-
-// winsock2.h has to come before windows.h.
+// winsock2.h has to come before windows.h, which the own header includes.
 #include <winsock2.h>
 #include <ws2ipdef.h>
 
-#include <windows.h>
+#include "system_info.h"
 
 #include <endpointvolume.h>
 #include <iphlpapi.h>
@@ -169,4 +167,41 @@ EncodableList WiredMacAddresses() {
   }
   ::FreeMibTable(table);
   return result;
+}
+
+namespace {
+
+struct NetworkWatch {
+  HWND window;
+  UINT message;
+  HANDLE handle;
+};
+
+// Runs on a thread of the system, so it only passes the news on.
+void WINAPI OnAddressChange(void* context, MIB_UNICASTIPADDRESS_ROW*, MIB_NOTIFICATION_TYPE type) {
+  const auto* watch = static_cast<NetworkWatch*>(context);
+  // Lifetimes and the like change all the time.
+  if (type == MibAddInstance || type == MibDeleteInstance) {
+    ::PostMessageW(watch->window, watch->message, 0, 0);
+  }
+}
+
+}  // namespace
+
+HANDLE WatchNetwork(HWND window, UINT message) {
+  auto* watch = new NetworkWatch{window, message, nullptr};
+  if (::NotifyUnicastIpAddressChange(AF_UNSPEC, OnAddressChange, watch, FALSE, &watch->handle) !=
+      NO_ERROR) {
+    delete watch;
+    return nullptr;
+  }
+  return watch;
+}
+
+void StopWatchingNetwork(HANDLE handle) {
+  auto* watch = static_cast<NetworkWatch*>(handle);
+  if (!watch) return;
+  // Waits for a callback in progress.
+  ::CancelMibChangeNotify2(watch->handle);
+  delete watch;
 }

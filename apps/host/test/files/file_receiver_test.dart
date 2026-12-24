@@ -200,6 +200,39 @@ void main() {
     expect(saved.single, hasLength(5));
   });
 
+  test('a number that is already in use is ignored', () async {
+    // 1 to 3 are active, 7 waits.
+    for (final (n, name) in [(1, 'a'), (2, 'b'), (3, 'c'), (7, 'd'), (7, 'e'), (1, 'f')]) {
+      receiver.onOffer(FileOffer(transfer: n, name: name, size: 3));
+    }
+    await until(() => sent.whereType<FileAccept>().length == 3);
+    receiver
+      ..onCancel(const FileCancel(1))
+      ..onCancel(const FileCancel(2));
+    await accepted(7);
+    final data = content(3);
+    sendChunks(7, data);
+    receiver.onDone(FileDone(transfer: 7, sha256: sha256.convert(data).toString()));
+    expect((await result(7)).savedName, 'd');
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(sent.whereType<FileAccept>().map((m) => m.transfer).toList()..sort(), [1, 2, 3, 7]);
+    await receiver.close();
+    // Everything was released, also what the repeated numbers could have left open.
+    expect(filesOnDisk(), ['d']);
+  });
+
+  test('refused offers do not pile up workers', () async {
+    var peak = 0;
+    for (var n = 0; n < 60; n++) {
+      receiver.onOffer(FileOffer(transfer: n, name: '../$n', size: 1));
+    }
+    while (sent.whereType<FileResult>().length < 60) {
+      peak = max(peak, receiver.workerCount);
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(peak, inInclusiveRange(1, FileReceiver.maxActive));
+  });
+
   test('cleans up after a crash, but only its own files', () {
     folder.createSync();
     for (final name in ['ard-0123456789abcdef.part', 'film.part', 'ard-not.part']) {

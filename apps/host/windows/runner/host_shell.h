@@ -41,6 +41,7 @@ class HostShell {
   TrayIcon tray_;
   SessionPill pill_;
   bool on_ac_power_ = false;
+  HANDLE network_watch_ = nullptr;
 };
 
 #endif  // RUNNER_HOST_SHELL_H_

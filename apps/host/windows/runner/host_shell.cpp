@@ -16,6 +16,8 @@ using flutter::EncodableValue;
 
 namespace {
 
+constexpr UINT kNetworkMessage = WM_APP + 2;
+
 std::wstring ToWide(const std::string& text) {
   if (text.empty()) return {};
   const int length = ::MultiByteToWideChar(CP_UTF8, 0, text.data(),
@@ -91,9 +93,11 @@ HostShell::HostShell(HWND window, flutter::BinaryMessenger* messenger)
       [this](const Call& call, std::unique_ptr<Result> result) { OnCall(call, std::move(result)); });
   ::AddClipboardFormatListener(window_);
   ::WTSRegisterSessionNotification(window_, NOTIFY_FOR_THIS_SESSION);
+  network_watch_ = WatchNetwork(window_, kNetworkMessage);
 }
 
 HostShell::~HostShell() {
+  StopWatchingNetwork(network_watch_);
   ::SetThreadExecutionState(ES_CONTINUOUS);
   ::WTSUnRegisterSessionNotification(window_);
   ::RemoveClipboardFormatListener(window_);
@@ -148,8 +152,11 @@ void HostShell::OnCall(const Call& call, std::unique_ptr<Result> result) {
     tray_.Notify(args.Text("title"), args.Text("body"));
     result->Success();
   } else if (method == "showPill") {
-    pill_.Show(args.Text("text"), args.Text("button"), args.Flag("screen"));
-    result->Success();
+    if (pill_.Show(args.Text("text"), args.Text("button"), args.Flag("screen"))) {
+      result->Success();
+    } else {
+      result->Error("pill_failed", "The session bar can't be shown");
+    }
   } else if (method == "hidePill") {
     pill_.Hide();
     result->Success();
@@ -190,6 +197,9 @@ std::optional<LRESULT> HostShell::HandleMessage(UINT message, WPARAM wparam, LPA
     return 0;
   }
   switch (message) {
+    case kNetworkMessage:
+      Send("networkChanged");
+      return 0;
     case WM_CLOSE:
       // Closing only hides: the PC has to stay reachable. Quit is in the tray menu.
       ::ShowWindow(window_, SW_HIDE);

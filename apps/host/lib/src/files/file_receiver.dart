@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:ard_protocol/ard_protocol.dart';
+import 'package:flutter/foundation.dart';
 
 import 'receive_worker.dart';
 
@@ -36,8 +37,17 @@ class FileReceiver {
 
   bool get isIdle => _active.isEmpty && _queue.isEmpty;
 
+  /// Isolates that exist right now.
+  @visibleForTesting
+  int get workerCount => _active.length + _cleanups.length;
+
   void onOffer(FileOffer offer) {
-    if (_closed || _active.containsKey(offer.transfer)) return;
+    // A repeated number is ignored without an answer, which would be taken for the first.
+    if (_closed ||
+        _active.containsKey(offer.transfer) ||
+        _queue.any((waiting) => waiting.transfer == offer.transfer)) {
+      return;
+    }
     if (_queue.length >= _maxQueued) {
       _send(FileResult(transfer: offer.transfer, code: 'declined'));
       return;
@@ -83,7 +93,8 @@ class FileReceiver {
   }
 
   void _startNext() {
-    while (_active.length < maxActive && _queue.isNotEmpty) {
+    // Workers that are still cleaning up count too, so refused offers can't pile them up.
+    while (!_closed && workerCount < maxActive && _queue.isNotEmpty) {
       final offer = _queue.removeFirst();
       final file = _Incoming(offer);
       _active[offer.transfer] = file;
@@ -135,7 +146,10 @@ class FileReceiver {
 
   void _discard(_Incoming file) {
     late final Future<void> cleanup;
-    cleanup = file.discard().whenComplete(() => _cleanups.remove(cleanup));
+    cleanup = file.discard().whenComplete(() {
+      _cleanups.remove(cleanup);
+      _startNext();
+    });
     _cleanups.add(cleanup);
   }
 

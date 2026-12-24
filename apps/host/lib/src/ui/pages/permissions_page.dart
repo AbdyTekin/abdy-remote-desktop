@@ -12,18 +12,31 @@ import '../../core/host_config.dart';
 import '../../files/shared_folders.dart';
 import '../../system/app_launcher.dart';
 import '../widgets/page_frame.dart';
+import '../widgets/session_notice.dart';
+
+/// True while a phone is connected. It could press the buttons of this page, so they are
+/// off; `HostRuntime.changePermissions` refuses as well.
+final _isLockedProvider = Provider<bool>((ref) => ref.watch(sessionProvider) != null);
 
 /// What a paired phone may do. Nothing here can be changed over the network.
-class PermissionsPage extends StatelessWidget {
+class PermissionsPage extends ConsumerWidget {
   const PermissionsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final texts = L10n.of(context);
     return PageFrame(
       title: texts.navPermissions,
       subtitle: texts.permissionsBody,
-      children: const [_ClipboardAndFiles(), _SharedFolders(), _AllowedApps()],
+      children: [
+        if (ref.watch(_isLockedProvider)) ...[
+          SessionNotice(title: texts.permissionsBlockedTitle, body: texts.permissionsBlockedBody),
+          const SizedBox(height: 28),
+        ],
+        const _ClipboardAndFiles(),
+        const _SharedFolders(),
+        const _AllowedApps(),
+      ],
     );
   }
 }
@@ -35,6 +48,7 @@ class _ClipboardAndFiles extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = L10n.of(context);
     final runtime = ref.watch(runtimeProvider);
+    final isLocked = ref.watch(_isLockedProvider);
     final config = ref.watch(configProvider);
     return Section(
       children: [
@@ -43,18 +57,23 @@ class _ClipboardAndFiles extends ConsumerWidget {
           title: texts.clipboardTitle,
           subtitle: texts.clipboardBody,
           value: config.clipboardSync,
-          onChanged: (value) =>
-              unawaited(runtime.config.update((c) => c.copyWith(clipboardSync: value))),
+          onChanged: isLocked
+              ? null
+              : (value) =>
+                    unawaited(runtime.changePermissions((c) => c.copyWith(clipboardSync: value))),
         ),
         SectionRow(
           icon: Icons.download_outlined,
           title: texts.receiveTitle,
           subtitle: '${texts.receiveBody}\n${runtime.receiveFolder}',
           trailing: OutlinedButton(
-            onPressed: () async {
-              final path = await runtime.shell.pickFolder(texts.pickFolderReceive);
-              if (path != null) await runtime.config.update((c) => c.copyWith(receiveFolder: path));
-            },
+            onPressed: isLocked
+                ? null
+                : () async {
+                    final path = await runtime.shell.pickFolder(texts.pickFolderReceive);
+                    if (path != null)
+                      await runtime.changePermissions((c) => c.copyWith(receiveFolder: path));
+                  },
             child: Text(texts.changeFolder),
           ),
         ),
@@ -70,25 +89,29 @@ class _SharedFolders extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = L10n.of(context);
     final runtime = ref.watch(runtimeProvider);
+    final isLocked = ref.watch(_isLockedProvider);
     final folders = ref.watch(configProvider.select((config) => config.folders));
     return Section(
       title: texts.sharedTitle,
       subtitle: texts.sharedBody,
       action: OutlinedButton.icon(
-        onPressed: () async {
-          final path = await runtime.shell.pickFolder(texts.pickFolderShare);
-          if (path == null) return;
-          await runtime.config.update((config) {
-            if (config.folders.any((folder) => p.windows.equals(folder.path, path))) return config;
-            final name = shareNameFor(path, config.folders.map((folder) => folder.name));
-            return config.copyWith(
-              folders: [
-                ...config.folders,
-                SharedFolder(name: name, path: path),
-              ],
-            );
-          });
-        },
+        onPressed: isLocked
+            ? null
+            : () async {
+                final path = await runtime.shell.pickFolder(texts.pickFolderShare);
+                if (path == null) return;
+                await runtime.changePermissions((config) {
+                  if (config.folders.any((folder) => p.windows.equals(folder.path, path)))
+                    return config;
+                  final name = shareNameFor(path, config.folders.map((folder) => folder.name));
+                  return config.copyWith(
+                    folders: [
+                      ...config.folders,
+                      SharedFolder(name: name, path: path),
+                    ],
+                  );
+                });
+              },
         icon: const Icon(Icons.add, size: 18),
         label: Text(texts.addFolder),
       ),
@@ -100,11 +123,13 @@ class _SharedFolders extends ConsumerWidget {
             title: folder.name,
             subtitle: folder.path,
             trailing: _RemoveButton(
-              onPressed: () => unawaited(
-                runtime.config.update(
-                  (c) => c.copyWith(folders: [...c.folders.where((f) => f != folder)]),
-                ),
-              ),
+              onPressed: isLocked
+                  ? null
+                  : () => unawaited(
+                      runtime.changePermissions(
+                        (c) => c.copyWith(folders: [...c.folders.where((f) => f != folder)]),
+                      ),
+                    ),
             ),
           ),
       ],
@@ -119,10 +144,11 @@ class _AllowedApps extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = L10n.of(context);
     final runtime = ref.watch(runtimeProvider);
+    final isLocked = ref.watch(_isLockedProvider);
     final apps = ref.watch(configProvider.select((config) => config.apps));
     final suggestions = _suggestions(texts).where((app) => !apps.any((a) => a.id == app.id));
 
-    Future<void> add(ApprovedApp app) => runtime.config.update(
+    Future<bool> add(ApprovedApp app) => runtime.changePermissions(
       (c) => c.apps.any((other) => p.windows.equals(other.path, app.path))
           ? c
           : c.copyWith(apps: [...c.apps, app]),
@@ -132,18 +158,24 @@ class _AllowedApps extends ConsumerWidget {
       title: texts.appsTitle,
       subtitle: texts.appsBody,
       action: OutlinedButton.icon(
-        onPressed: () async {
-          final messenger = ScaffoldMessenger.of(context);
-          final path = await runtime.shell.pickApp(texts.pickApp, texts.pickAppFilter);
-          if (path == null) return;
-          if (!isProgramPath(path)) {
-            messenger.showSnackBar(SnackBar(content: Text(texts.appNotSupported)));
-            return;
-          }
-          await add(
-            ApprovedApp(id: newId(), name: p.windows.basenameWithoutExtension(path), path: path),
-          );
-        },
+        onPressed: isLocked
+            ? null
+            : () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final path = await runtime.shell.pickApp(texts.pickApp, texts.pickAppFilter);
+                if (path == null) return;
+                if (!isProgramPath(path)) {
+                  messenger.showSnackBar(SnackBar(content: Text(texts.appNotSupported)));
+                  return;
+                }
+                await add(
+                  ApprovedApp(
+                    id: newId(),
+                    name: p.windows.basenameWithoutExtension(path),
+                    path: path,
+                  ),
+                );
+              },
         icon: const Icon(Icons.add, size: 18),
         label: Text(texts.addApp),
       ),
@@ -155,11 +187,13 @@ class _AllowedApps extends ConsumerWidget {
             title: app.name,
             subtitle: app.path,
             trailing: _RemoveButton(
-              onPressed: () => unawaited(
-                runtime.config.update(
-                  (c) => c.copyWith(apps: [...c.apps.where((a) => a.id != app.id)]),
-                ),
-              ),
+              onPressed: isLocked
+                  ? null
+                  : () => unawaited(
+                      runtime.changePermissions(
+                        (c) => c.copyWith(apps: [...c.apps.where((a) => a.id != app.id)]),
+                      ),
+                    ),
             ),
           ),
         if (suggestions.isNotEmpty)
@@ -175,7 +209,7 @@ class _AllowedApps extends ConsumerWidget {
                   ActionChip(
                     avatar: const Icon(Icons.add, size: 16),
                     label: Text(app.name),
-                    onPressed: () => unawaited(add(app)),
+                    onPressed: isLocked ? null : () => unawaited(add(app)),
                   ),
               ],
             ),
@@ -204,7 +238,7 @@ class _AllowedApps extends ConsumerWidget {
 class _RemoveButton extends StatelessWidget {
   const _RemoveButton({required this.onPressed});
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => IconButton(

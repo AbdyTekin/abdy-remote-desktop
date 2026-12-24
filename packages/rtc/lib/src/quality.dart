@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:ard_protocol/ard_protocol.dart';
 
+import 'address_filter.dart';
+
 /// Encoder limits of a [QualityMode] (FR-12).
 class QualityProfile {
   const QualityProfile({required this.maxWidth, required this.maxFps, required this.maxBitrate});
@@ -25,7 +27,7 @@ class QualityProfile {
 /// Makes the encoder begin at [kilobits] instead of 300 kbit/s. Without it the first ten
 /// seconds are too blurry to read text. Congestion control still lowers it when needed.
 String withStartBitrate(String sdp, {int kilobits = 4000}) {
-  final lines = sdp.split('\r\n');
+  final lines = sdpLines(sdp);
   final video = lines.indexWhere((line) => line.startsWith('m=video '));
   if (video < 0) return sdp;
   var end = lines.indexWhere((line) => line.startsWith('m='), video + 1);

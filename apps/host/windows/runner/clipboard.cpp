@@ -1,5 +1,6 @@
 #include "clipboard.h"
 
+#include <algorithm>
 #include <cstring>
 
 namespace {
@@ -52,8 +53,11 @@ std::optional<std::wstring> ReadClipboardText(HWND owner) {
   if (!handle) return std::nullopt;
   const auto* data = static_cast<const wchar_t*>(::GlobalLock(handle));
   if (!data) return std::nullopt;
+  // The size comes from another program, which doesn't have to end the text properly.
   const size_t capacity = ::GlobalSize(handle) / sizeof(wchar_t);
-  std::wstring text(data, ::wcsnlen(data, capacity));
+  const size_t length = ::wcsnlen(data, std::min(capacity, kMaxClipboardLength + 1));
+  std::optional<std::wstring> text;
+  if (length <= kMaxClipboardLength) text.emplace(data, length);
   ::GlobalUnlock(handle);
   return text;
 }

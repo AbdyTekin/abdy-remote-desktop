@@ -12,6 +12,8 @@ export 'src/hub/pairing_desk.dart';
 export 'src/limits.dart';
 export 'src/logger.dart';
 export 'src/rate_limit.dart';
+export 'src/serial_lock.dart';
 export 'src/version.dart';
 export 'src/wake/wake_on_lan.dart';
 export 'src/ws/client_address.dart';
+export 'src/ws/socket_handler.dart';

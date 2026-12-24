@@ -16,6 +16,9 @@ enum ShellEvent {
   locked,
   unlocked,
   resumed,
+
+  /// The PC got or lost an address, for example in another Wi-Fi or with a VPN.
+  networkChanged,
   powerSourceChanged,
   systemShutdown,
 }

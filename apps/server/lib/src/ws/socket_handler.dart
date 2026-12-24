@@ -120,9 +120,18 @@ class SocketHandler {
     final helloTimer = Timer(limits.helloTimeout, () => _refuseLogin(link, 'auth_timeout'));
     _FrameGate? gate;
     DeviceSession? session;
+    final inbox = _Inbox(
+      socket,
+      maxFrames: limits.maxQueuedFrames,
+      maxBytes: limits.maxQueuedBytes,
+      onOverflow: () {
+        logger.warning('connection_flooded');
+        link.close(WebSocketStatus.policyViolation, 'rate_limited');
+      },
+    );
     try {
-      // One frame at a time: this keeps the order and pushes back on a fast sender.
-      await for (final Object? frame in socket) {
+      // One frame at a time, to keep the order.
+      await for (final frame in inbox.frames) {
         if (!link.isOpen) break;
         if (session == null) {
           helloTimer.cancel();
@@ -138,6 +147,7 @@ class SocketHandler {
       // Broken framing or an oversized frame. dart:io has already closed the socket.
     } finally {
       helloTimer.cancel();
+      inbox.close();
       link.close(WebSocketStatus.normalClosure, '');
       if (session != null) await _disconnect(session);
     }
@@ -159,7 +169,7 @@ class SocketHandler {
   ) async {
     try {
       final hello = await _verifyHello(frame, nonce);
-      return await hub.connect(
+      final login = hub.connect(
         DeviceRecord(
           publicKey: hello.publicKey,
           kind: hello.kind,
@@ -170,6 +180,8 @@ class SocketHandler {
         link,
         address: address,
       );
+      // After a timeout the link is closed, and the hub drops a login without a link.
+      return await login.timeout(limits.loginTimeout);
     } on ProtocolException catch (error) {
       _refuseLogin(link, error.code);
     } on StackOverflowError {
@@ -250,6 +262,61 @@ class SocketHandler {
       )
       ..close(WebSocketStatus.policyViolation, 'auth_failed');
   }
+}
+
+/// Reads a socket without ever pausing it.
+///
+/// A paused socket doesn't see the answers to its own pings either. While the database is
+/// slow, waiting with the reading would therefore cut healthy connections.
+class _Inbox {
+  _Inbox(
+    WebSocket socket, {
+    required this.maxFrames,
+    required this.maxBytes,
+    required void Function() onOverflow,
+  }) {
+    _subscription = socket.listen(
+      (Object? frame) {
+        final size = _sizeOf(frame);
+        if (_overflowed) return;
+        if (_count >= maxFrames || (_count > 0 && _bytes + size > maxBytes)) {
+          _overflowed = true;
+          onOverflow();
+          return;
+        }
+        _count++;
+        _bytes += size;
+        _controller.add(frame);
+      },
+      onError: _controller.addError,
+      onDone: _controller.close,
+    );
+  }
+
+  final int maxFrames;
+  final int maxBytes;
+  final StreamController<Object?> _controller = StreamController();
+  late final StreamSubscription<Object?> _subscription;
+  int _count = 0;
+  int _bytes = 0;
+  bool _overflowed = false;
+
+  Stream<Object?> get frames => _controller.stream.map((frame) {
+    _count--;
+    _bytes -= _sizeOf(frame);
+    return frame;
+  });
+
+  void close() {
+    unawaited(_subscription.cancel());
+    unawaited(_controller.close());
+  }
+
+  static int _sizeOf(Object? frame) => switch (frame) {
+    final String text => text.length,
+    final List<int> bytes => bytes.length,
+    _ => 0,
+  };
 }
 
 /// Limits of one connection.

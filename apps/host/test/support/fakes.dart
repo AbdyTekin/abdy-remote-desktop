@@ -87,6 +87,7 @@ class FakeLauncher implements AppLauncher {
 
 class FakePower implements PowerControl {
   final List<String> calls = [];
+  bool sleeps = true;
 
   @override
   Future<bool> lock() async {
@@ -97,7 +98,7 @@ class FakePower implements PowerControl {
   @override
   Future<bool> sleep() async {
     calls.add('sleep');
-    return true;
+    return sleeps;
   }
 }
 
@@ -124,6 +125,7 @@ class FakeShell implements NativeShell {
   bool clipboardIsPrivate = false;
   double? volume;
   bool awake = false;
+  int awakeRequests = 0;
   bool pillFails = false;
   bool onAcPower = true;
   String? folderToPick;
@@ -203,7 +205,10 @@ class FakeShell implements NativeShell {
   Future<bool> isOnAcPower() async => onAcPower;
 
   @override
-  Future<void> keepAwake({required bool on}) async => awake = on;
+  Future<void> keepAwake({required bool on}) async {
+    awake = on;
+    awakeRequests++;
+  }
 
   @override
   Future<bool> sleep() async => true;
@@ -226,6 +231,9 @@ class FakeTransport implements SessionTransport {
   final List<QualityMode> qualities = [];
   bool captureFails = false;
   bool audio = false;
+  bool audioFails = false;
+  bool switchFails = false;
+  int signalingReturns = 0;
   bool closed = false;
 
   @override
@@ -261,13 +269,25 @@ class FakeTransport implements SessionTransport {
   Future<void> handleSignal(Envelope envelope) async => signals.add(envelope);
 
   @override
-  Future<void> switchMonitor(DisplayMonitor monitor) async => switched.add(monitor);
+  Future<void> switchMonitor(DisplayMonitor monitor) async {
+    if (switchFails) throw const CaptureException();
+    switched.add(monitor);
+  }
 
   @override
   Future<void> setQuality(QualityMode mode) async => qualities.add(mode);
 
   @override
-  Future<bool> setAudio({required bool enabled}) async => audio = enabled;
+  Future<void> setAudio({required bool enabled}) async {
+    if (audioFails) throw const ProtocolException('offline');
+    audio = enabled;
+  }
+
+  @override
+  bool get isAudioOn => audio;
+
+  @override
+  Future<void> onSignalingBack() async => signalingReturns++;
 
   @override
   bool sendControl(ControlMessage message) {
@@ -304,6 +324,7 @@ class FakeTransport implements SessionTransport {
 class FakeTransports {
   final List<FakeTransport> all = [];
   bool captureFails = false;
+  bool audioFails = false;
 
   FakeTransport get last => all.last;
 
@@ -312,7 +333,9 @@ class FakeTransports {
     required TransportHandlers handlers,
     required Future<void> Function(SignalPayload payload) sendSignal,
   }) async {
-    final transport = FakeTransport(sessionId, handlers)..captureFails = captureFails;
+    final transport = FakeTransport(sessionId, handlers)
+      ..captureFails = captureFails
+      ..audioFails = audioFails;
     all.add(transport);
     return transport;
   }
@@ -358,12 +381,14 @@ class FakeRelay {
   final DeviceIdentity host;
   final List<Envelope> received = [];
   _FakeSocket? _socket;
+  int connections = 0;
 
   /// While false, connections fail.
   bool reachable = true;
 
   WebSocketChannel connect(Uri uri) {
     if (!reachable) throw StateError('unreachable');
+    connections++;
     final socket = _socket = _FakeSocket(_onFrame);
     say(SignalType.authChallenge, {'nonce': 'n'});
     return socket;

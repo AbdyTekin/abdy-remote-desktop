@@ -42,8 +42,12 @@ abstract interface class SessionTransport {
   Future<void> switchMonitor(DisplayMonitor monitor);
   Future<void> setQuality(QualityMode mode);
 
-  /// Returns whether system sound is on afterwards.
-  Future<bool> setAudio({required bool enabled});
+  /// Turns system sound on or off. When this throws, the sound is off.
+  Future<void> setAudio({required bool enabled});
+  bool get isAudioOn;
+
+  /// The server can be reached again after an interruption.
+  Future<void> onSignalingBack();
 
   bool sendControl(ControlMessage message);
   bool sendStats(StatsMessage message);

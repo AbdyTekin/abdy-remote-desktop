@@ -76,6 +76,8 @@ class Hub {
   /// Registers a device that proved its identity, and tells it and its peers.
   Future<DeviceSession> connect(DeviceRecord device, DeviceLink link, {required String address}) =>
       _membership.run(() async {
+        // Nobody waits for this login any more; the database has better things to do.
+        if (!link.isOpen) throw const ProtocolException('disconnected');
         final id = device.deviceId;
         if (!await _repository.register(device, _clock())) {
           throw const ProtocolException('kind_changed');
@@ -111,7 +113,7 @@ class Hub {
           'replaced': previous != null,
         });
         return session;
-      });
+      }, patience: _limits.databasePatience);
 
   Future<void> disconnect(DeviceSession session) async {
     final id = session.deviceId;
@@ -162,7 +164,7 @@ class Hub {
     await _sendFullPresence([by, peerId]);
     _logger.info('pairing_revoked', {'by': shortId(by), 'peer': shortId(peerId)});
     return true;
-  });
+  }, patience: _limits.databasePatience);
 
   Future<List<PeerPresence>> peersOf(String deviceId) async =>
       _describePeers(await _repository.peersOf(deviceId));
@@ -239,7 +241,7 @@ class Hub {
       client.link.send(frame);
       _logger.info('paired', {'host': shortId(hostId), 'client': shortId(clientId)});
       await _sendFullPresence([hostId, clientId]);
-    });
+    }, patience: _limits.databasePatience);
   }
 
   void _requireAwaitedAnswer(DeviceSession sender, String clientId) {
