@@ -14,6 +14,7 @@ import 'package:ard_mobile/src/data/host_repository.dart';
 import 'package:ard_mobile/src/data/synced_repository.dart';
 import 'package:ard_mobile/src/features/lock/lock_controller.dart';
 import 'package:ard_mobile/src/features/macros/macro_templates.dart';
+import 'package:ard_mobile/src/platform/authenticator.dart';
 import 'package:ard_mobile/src/platform/system_bridge.dart';
 import 'package:ard_mobile/src/session/gesture_engine.dart';
 import 'package:ard_protocol/ard_protocol.dart';
@@ -32,7 +33,13 @@ import 'src/fake_platform.dart';
 ///
 /// It can be driven from a script for screenshots, for example
 /// `adb forward tcp:8787 tcp:8787` and `curl "localhost:8787/?to=/settings&theme=dark"`.
+///
+/// With `--dart-define=ANDROID=true` only the PC and the server are made up: files, share
+/// sheet, notifications and sensors are the phone's own. Meant for recording videos, which
+/// also need `--profile` to be smooth.
 /// Never part of a release: `flutter build` uses lib/main.dart.
+const bool _useAndroid = bool.fromEnvironment('ANDROID');
+
 Future<void> main() async {
   assert(kDebugMode, 'the preview is a debug tool');
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,13 +51,15 @@ Future<void> main() async {
   await preview.fill();
   await bootstrap(
     database: database,
-    system: preview.system,
+    system: _useAndroid ? null : preview.system,
     secrets: MemorySecretStore(),
     overrides: [
-      authenticatorProvider.overrideWithValue(FakeAuthenticator()),
+      authenticatorProvider.overrideWithValue(preview.authenticator),
       elapsedTimeProvider.overrideWithValue(() => preview._clock.elapsed + preview._timeSkipped),
-      deviceFilesProvider.overrideWithValue(FakeDeviceFiles()),
-      motionSourceProvider.overrideWithValue(FakeMotionSource()),
+      if (!_useAndroid) ...[
+        deviceFilesProvider.overrideWithValue(FakeDeviceFiles()),
+        motionSourceProvider.overrideWithValue(FakeMotionSource()),
+      ],
       speechInputProvider.overrideWithValue(FakeSpeechInput()),
       serverApiProvider.overrideWithValue((_) => FakeServerApi()),
       signalingFactoryProvider.overrideWithValue(
@@ -73,6 +82,7 @@ class _Preview {
   final AppDatabase database;
   final List<FakeHost> hosts;
   final FakeSystemBridge system = FakeSystemBridge();
+  final FakeAuthenticator authenticator = FakeAuthenticator();
   final Stopwatch _clock = Stopwatch()..start();
   Duration _timeSkipped = Duration.zero;
   late final List<FakeHost> shown = [hosts.first];
@@ -82,7 +92,8 @@ class _Preview {
   Future<void> fill() async {
     final repository = HostRepository(database);
     final server = Uri.parse('https://ard.example.ts.net');
-    final laptop = hosts.first;
+    final laptop = hosts.first
+      ..sharedFiles = {...hosts.first.sharedFiles, 'Belgeler/proje-raporu.pdf': Uint8List(2483200)};
     await repository.addPaired(
       key: laptop.identity.publicKey,
       server: server,
@@ -158,6 +169,10 @@ class _Preview {
           final lock = container.read(lockProvider.notifier)..onLeave();
           _timeSkipped += LockController.grace;
           lock.onReturn();
+        case 'auth':
+          authenticator.result = UnlockResult.values.byName(value);
+        case 'chunk':
+          hosts.first.chunkDelay = Duration(milliseconds: int.parse(value));
         case 'restored':
           await SyncedRepository(database).applyRemote(
             [
@@ -205,6 +220,8 @@ class _Preview {
           signaling?.announce();
         case 'link':
           link?.setState(LinkState.values.byName(value));
+        case 'silent':
+          link?.isSilent = value == 'on';
         case 'notice':
           link?.sendNotice(value);
         case 'share':

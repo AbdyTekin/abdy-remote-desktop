@@ -128,6 +128,10 @@ abstract interface class NativeShell {
   Future<SystemSnapshot> systemSnapshot();
   Future<List<String>> wiredMacAddresses();
   Future<bool> setVolume(double level);
+
+  /// Physical pixel of the text cursor in the focused window, or null when Windows doesn't
+  /// know it.
+  Future<({int x, int y})?> caretPosition();
   Future<bool> isOnAcPower();
   Future<void> keepAwake({required bool on});
   Future<bool> sleep();
@@ -220,6 +224,12 @@ class ChannelNativeShell implements NativeShell {
   @override
   Future<List<String>> wiredMacAddresses() async =>
       await _channel.invokeListMethod<String>('wiredMacAddresses') ?? const [];
+
+  @override
+  Future<({int x, int y})?> caretPosition() async {
+    final point = await _channel.invokeListMethod<int>('caretPosition');
+    return point == null ? null : (x: point[0], y: point[1]);
+  }
 
   @override
   Future<bool> setVolume(double level) => _ask('setVolume', {'level': level});

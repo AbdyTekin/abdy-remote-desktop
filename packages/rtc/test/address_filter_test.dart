@@ -34,6 +34,36 @@ void main() {
     expect(isAllowedCandidate('garbage'), isFalse);
   });
 
+  test('TCP candidates are dropped, because nobody listens there', () {
+    const tcp = 'candidate:1 1 tcp 1518280447 192.168.1.5 9 typ host tcptype active';
+    expect(isAllowedCandidate(tcp), isFalse);
+    expect(isAllowedCandidate(tcp.replaceFirst('tcp', 'UDP')), isTrue);
+  });
+
+  test('VP9 is preferred in the profile that phones decode in hardware', () {
+    final sdp = [
+      'v=0',
+      'm=audio 9 UDP/TLS/RTP/SAVPF 111',
+      'm=video 9 UDP/TLS/RTP/SAVPF 96 97 100 98 99',
+      'a=rtpmap:96 VP8/90000',
+      'a=rtpmap:97 rtx/90000',
+      'a=fmtp:97 apt=96',
+      'a=rtpmap:100 VP9/90000',
+      'a=fmtp:100 profile-id=2',
+      'a=rtpmap:98 VP9/90000',
+      'a=fmtp:98 profile-id=0',
+      'a=rtpmap:99 H264/90000',
+      'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
+      '',
+    ].join('\r\n');
+    final result = preferVp9(sdp);
+    expect(result, contains('m=video 9 UDP/TLS/RTP/SAVPF 98 96 97 100 99\r\n'));
+    expect(result.length, sdp.length);
+    final without = sdp.replaceAll('VP9', 'VP7');
+    expect(preferVp9(without), without);
+    expect(preferVp9('v=0'), 'v=0');
+  });
+
   test('descriptions lose only the disallowed candidate lines', () {
     final sdp = [
       'v=0',

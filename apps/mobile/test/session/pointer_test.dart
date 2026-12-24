@@ -145,5 +145,21 @@ void main() {
       cursor.moveBy(Offset.zero);
       expect(cursor.visible, isTrue);
     });
+
+    test('while typing, the view follows the caret until the finger moves again', () {
+      cursor.moveTo(const Offset(0.8, 0.8));
+      now = now.add(const Duration(seconds: 1));
+      expect(cursor.focus, const Offset(0.8, 0.8));
+      cursor.onHostReport(const CursorPosition(x: 0.8, y: 0.8, caret: (x: 0.2, y: 0.3)));
+      expect(cursor.focus, const Offset(0.2, 0.3));
+      expect(cursor.position, const Offset(0.8, 0.8));
+      cursor.moveBy(const Offset(0.1, 0));
+      expect(cursor.focus, cursor.position);
+      now = now.add(const Duration(seconds: 1));
+      cursor
+        ..onHostReport(const CursorPosition(x: 0.9, y: 0.8, caret: (x: 0.2, y: 0.3)))
+        ..onHostReport(const CursorPosition(x: 0.9, y: 0.8));
+      expect(cursor.focus, const Offset(0.9, 0.8));
+    });
   });
 }

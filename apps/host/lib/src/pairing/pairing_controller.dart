@@ -163,12 +163,14 @@ class PairingController extends ValueNotifier<PairingState> {
     }
     _opening = null;
     _code = code;
+    // Before the new state is announced: a listener may answer it at once, and a timer that
+    // is started after that would survive the end of the pairing.
+    _startTimer(kPairingLifetime);
     value = PairingWaiting(
       code: code,
       link: PairingLink(server: server, code: code, hostKey: _identity.publicKey),
       expiresAt: expiresAt,
     );
-    _timer = Timer(kPairingLifetime, () => unawaited(_expire()));
   }
 
   /// Closes the pairing view. A phone that is waiting for an answer gets a refusal.
@@ -210,15 +212,14 @@ class PairingController extends ValueNotifier<PairingState> {
       await _reply(envelope.from, const PairReject('declined'));
       return;
     }
-    _timer?.cancel();
     _pending = (request: request, code: code);
+    _startTimer(approvalTime);
     value = PairingApproval(
       name: readableDeviceName(request.name, unnamed: _unnamed()),
       fingerprint: deviceFingerprint(request.publicKey),
       expiresAt: _clock().add(approvalTime),
       alreadyPaired: _config().device(request.publicKey.deviceId) != null,
     );
-    _timer = Timer(approvalTime, () => unawaited(_expire()));
   }
 
   /// The owner agreed. The only path that stores a new device. Does nothing while a phone
@@ -282,6 +283,11 @@ class PairingController extends ValueNotifier<PairingState> {
     if (!sent.renewed) _onPairingUndone(sent.deviceId);
     _log.add('pairing', 'undone_${error.code}');
     value = const PairingFailed(PairingFailure.phoneLeft);
+  }
+
+  void _startTimer(Duration time) {
+    _timer?.cancel();
+    _timer = Timer(time, () => unawaited(_expire()));
   }
 
   Future<void> _expire() async {

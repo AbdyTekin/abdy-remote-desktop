@@ -44,6 +44,9 @@ class FakeHost {
   /// Set to refuse the next pairing with this code.
   String? pairingRejection;
   Duration delay = const Duration(milliseconds: 350);
+
+  /// Time for each piece of a file in the preview, so that the progress can be seen.
+  Duration chunkDelay = const Duration(milliseconds: 3);
   List<AllowedApp> apps = const [
     AllowedApp(id: 'browser', name: 'Tarayıcı'),
     AllowedApp(id: 'slides', name: 'Sunum'),
@@ -292,6 +295,10 @@ class FakePeerLink implements PeerLink {
   double _volume = 0.42;
   bool _muted = false;
   int _tick = 0;
+  int _received = 0;
+
+  /// True to deliver nothing, like a network that has just gone away.
+  bool isSilent = false;
 
   @override
   LinkState state = LinkState.connecting;
@@ -373,6 +380,9 @@ class FakePeerLink implements PeerLink {
       ),
     );
   }
+
+  @override
+  Future<int?> receivedBytes() async => isSilent ? _received : _received += 1000;
 
   @override
   Future<void> handleSignal(Envelope envelope) async {}
@@ -476,6 +486,7 @@ class FakePeerLink implements PeerLink {
     await Future<void>.delayed(host.delay);
     for (var offset = 0; offset < bytes.length; offset += kFileChunkSize) {
       final end = math.min(bytes.length, offset + kFileChunkSize);
+      if (isLive) await Future<void>.delayed(host.chunkDelay);
       _onFileChunk(
         FileChunk(transfer: 1, offset: offset, data: Uint8List.sublistView(bytes, offset, end)),
       );
@@ -489,7 +500,7 @@ class FakePeerLink implements PeerLink {
     final file = _incoming[chunk.transfer];
     if (file == null) return;
     // Makes progress visible in the preview.
-    if (isLive) await Future<void>.delayed(const Duration(milliseconds: 3));
+    if (isLive) await Future<void>.delayed(host.chunkDelay);
     file.bytes.add(chunk.data);
     _onFileMessage(FileProgress(transfer: chunk.transfer, received: file.bytes.length));
   }
@@ -497,7 +508,7 @@ class FakePeerLink implements PeerLink {
   @override
   Future<LinkStats> readStats() async => LinkStats(
     rttMs: 14 + _tick % 5,
-    fps: 29.6 + (_tick % 3) * 0.3,
+    fps: isSilent ? 0 : 29.6 + (_tick % 3) * 0.3,
     bitrate: 3400000 + (_tick % 7) * 180000,
     width: 1920,
     height: 1200,

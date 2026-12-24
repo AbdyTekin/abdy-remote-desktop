@@ -57,6 +57,7 @@
   "connect": "Connect",
   "connectingTo": "Connecting to {name}",
   "connectionLocal": "Local network",
+  "connectionWaiting": "Waiting for the connection",
   "connectionUnknown": "Unknown connection",
   "continueWithoutLock": "Continue without lock",
   "copy": "Copy",

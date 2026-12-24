@@ -429,6 +429,12 @@ abstract class L10n {
   /// **'Yerel ağ'**
   String get connectionLocal;
 
+  /// No description provided for @connectionWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı bekleniyor'**
+  String get connectionWaiting;
+
   /// No description provided for @connectionUnknown.
   ///
   /// In tr, this message translates to:

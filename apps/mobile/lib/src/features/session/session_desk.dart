@@ -46,6 +46,7 @@ class SessionDesk extends ChangeNotifier {
       onViewport: viewport.update,
       haptic: _feel,
     );
+    session.cursor.addListener(_followCaret);
     applySettings(settings);
   }
 
@@ -61,7 +62,17 @@ class SessionDesk extends ChangeNotifier {
   RemoteSession get session => input.session;
 
   /// A new session after a reconnect keeps the zoom and the controls.
-  set session(RemoteSession session) => input.session = session;
+  set session(RemoteSession session) {
+    input.session.cursor.removeListener(_followCaret);
+    input.session = session;
+    session.cursor.addListener(_followCaret);
+  }
+
+  /// The PC reports the new place of the caret a moment after the key was sent.
+  void _followCaret() {
+    final caret = session.cursor.caret;
+    if (caret != null && _isKeyboardOpen) viewport.update(viewport.value.following(caret));
+  }
 
   PointerMode get mode => engine.mode;
   bool get isKeyboardOpen => _isKeyboardOpen;
@@ -136,6 +147,7 @@ class SessionDesk extends ChangeNotifier {
 
   @override
   void dispose() {
+    session.cursor.removeListener(_followCaret);
     viewport.dispose();
     modifiers.dispose();
     super.dispose();

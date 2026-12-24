@@ -116,6 +116,9 @@ class RtcLink {
       'sdpSemantics': 'unified-plan',
       'bundlePolicy': 'max-bundle',
       'continualGatheringPolicy': 'gather_continually',
+      // Listening on TCP ports makes the Windows firewall ask, for a way nobody uses. The
+      // plugin ignores this on Windows; there webrtc_overrides.h of the host does the same.
+      'tcpCandidatePolicy': 'disabled',
     });
     _pc
       ..onIceCandidate = _onLocalCandidate
@@ -206,7 +209,7 @@ class RtcLink {
         }
       case SignalType.sessionAnswer when isHost:
         final answer = SessionDescription.fromJson(envelope.reader, isOffer: false);
-        await _setRemote(withStartBitrate(answer.sdp), 'answer');
+        await _setRemote(withStartBitrate(preferVp9(answer.sdp)), 'answer');
       case SignalType.sessionCandidate:
         final candidate = SessionCandidate.fromJson(envelope.reader);
         if (candidate.candidate.isEmpty || !isAllowedCandidate(candidate.candidate)) return;
@@ -358,8 +361,9 @@ class RtcLink {
     return true;
   }
 
-  /// Host: applies encoder limits without interrupting the stream (FR-12).
-  Future<void> applyQuality(QualityMode mode, {required int sourceWidth}) async {
+  /// Host: applies encoder limits without interrupting the stream (FR-12). [maxBitrate]
+  /// replaces the limit of the mode, to imitate a slow network in measurements.
+  Future<void> applyQuality(QualityMode mode, {required int sourceWidth, int? maxBitrate}) async {
     final sender = _videoSender;
     if (sender == null) return;
     final profile = QualityProfile.of(mode);
@@ -372,7 +376,7 @@ class RtcLink {
             : RTCDegradationPreference.MAINTAIN_RESOLUTION,
         encodings: [
           RTCRtpEncoding(
-            maxBitrate: profile.maxBitrate,
+            maxBitrate: maxBitrate ?? profile.maxBitrate,
             maxFramerate: profile.maxFps,
             scaleResolutionDownBy: profile.scaleDownFor(sourceWidth),
             numTemporalLayers: null,
@@ -420,6 +424,9 @@ class RtcLink {
   bool get hasAudio => _audioSender != null;
 
   Future<LinkStats> readStats() async => _statsReader.read(await _pc.getStats());
+
+  /// See [LinkStatsReader.receivedBytes]. Doesn't disturb the rates of [readStats].
+  Future<int?> receivedBytes() async => LinkStatsReader.receivedBytes(await _pc.getStats());
 
   void _setState(LinkState state) {
     if (_state == state) return;

@@ -1,5 +1,6 @@
 package dev.abdy.remotedesktop
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -20,21 +21,32 @@ import android.os.IBinder
 class TransferService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        running = this
+    }
+
+    override fun onDestroy() {
+        running = null
+        super.onDestroy()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_CANCEL -> onCancel?.invoke()
-            ACTION_SHOW -> {
-                val notification = build(this, intent)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-                } else {
-                    startForeground(NOTIFICATION, notification)
-                }
-            }
+            ACTION_SHOW -> show(build(this, intent))
             else -> stopSelf()
         }
         // After a crash there is nothing left to continue.
         return START_NOT_STICKY
+    }
+
+    private fun show(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(NOTIFICATION, notification)
+        }
     }
 
     /** Android 15 limits this type to six hours a day. */
@@ -46,7 +58,6 @@ class TransferService : Service() {
     companion object {
         private const val CHANNEL = "transfers"
         private const val NOTIFICATION = 1
-        private const val DONE_NOTIFICATION = 2
         private const val ACTION_SHOW = "show"
         private const val ACTION_CANCEL = "cancel"
         private const val TITLE = "title"
@@ -55,6 +66,10 @@ class TransferService : Service() {
 
         /** Set by [SystemBridge] while the app is alive. */
         var onCancel: (() -> Unit)? = null
+
+        /** Only set between onCreate and onDestroy. */
+        @SuppressLint("StaticFieldLeak")
+        private var running: TransferService? = null
 
         fun start(context: Context, title: String, text: String, progress: Int) {
             createChannel(context)
@@ -67,12 +82,22 @@ class TransferService : Service() {
         }
 
         fun stop(context: Context, doneTitle: String?, doneText: String?) {
+            val done = doneTitle?.let {
+                base(context).setContentTitle(it).setContentText(doneText).setAutoCancel(true).build()
+            }
+            val service = running
+            if (service != null && done != null) {
+                // The same notification turns into the result, instead of one vanishing and
+                // another appearing a moment later. It has to go through the service: while
+                // detaching, Android posts the service's last notification once more, which
+                // would bring the progress back.
+                service.show(done)
+                service.stopForeground(STOP_FOREGROUND_DETACH)
+                service.stopSelf()
+                return
+            }
             context.stopService(Intent(context, TransferService::class.java))
-            if (doneTitle == null) return
-            manager(context).notify(
-                DONE_NOTIFICATION,
-                base(context).setContentTitle(doneTitle).setContentText(doneText).setAutoCancel(true).build(),
-            )
+            if (done != null) manager(context).notify(NOTIFICATION, done)
         }
 
         private fun showIntent(context: Context, title: String, text: String, progress: Int) =
