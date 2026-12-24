@@ -434,6 +434,7 @@ void main() {
       (Size(440, 400), 330.0),
       (Size(640, 300), 260.0),
       (Size(914, 160), 150.0),
+      (Size(400, 72), 40.0),
     ]) {
       for (final mode in PointerMode.values) {
         final app = await openSession(
