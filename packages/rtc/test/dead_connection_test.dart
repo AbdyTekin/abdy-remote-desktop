@@ -17,7 +17,7 @@ class _Network {
     final network = _Network._(server, await ServerSocket.bind(InternetAddress.loopbackIPv4, 0));
     server.listen((request) async {
       network.logins++;
-      final socket = await WebSocketTransformer.upgrade(request);
+      final socket = network.latest = await WebSocketTransformer.upgrade(request);
       void say(String type, Map<String, Object?> payload) =>
           socket.add(Envelope.fromServer(type: type, to: deviceId, payload: payload).encode());
       say(SignalType.authChallenge, {'nonce': 'n'});
@@ -46,6 +46,7 @@ class _Network {
   final List<Socket> _sockets = [];
   int _generation = 0;
   int logins = 0;
+  late WebSocket latest;
   bool isDown = false;
 
   Uri get url => Uri.parse('http://127.0.0.1:${_proxy.port}');
@@ -124,6 +125,15 @@ void main() {
       SignalingClient.defaultPingInterval * 2 + closing,
       lessThanOrEqualTo(const Duration(seconds: 15)),
     );
+  });
+
+  test('a frame that no message needs ends the connection', () async {
+    await login(pingInterval: const Duration(minutes: 1));
+    network.latest.add('x' * (700 * 1024));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(client.status, SignalingStatus.online, reason: 'refused, but not worth a reconnect');
+    network.latest.add('x' * (800 * 1024));
+    await reaches(SignalingStatus.offline, const Duration(seconds: 5));
   });
 
   test('reconnect does nothing before start and after stop', () async {

@@ -97,6 +97,9 @@ C++ and ATL, and Windows Developer Mode for plugin symlinks.
 | Analyze | `dart analyze --fatal-infos` |
 | Test protocol | `dart test packages/protocol` |
 | Test rtc | `flutter test packages/rtc` |
+| Test mobile | `flutter test` in `apps/mobile` |
+| Build mobile | `flutter build apk --release --split-per-abi` in `apps/mobile` |
+| Try mobile without a PC | `flutter run -t dev/preview_main.dart` in `apps/mobile`, see [its notes](apps/mobile/AGENTS.md) |
 | Test host | `flutter test` in `apps/host` |
 | Build host | `flutter build windows --release` in `apps/host` |
 | Host screenshots | `flutter test test/ui/screenshots_test.dart` in `apps/host`, with `ARD_SCREENSHOTS=<folder>`; made-up data only |

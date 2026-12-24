@@ -21,6 +21,9 @@ dev_dependencies:
 flutter:
   assets:
     - assets/logo.png
+    # The licenses must ship with the fonts; the apps show them on their About page.
+    - fonts/OFL-Inter.txt
+    - fonts/OFL-SpaceGrotesk.txt
   fonts:
     - family: Space Grotesk
       fonts:

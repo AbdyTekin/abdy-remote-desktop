@@ -29,6 +29,18 @@ int utf8Length(String text) {
   return length;
 }
 
+/// State of a link after it has answered an offer.
+///
+/// An ICE restart doesn't have to interrupt the connection: when the old path still works,
+/// WebRTC stays connected and reports no change. Waiting for one would leave the link
+/// reconnecting until it gives up. If the path is broken after all, WebRTC reports that a
+/// moment later and the search starts again.
+LinkState stateAfterAnswer(LinkState state, RTCPeerConnectionState? connection) =>
+    state == LinkState.reconnecting &&
+        connection == RTCPeerConnectionState.RTCPeerConnectionStateConnected
+    ? LinkState.connected
+    : state;
+
 /// Must run once before the first renderer or connection. Showing each frame as soon as
 /// it is decoded removes about 35 ms of buffering, which matters more here than smoothness.
 Future<void> initializeWebRtc() => WebRTC.initialize(options: {'zeroPlayoutDelay': true});
@@ -188,6 +200,10 @@ class RtcLink {
         await _sendSignal(
           SessionDescription.answer(sessionId: sessionId, sdp: filterSdp(answer.sdp ?? '')),
         );
+        if (stateAfterAnswer(_state, _pc.connectionState) != _state) {
+          _stopReconnecting();
+          _setState(LinkState.connected);
+        }
       case SignalType.sessionAnswer when isHost:
         final answer = SessionDescription.fromJson(envelope.reader, isOffer: false);
         await _setRemote(withStartBitrate(answer.sdp), 'answer');
