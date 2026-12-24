@@ -19,7 +19,8 @@ class SessionPill {
   SessionPill& operator=(const SessionPill&) = delete;
 
   // |screen| is true while the desktop is streamed, false for a data-only connection.
-  void Show(const std::wstring& text, const std::wstring& button, bool screen);
+  // Returns false when the bar isn't on the screen; then no session may run.
+  bool Show(const std::wstring& text, const std::wstring& button, bool screen);
   void Hide();
 
   HWND window() const { return window_; }

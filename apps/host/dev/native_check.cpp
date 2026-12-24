@@ -44,14 +44,21 @@ void CopyMarked(HWND window, const wchar_t* format, DWORD value) {
 
 DWORD WINAPI CheckClipboard(void*) {
   HWINSTA station = ::CreateWindowStationW(nullptr, 0, GENERIC_ALL, nullptr);
-  if (!station || !::SetProcessWindowStation(station)) {
-    Check("private window station", false);
-    return 0;
-  }
+  wchar_t name[64] = {};
+  const bool is_private = station && ::SetProcessWindowStation(station) &&
+                          ::GetUserObjectInformationW(::GetProcessWindowStation(), UOI_NAME, name,
+                                                      sizeof(name), nullptr) &&
+                          ::lstrcmpiW(name, L"WinSta0") != 0;
+  Check("private window station", is_private);
+  if (!is_private) return 0;
   HDESK desktop = ::CreateDesktopW(L"check", nullptr, nullptr, 0, GENERIC_ALL, nullptr);
   ::SetThreadDesktop(desktop);
   HWND window = ::CreateWindowW(L"STATIC", L"", 0, 0, 0, 1, 1, nullptr, nullptr, nullptr, nullptr);
-  Check("starts empty", !ReadClipboardText(window));
+  // Programs of the same sign-in share this station, so it may hold an earlier run's text.
+  ::OpenClipboard(window);
+  ::EmptyClipboard();
+  ::CloseClipboard();
+  Check("nothing to read when empty", !ReadClipboardText(window));
   const std::wstring text = L"ğüşıİöç\r\n\U0001F642";
   Check("writes", WriteClipboardText(window, text));
   Check("reads the same text", ReadClipboardText(window) == text);
@@ -63,6 +70,25 @@ DWORD WINAPI CheckClipboard(void*) {
   Check("respects CanUploadToCloudClipboard = 0", !ReadClipboardText(window));
   CopyMarked(window, L"CanUploadToCloudClipboard", 1);
   Check("allows CanUploadToCloudClipboard = 1", ReadClipboardText(window) == L"secret");
+  const std::wstring longest(kMaxClipboardLength, L'x');
+  WriteClipboardText(window, longest);
+  Check("reads the longest text", ReadClipboardText(window) == longest);
+  WriteClipboardText(window, longest + L"x");
+  Check("doesn't copy a longer one", !ReadClipboardText(window));
+  // Another program may forget the zero at the end.
+  ::OpenClipboard(window);
+  ::EmptyClipboard();
+  HGLOBAL open_end = ::GlobalAlloc(GMEM_MOVEABLE, 16);
+  const size_t characters = ::GlobalSize(open_end) / sizeof(wchar_t);
+  ::wmemset(static_cast<wchar_t*>(::GlobalLock(open_end)), L'y', characters);
+  ::GlobalUnlock(open_end);
+  ::SetClipboardData(CF_UNICODETEXT, open_end);
+  ::CloseClipboard();
+  // Windows may have replaced the last character with the missing zero.
+  const auto unended = ReadClipboardText(window);
+  Check("stops at the end of the memory",
+        unended && unended->size() + 1 >= characters && unended->size() <= characters &&
+            unended->find_first_not_of(L'y') == std::wstring::npos);
   ::DestroyWindow(window);
   return 0;
 }
@@ -81,11 +107,28 @@ void SavePill(SessionPill* pill, const std::wstring& path) {
   Check("session bar painted", bitmap.Save(path.c_str(), &png) == Gdiplus::Ok);
 }
 
+LRESULT CALLBACK RefuseWindow(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
+  return message == WM_NCCREATE ? FALSE : ::DefWindowProcW(window, message, wparam, lparam);
+}
+
+// Windows can refuse a window. The session must hear about it, so Show() has to fail.
+void CheckPillFailure() {
+  GdiplusSession gdiplus;
+  WNDCLASSW broken = {};
+  broken.lpszClassName = L"ARD_SESSION_PILL";
+  broken.hInstance = ::GetModuleHandleW(nullptr);
+  broken.lpfnWndProc = RefuseWindow;
+  ::RegisterClassW(&broken);
+  SessionPill pill([] {});
+  Check("reports a bar that can't be shown", !pill.Show(L"x", L"y", true));
+  ::UnregisterClassW(broken.lpszClassName, broken.hInstance);
+}
+
 void CheckPill(const std::wstring& folder) {
   GdiplusSession gdiplus;
   int ended = 0;
   SessionPill pill([&ended] { ++ended; });
-  pill.Show(L"Telefon ekranı görüyor", L"Bitir", true);
+  Check("reports a bar that is shown", pill.Show(L"Telefon ekranı görüyor", L"Bitir", true));
   SavePill(&pill, folder + L"\\session-bar-screen.png");
   pill.Show(L"Telefon bağlı, ekran paylaşılmıyor", L"Bitir", false);
   SavePill(&pill, folder + L"\\session-bar-data.png");
@@ -115,6 +158,7 @@ void CheckPill(const std::wstring& folder) {
 
 int wmain(int argc, wchar_t** argv) {
   ::SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+  CheckPillFailure();
   if (argc > 1) CheckPill(argv[1]);
   // Last, and in a fresh thread: a thread with windows can't change its desktop.
   HANDLE thread = ::CreateThread(nullptr, 0, CheckClipboard, nullptr, 0, nullptr);
