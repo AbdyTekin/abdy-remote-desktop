@@ -17,6 +17,10 @@ enum LinkState {
   closed,
 }
 
+/// Must run once before the first renderer or connection. Showing each frame as soon as
+/// it is decoded removes about 35 ms of buffering, which matters more here than smoothness.
+Future<void> initializeWebRtc() => WebRTC.initialize(options: {'zeroPlayoutDelay': true});
+
 /// One WebRTC connection between a client and a host, with the four data channels of
 /// PRD 7.2. The host offers because it owns the media; the client answers.
 class RtcLink {
@@ -158,7 +162,7 @@ class RtcLink {
         );
       case SignalType.sessionAnswer when isHost:
         final answer = SessionDescription.fromJson(envelope.reader, isOffer: false);
-        await _setRemote(answer.sdp, 'answer');
+        await _setRemote(withStartBitrate(answer.sdp), 'answer');
       case SignalType.sessionCandidate:
         final candidate = SessionCandidate.fromJson(envelope.reader);
         if (candidate.candidate.isEmpty || !isAllowedCandidate(candidate.candidate)) return;
@@ -312,20 +316,28 @@ class RtcLink {
     final sender = _videoSender;
     if (sender == null) return;
     final profile = QualityProfile.of(mode);
-    final parameters = sender.parameters;
-    final encodings = parameters.encodings;
-    if (encodings == null || encodings.isEmpty) return;
-    for (final encoding in encodings) {
-      encoding
-        ..maxBitrate = profile.maxBitrate
-        ..maxFramerate = profile.maxFps
-        ..scaleResolutionDownBy = profile.scaleDownFor(sourceWidth);
-    }
-    parameters.degradationPreference = mode == QualityMode.sharp
-        ? RTCDegradationPreference.MAINTAIN_RESOLUTION
-        : RTCDegradationPreference.MAINTAIN_FRAMERATE;
-    await sender.setParameters(parameters);
+    // A fresh object with only our limits: the values the plugin reads back contain empty
+    // and zero fields that libwebrtc refuses when they are written again.
+    final applied = await sender.setParameters(
+      RTCRtpParameters(
+        degradationPreference: mode == QualityMode.smooth
+            ? RTCDegradationPreference.MAINTAIN_FRAMERATE
+            : RTCDegradationPreference.MAINTAIN_RESOLUTION,
+        encodings: [
+          RTCRtpEncoding(
+            maxBitrate: profile.maxBitrate,
+            maxFramerate: profile.maxFps,
+            scaleResolutionDownBy: profile.scaleDownFor(sourceWidth),
+            numTemporalLayers: null,
+          ),
+        ],
+      ),
+    );
+    if (!applied) debugPrint('quality ${mode.name} was not applied');
   }
+
+  /// Raw reports, for measurements.
+  Future<List<StatsReport>> readRawStats() => _pc.getStats();
 
   /// Host: swaps the captured monitor inside the running session (FR-13).
   Future<void> replaceVideoTrack(MediaStreamTrack track) async => _videoSender?.replaceTrack(track);
