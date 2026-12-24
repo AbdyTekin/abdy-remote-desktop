@@ -206,7 +206,13 @@ void main() {
 
     for (final size in const [Size(360, 740), Size(740, 360)]) {
       testWidgets('text twice as large fits on ${size.width}x${size.height}', (tester) async {
-        final app = await TestApp.start(tester, size: size, textScale: 2);
+        final app = await TestApp.start(
+          tester,
+          size: size,
+          textScale: 2,
+          prepare: (app) async =>
+              app.api.store(macroItem(app.host.id, 'm', updatedAt: 5, name: 'Yedekteki makro')),
+        );
         // An overflow would fail the test by itself.
         for (final page in [
           '/settings',
@@ -215,6 +221,7 @@ void main() {
           '/panel/HOST',
           '/macros/HOST',
           '/macros/HOST/new',
+          '/restored/HOST',
           '/shortcuts/HOST',
           '/history',
           '/transfers',
