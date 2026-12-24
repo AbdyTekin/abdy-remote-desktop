@@ -17,10 +17,13 @@ void check(String name, bool ok, [String detail = '']) {
 }
 
 /// Runs [body], writes the report to the file in ARD_CHECK_OUT and ends the program.
-Future<void> runChecks(Future<void> Function(Directory folder) body) async {
+Future<void> runChecks(
+  Future<void> Function(Directory folder) body, {
+  Duration limit = const Duration(minutes: 3),
+}) async {
   final folder = Directory.systemTemp.createTempSync('ard-check-');
   try {
-    await body(folder).timeout(const Duration(minutes: 3));
+    await body(folder).timeout(limit);
   } on Object catch (error, stack) {
     check('finished', false, '$error\n$stack');
   }
