@@ -153,6 +153,9 @@ void main() {
     for (final isKeyboardHidden in [true, false]) {
       testWidgets('gets no typing, keyboard hidden by Android: $isKeyboardHidden', (tester) async {
         final app = await start(tester);
+        app.container
+            .read(settingsProvider.notifier)
+            .change((settings) => settings.copyWith(androidKeyboard: true));
         await app.open('/session/HOST');
         await app.tap(find.text('Klavye').first);
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
@@ -181,6 +184,27 @@ void main() {
         expect(app.host.received.whereType<TextInput>().single.text, 'k');
       });
     }
+
+    testWidgets('gets nothing from the own keyboard, not even from a held key', (tester) async {
+      final app = await start(tester);
+      await app.open('/session/HOST');
+      await app.tap(find.text('Klavye').first);
+      final backspace = tester.getCenter(find.byIcon(Icons.backspace_outlined));
+      final finger = await tester.startGesture(backspace);
+      await tester.pump(const Duration(milliseconds: 600));
+      app
+        ..leave()
+        ..elapsed += minutes
+        ..comeBack();
+      await app.settle(20);
+      expect(find.text('Kilitli'), findsOneWidget);
+      app.host.received.clear();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tapAt(backspace + const Offset(-60, 0), pointer: 77);
+      await app.settle(3);
+      expect(app.host.received, isEmpty);
+      await finger.up();
+    });
 
     testWidgets('gets the clipboard only after the unlock', (tester) async {
       final clipboard = FakeClipboard(tester);

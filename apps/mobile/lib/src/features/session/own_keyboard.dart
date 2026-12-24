@@ -77,6 +77,13 @@ class _OwnKeyboardState extends State<OwnKeyboard> {
   _Shift _shift = _Shift.off;
   bool _hasSymbols = false;
   DateTime? _lastShift;
+  bool _isEnabled = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _isEnabled = TickerMode.valuesOf(context).enabled;
+  }
 
   static List<_Key> _letters(String text) => [for (final letter in text.split('')) _Letter(letter)];
 
@@ -137,6 +144,8 @@ class _OwnKeyboardState extends State<OwnKeyboard> {
         };
 
   void _onKey(_Key key) {
+    // The app was locked under a finger that still holds a key.
+    if (!_isEnabled) return;
     final desk = widget.desk;
     switch (key) {
       case _Letter(:final text):
