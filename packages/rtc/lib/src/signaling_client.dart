@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show WebSocket;
 import 'dart:math';
 
 import 'package:ard_protocol/ard_protocol.dart';
@@ -23,10 +24,11 @@ class SignalingClient {
     WebSocketChannel Function(Uri uri)? connect,
   }) : _connect =
            connect ??
-           ((uri) => IOWebSocketChannel.connect(
-             uri,
-             pingInterval: pingInterval,
-             connectTimeout: _connectTimeout,
+           ((uri) => IOWebSocketChannel(
+             WebSocket.connect(
+               '$uri',
+               maxPayloadLength: _maxFrameBytes,
+             ).then((socket) => socket..pingInterval = pingInterval).timeout(_connectTimeout),
            )),
        _verifier = EnvelopeVerifier(
          selfAddress: identity.deviceId,
@@ -37,6 +39,10 @@ class SignalingClient {
   /// A connection that died without a word, for example during sleep, is noticed when a
   /// ping stays unanswered: after at most two intervals and a few seconds for closing.
   static const Duration defaultPingInterval = Duration(seconds: 5);
+
+  /// [Envelope.decode] refuses longer messages too, but only after they were received
+  /// completely. A UTF-16 unit needs up to three bytes.
+  static const int _maxFrameBytes = 3 * 256 * 1024;
   static const Duration _connectTimeout = Duration(seconds: 8);
   static const Duration _handshakeTimeout = Duration(seconds: 10);
   static const Duration _maxBackoff = Duration(seconds: 15);
