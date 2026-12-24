@@ -12,17 +12,31 @@ dependencies:
   ard_protocol: any
   ard_rtc: any
   ard_ui: any
+  convert: any
+  crypto: any
+  ffi: 2.2.0
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_riverpod: 3.5.0
+  flutter_secure_storage: 11.2.0
   flutter_webrtc: 1.8.0
+  intl: any
   material_ui: 1.1.0
+  path: any
+  qr: 3.0.2
+  win32: 6.4.0
 
 dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
+  stream_channel: any
+  web_socket_channel: 3.0.3
 
 flutter:
   uses-material-design: true
+  generate: true
