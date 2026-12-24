@@ -241,7 +241,7 @@ Sürümler 24 Kasım 2026'da pub.dev ve Flutter sürüm listesinden okundu; T-00
 | Durum, gezinme | flutter_riverpod 3.5.0, go_router 18.1.4 |
 | Yerel veri | drift 2.35.4 (SQLite), flutter_secure_storage 11.2.0 |
 | Cihaz | mobile_scanner 7.5.0, local_auth 3.0.2, sensors_plus 7.1.1, speech_to_text 7.5.0, receive_sharing_intent 1.9.0, flutter_local_notifications 23.0.4, home_widget 0.10.0 |
-| Host | win32 6.4.0 (`SendInput`), tray_manager 0.9.1, launch_at_startup 0.5.1 |
+| Host | win32 6.4.0 (`SendInput`), qr 3.0.2; tepsi simgesi, oturum çubuğu ve pano C++ runner içinde |
 | Sunucu | shelf 1.4.3, shelf_web_socket 3.0.0, PostgreSQL 17, Docker Compose |
 | Kripto | cryptography 2.9.0 (Ed25519) |
 | Ağ | Tailscale Personal planı: altı kullanıcıya kadar ücretsiz, ticari olmayan kullanım ([kaynak](https://tailscale.com/pricing)) |

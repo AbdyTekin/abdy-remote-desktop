@@ -30,3 +30,26 @@ kodlaması gerekmiyor. Ölçüm sırasında bulunan ve `packages/rtc` içinde ç
 
 İmleç görüntüye katılmıyor. Telefon imleci kendisi çiziyor; böylece imleç hareketi görüntü
 gecikmesinden etkilenmiyor.
+
+## T-013, T-015: Windows host
+
+24 Aralık 2026, aynı dizüstü. Yöntem: `apps/host/dev/session_check.dart`; gerçek host oturum kodu ve
+aynı süreçte betikle yönetilen sahte telefon, bellek içi signaling, release derlemesi. İki uç da aynı
+makinede olduğu için sayılar ağ gecikmesini içermez. Aralıklar en düşük ve en yüksek değerdir: bağlantı
+üç çalıştırmada dokuz kez, görüntü ve dosya iki çalıştırmada ölçüldü.
+
+| Ölçüm | Sonuç |
+| :--- | :--- |
+| İstekten kullanılabilir oturuma | 142-205 ms |
+| İstekten ilk kareye | 171-222 ms |
+| Akıcı / Dengeli / Net | 1280×720 48,6-49,6 fps / 1920×1080 30 fps / 2560×1440 20 fps |
+| İlk telemetri | 200 ms |
+| Oturum içinde sistem sesini açma | 0,5 sn; görüntü 30 fps'te kalır |
+| 100 MB telefondan PC'ye, SHA-256 eşleşti | 4,5-4,8 sn, 22-23 MB/s |
+| 100 MB PC'den telefona, SHA-256 eşleşti | 4,7-6,8 sn, 15-22 MB/s |
+| Aktarım sırasında arayüzün en uzun duraklaması | 9-14 ms |
+| Tepside boşta | bir çekirdeğin %1,9'u, 211 MB bellek |
+
+**Sistem sesi.** Baştan açıldığında ilk kareyi bir saniyeden fazla geciktiriyordu. Artık görüntü geldikten
+sonra, istenirse ekleniyor. Ses yakalanırken mikrofon kullanılmıyor (Windows gizlilik kayıtlarında
+uygulama için mikrofon kaydı oluşmadı).

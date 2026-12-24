@@ -3,6 +3,8 @@
 #include <dwmapi.h>
 #include <flutter_windows.h>
 
+#include <algorithm>
+
 #include "resource.h"
 
 namespace {
@@ -149,6 +151,22 @@ bool Win32Window::Create(const std::wstring& title,
   return OnCreate();
 }
 
+bool Win32Window::CreateCentered(const std::wstring& title, const Size& size) {
+  MONITORINFO info = {};
+  info.cbSize = sizeof(info);
+  HMONITOR monitor = MonitorFromPoint({0, 0}, MONITOR_DEFAULTTOPRIMARY);
+  GetMonitorInfo(monitor, &info);
+  const double scale = FlutterDesktopGetDpiForMonitor(monitor) / 96.0;
+  const int area_width = static_cast<int>((info.rcWork.right - info.rcWork.left) / scale);
+  const int area_height = static_cast<int>((info.rcWork.bottom - info.rcWork.top) / scale);
+  const int width = std::min<int>(size.width, area_width);
+  const int height = std::min<int>(size.height, area_height);
+  // The work area of the primary monitor never has negative coordinates.
+  const Point origin(static_cast<int>(info.rcWork.left / scale) + (area_width - width) / 2,
+                     static_cast<int>(info.rcWork.top / scale) + (area_height - height) / 2);
+  return Create(title, origin, Size(width, height));
+}
+
 bool Win32Window::Show() {
   return ShowWindow(window_handle_, SW_SHOWNORMAL);
 }
@@ -195,6 +213,13 @@ Win32Window::MessageHandler(HWND hwnd,
       SetWindowPos(hwnd, nullptr, newRectSize->left, newRectSize->top, newWidth,
                    newHeight, SWP_NOZORDER | SWP_NOACTIVATE);
 
+      return 0;
+    }
+    case WM_GETMINMAXINFO: {
+      // Below this size the pages would need a different layout.
+      const double scale = GetDpiForWindow(hwnd) / 96.0;
+      auto* limits = reinterpret_cast<MINMAXINFO*>(lparam);
+      limits->ptMinTrackSize = {Scale(880, scale), Scale(600, scale)};
       return 0;
     }
     case WM_SIZE: {
