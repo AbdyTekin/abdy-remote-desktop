@@ -119,7 +119,7 @@ donanımda sınanmadı. **Yok**, bu sürümde bulunmuyor.
 
 | ID | Hedef | Ölçülen | Sonuç |
 | :--- | :--- | :--- | :--- |
-| NFR-01 | Dokunuştan ilk kareye medyan 5 sn (aynı ağ), 8 sn (farklı ağ) | Altı bağlantıda 0,7-1,6 sn, medyan 0,8 sn (emülatör, aynı bilgisayar) | Aynı ağda tuttu; farklı ağ: henüz ölçülmedi |
+| NFR-01 | Dokunuştan ilk kareye medyan 5 sn (aynı ağ), 8 sn (farklı ağ) | Altı bağlantıda 0,7-1,6 sn, medyan 0,8 sn (emülatör, aynı bilgisayar) | Aynı ağda tuttu; farklı ağda (mobil veri) çalıştı ama süresi ölçülmedi |
 | NFR-02 | Girdiden görüntüye 150 ms (aynı ağ), 250 ms (farklı ağ) | Uçtan uca ölçülmedi. Kodlama 5 ms, ağ gidiş dönüşü 1 ms; imleç telefonda çizildiği için hareketi beklemez | Ölçülmedi |
 | NFR-03 | Aynı ağda 1080p, en az 30 fps | 1080p 30 fps, 1440p 20 fps, 720p 56 fps | Tuttu |
 | NFR-04 | Denetimler açıkken görünen uzak alan en az %70 | %72,0 (16:10 ekranda kuramsal üst sınır) | Tuttu |
@@ -299,7 +299,7 @@ Ev sunucusu (TrueNAS) ayrıca Tailscale üzerinden dizüstünden denendi: giriş
 gidip geldi, sunucu 0,3 saniyede yanıt verdi.
 
 Uygulama son olarak öğrencinin kendi Android telefonunda denendi: QR ile eşleştirme, Türkçe yazma, iki parmakla
-kaydırma, air mouse, sesle yazma ve fotoğraf gönderme çalıştı. Bu denemede süre ölçülmedi; tablodaki sayılar
+kaydırma, air mouse, sesle yazma ve fotoğraf gönderme çalıştı. Wi-Fi kapalıyken mobil veriyle de bağlandı. Bu denemede süre ölçülmedi; tablodaki sayılar
 emülatörden gelir. Denemenin sonucunda dört istek çıktı ve bu sürüme eklendi:
 
 | İstek | Yapılan |
@@ -329,7 +329,7 @@ niyetli bir sunucu, sonsuz küçük parçaya bölünmüş tek bir mesajla telefo
 
 | ID | Risk | Olasılık / etki | Önlem | B planı | Sonuç |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | Gerçekleşmedi: gerçek telefon ev sunucusu ve Tailscale ile bağlandı |
+| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | Gerçekleşmedi: gerçek telefon, Wi-Fi'da ve mobil veride Tailscale ile bağlandı |
 | R-02 | Windows'ta video kodlama CPU'yu zorlayabilir | Orta / orta | Kalite modları, çözünürlük ve kare sınırı | Donanım kodlayıcısı ya da daha düşük çözünürlük | Gerçekleşmedi: 1080p'de CPU %6,4 |
 | R-03 | Tek kişiyle kapsam fazla | Yüksek / yüksek | Önce çalışan dikey dilim, sonra ek özellikler | P2'ler, ardından FR-63, FR-41, FR-31, FR-62 çıkarılır | Yalnızca FR-53 yapılmadı |
 | R-04 | Dizüstü uykuya geçer ya da kilitlenir | Yüksek / orta | Prizdeyken uyanık tutma, durumu telefonda gösterme | Güç ayarlarını elle değiştirmek | Uyanık tutma eklendi; uzaktan kilit açılamıyor |

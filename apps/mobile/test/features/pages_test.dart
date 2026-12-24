@@ -206,6 +206,14 @@ void main() {
       final macro = (await app.container.read(macrosProvider(app.host.id).future)).single;
       final step = macro.steps.single as MacroClaudeChat;
       expect((step.appId, step.prompt, step.send), ('claude', 'Bugünkü işleri özetle', true));
+
+      await app.tap(find.byType(FloatingActionButton));
+      await app.tap(find.text('Site aç'));
+      await tester.enterText(find.byType(TextField), 'example.com');
+      await app.tap(find.text('Tamam'));
+      // The newest is first, where the home screen shows it.
+      final both = await app.container.read(macrosProvider(app.host.id).future);
+      expect(both.map((macro) => macro.name), ['example.com', 'Claude: Bugünkü işleri özetle']);
     });
 
     testWidgets('apps come from the PC, also while it is offline', (tester) async {

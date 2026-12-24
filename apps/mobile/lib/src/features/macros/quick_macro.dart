@@ -41,13 +41,15 @@ class _KindSheet extends ConsumerWidget {
     ];
 
     Future<void> add(Future<Macro?> Function() ask) async {
-      final macros = ref.read(syncedRepositoryProvider);
-      final position = ref.read(macrosProvider(hostId)).value?.length ?? 0;
+      final records = ref.read(syncedRepositoryProvider);
+      final others = ref.read(macrosProvider(hostId)).value ?? const <Macro>[];
       Navigator.pop(context);
       final macro = await ask();
       if (macro == null) return;
       try {
-        await macros.saveMacro(macro.copyWith(position: position));
+        await records.saveMacro(macro);
+        // In front, because only the first ones are one tap away on the home screen.
+        await records.reorderMacros([macro, ...others]);
       } on RecordTooLargeException {
         if (page.mounted) showMessage(page, l10n.macroTooLong);
       }

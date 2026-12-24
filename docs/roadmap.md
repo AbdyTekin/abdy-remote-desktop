@@ -68,7 +68,7 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 | T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | bitti |
 | T-013 | Host: tray, QR, onay penceresi, iptal | FR-01, FR-06 | T-010, T-011 | Süresi geçen kod reddedilir | bitti |
 | T-014 | Mobil: QR okuma, cihaz listesi, SQLite | FR-01, FR-02, FR-60 | T-010, T-011 | Sunucu kapalıyken liste açılır | bitti |
-| T-015 | `packages/rtc` ve ekran yayını | FR-04, FR-10 | T-004, T-005, T-013, T-014 | Farklı ağdan ilk kare | sürüyor |
+| T-015 | `packages/rtc` ve ekran yayını | FR-04, FR-10 | T-004, T-005, T-013, T-014 | Farklı ağdan ilk kare | bitti |
 | T-016 | Trackpad, dokunma modu, doğrudan yazma | FR-21, FR-22 | T-015 | Türkçe karakter testi geçer | bitti |
 | T-017 | Prototip demosu, yedek ekran kaydı, 1. tanıtım paylaşımı | - | T-016 | Okul ağında prova | yapılacak |
 
