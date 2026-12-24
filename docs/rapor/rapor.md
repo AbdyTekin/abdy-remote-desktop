@@ -14,7 +14,7 @@
 </dl>
 </div>
 
-## İçindekiler
+<h2 markdown="0">İçindekiler</h2>
 
 [TOC]
 
@@ -101,11 +101,31 @@ ajandan farklı bir ajan tarafından incelenmiştir. İnceleme bulguları bölü
 
 ### 3.8 Gerçekleşme durumu
 
-@@FR_DURUM@@
+Durumlar: **Denendi**, gerçek Windows bilgisayar, sunucu ve Android 16 emülatörüyle birlikte çalıştırıldı.
+**Yazıldı**, otomatik testleri geçiyor ama gerçek donanımda sınanmadı. **Yok**, bu sürümde bulunmuyor.
 
-## 4. Fonksiyonel olmayan gereksinimler
+| Durum | Gereksinimler |
+| :--- | :--- |
+| Denendi | FR-01 (kodla), FR-02, FR-03, FR-04, FR-05 (PIN ile), FR-06, FR-07, FR-10, FR-12, FR-20, FR-21 (tek parmak), FR-22, FR-23, FR-40, FR-42, FR-43, FR-51, FR-52, FR-60, FR-61, FR-62, FR-63 |
+| Yazıldı | FR-01 (canlı kamera), FR-09, FR-11, FR-13, FR-14, FR-21 (çok parmak), FR-24, FR-25, FR-30, FR-31, FR-41, FR-44, FR-50 |
+| Kısmen | FR-08: sunucu uyandırma paketini gönderebiliyor, ancak kurulumdaki Docker ağı yayın paketlerini ev ağına geçirmediği için özellik kapalı ve düğme nedenini söylüyor |
+| Yok | FR-53 (görsel panosu, P2) |
+{: .serbest }
 
-@@NFR@@
+## 4. Fonksiyonel olmayan gereksinimler {.devam}
+
+| ID | Hedef | Ölçülen | Sonuç |
+| :--- | :--- | :--- | :--- |
+| NFR-01 | Dokunuştan ilk kareye medyan 5 sn (aynı ağ), 8 sn (farklı ağ) | Altı bağlantıda 0,7-1,6 sn, medyan 0,8 sn (emülatör, aynı bilgisayar) | Aynı ağda tuttu; farklı ağ: @@FARKLI_AG@@ |
+| NFR-02 | Girdiden görüntüye 150 ms (aynı ağ), 250 ms (farklı ağ) | Uçtan uca ölçülmedi. Kodlama 5 ms, ağ gidiş dönüşü 1 ms; imleç telefonda çizildiği için hareketi beklemez | Ölçülmedi |
+| NFR-03 | Aynı ağda 1080p, en az 30 fps | 1080p 30 fps, 1440p 20 fps, 720p 56 fps | Tuttu |
+| NFR-04 | Denetimler açıkken görünen uzak alan en az %70 | %72,0 (16:10 ekranda kuramsal üst sınır) | Tuttu |
+| NFR-05 | İnternete açık port sıfır | Sunucuda ve Windows uygulamasında dinleyen dış port yok; Compose dosyasını otomatik test denetliyor | Tuttu |
+| NFR-06 | 30 dk oturumda çökme yok | @@DAYANIKLILIK@@ | @@DAYANIKLILIK_SONUC@@ |
+| NFR-07 | Dokunma hedefi en az 48 dp, TalkBack etiketleri, TR ve EN | Otomatik testlerle denetleniyor; TalkBack ile elle kullanılmadı | Kısmen |
+| NFR-08 | Aylık maliyet 0 TL | Tailscale Personal, GitHub ve kendi sunucum | Tuttu |
+
+Yöntemler ve bütün sayılar depodaki `docs/olcumler.md` dosyasındadır.
 
 ## 5. Mimari
 
@@ -155,6 +175,7 @@ Telefonda SQLite: `hosts`, `session_logs`, `shortcut_layouts`, `macros`, `transf
 ### 5.3 Güvenlik modeli
 
 {{tablo prd.md#8. Güvenlik modeli}}
+{: .serbest }
 
 ### 5.4 Temel kararlar
 
@@ -223,17 +244,83 @@ Haftalar plana göredir: 1. hafta, birinci sunumun yapıldığı 25 Kasım 2026 
 
 ### 7.2 İş takip çizelgesi
 
-@@TAKIP@@
+Planlanan hafta ile gerçekleşen tarih, depodaki commit ve pull request kayıtlarından alındı. Uygulama kodu
+plandaki gibi haftalara yayılmadı; 24 Aralık 2026'da yoğun bir çalışmayla yazıldı. Sebebi, kod yazımının
+yapay zekâ ajanlarına bırakılmasıyla fazların paralel yürütülebilmesidir.
+
+| İş | Planlanan | Gerçekleşen | Kayıt |
+| :--- | :--- | :--- | :--- |
+| CRD analizi, PRD, roadmap (T-001) | 1. hafta | 24 Kasım 2026 | İlk commit |
+| Birinci sunum (T-002) | 1. hafta | 25 Kasım 2026 | Sunum |
+| İskelet, protokol, ortak WebRTC paketi (T-003, T-010) | 1-2. hafta | 24 Aralık 2026 | PR 1 |
+| Ekran yakalama ölçümü, ortak tema (T-005) | 1. hafta | 24 Aralık 2026 | PR 2 |
+| Sunucu ve veritabanı (T-011) | 2. hafta | 24 Aralık 2026 | PR 3 |
+| TrueNAS kurulumu, yedek (T-012) | 2. hafta | 24 Aralık 2026 | PR 4 |
+| Windows uygulaması (T-013, T-015, T-016, T-022, T-023, T-030, T-031, T-042, T-043) | 2-5. hafta | 24 Aralık 2026 | PR 5 |
+| Bağımsız inceleme ve düzeltmeler (T-050) | 5. hafta | 24 Aralık 2026 | PR 6, PR 7 |
+| Android uygulaması (T-014, T-020, T-021, T-024, T-032, T-040, T-041, T-052, T-053) | 2-5. hafta | 24 Aralık 2026 | PR 7 |
+| Uçtan uca test ve ölçüm (T-051) | 5. hafta | 24 Aralık 2026 | PR 8 |
+| Rapor, sunum, videolar (T-060, T-061, T-062) | 5. hafta ve final | @@TESLIM_TARIHI@@ | Bu rapor |
+{: .serbest }
 
 ## 8. Test ve doğrulama
 
-@@TEST@@
+### 8.1 Otomatik testler
+
+| Bölüm | Test sayısı | Kapsam |
+| :--- | ---: | :--- |
+| `packages/protocol` | 54 | Mesajlar, imza, tekrar koruması, eşleştirme, dosya adı |
+| `packages/rtc` | 23 | Sunucu bağlantısı, kopma, adres filtresi |
+| `apps/server` | 87 | Gerçek PostgreSQL ile eşleştirme, iletim, senkron, yetki |
+| `apps/host` | 149 | Oturum, girdi, dosya, makro, izinler, arayüz |
+| `apps/mobile` | 244 | Hareketler, yazma, kilit, senkron, dosya, arayüz |
+| **Toplam** | **557** | Her pull request'te GitHub Actions üzerinde çalışır |
+
+### 8.2 Uçtan uca test
+
+Gerçek sunucu, gerçek Windows bilgisayar ve Android 16 emülatöründeki sürüm derlemesi birlikte çalıştırıldı.
+
+| Adım | Sonuç |
+| :--- | :--- |
+| Kodla eşleştirme | İlk denemede tamamlandı |
+| İlk kare | Altı bağlantıda 0,7-1,6 sn |
+| Yazma | Harfler anında geldi; ğ, ü, ş, ç doğru |
+| Kalite modları | Oturum kesilmeden 720p 56 fps, 1080p 30 fps, 1440p 20 fps |
+| Ağın 6 sn kesilmesi | Ağ döndükten yaklaşık 4 sn sonra aynı oturum sürdü |
+| 100 MB, PC'den telefona | 33 sn, SHA-256 eşleşti |
+| 100 MB, telefondan PC'ye | Yaklaşık 100 sn (arada ağ kesildi), SHA-256 eşleşti |
+{: .serbest }
+
+@@UZAK_TEST@@
+
+### 8.3 Bağımsız inceleme
+
+Sunucu ve Windows uygulaması ile Android uygulaması, kodu yazmayan ayrı ajanlar tarafından güvenlik modeline
+karşı incelendi. Her biri 15 bulgu verdi; biri dışında hepsi düzeltildi ve testi eklendi. Açık kalan: kötü
+niyetli bir sunucu, sonsuz küçük parçaya bölünmüş tek bir mesajla telefonun belleğini doldurabilir. Öne çıkanlar:
+
+| Bulgu | Düzeltme |
+| :--- | :--- |
+| Bilgisayar, bağlantısı sessizce ölünce kendini çevrimiçi sanıyordu | 5 saniyede bir yoklama, uyanınca yeniden bağlanma |
+| Ele geçirilmiş sunucu, senkron yoluyla makroları değiştirebiliyordu | Kayıtlar cihaz anahtarıyla imzalı; yabancı kayıt onaysız çalışmaz |
+| Ana ekran widget'ı uygulama kilidini aşabiliyordu | İstekler kilit açıldıktan sonra çalışır |
+| Bağlı telefon, kendi tıklamasıyla başka bir telefonu ekleyebilirdi | Oturum sürerken eşleştirme ve izinler kapalı |
+| Kapanan pencerenin silik izi görüntüde kalıyordu (uçtan uca test) | Kodlayıcı VP8'den VP9'a alındı; iz alanı %2,3'ten %0,1'e indi |
+{: .serbest }
 
 ## 9. Risk analizi ve B planı
 
-@@RISK@@
+| ID | Risk | Olasılık / etki | Önlem | B planı | Sonuç |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | @@R01@@ |
+| R-02 | Windows'ta video kodlama CPU'yu zorlayabilir | Orta / orta | Kalite modları, çözünürlük ve kare sınırı | Donanım kodlayıcısı ya da daha düşük çözünürlük | Gerçekleşmedi: 1080p'de CPU %6,4 |
+| R-03 | Tek kişiyle kapsam fazla | Yüksek / yüksek | Önce çalışan dikey dilim, sonra ek özellikler | P2'ler, ardından FR-63, FR-41, FR-31, FR-62 çıkarılır | Yalnızca FR-53 yapılmadı |
+| R-04 | Dizüstü uykuya geçer ya da kilitlenir | Yüksek / orta | Prizdeyken uyanık tutma, durumu telefonda gösterme | Güç ayarlarını elle değiştirmek | Uyanık tutma eklendi; uzaktan kilit açılamıyor |
+| R-05 | Okul ağı doğrudan bağlantıya izin vermez | Orta / orta | Tailscale kendi aktarıcısına düşer | Telefonun mobil verisi; yedek ekran kaydı | Okul ağında denenmedi |
+| R-06 | Ev interneti kesilir | Düşük / yüksek | Gece yedeği, kendiliğinden yeniden başlama | Aynı sunucunun dizüstünde çalışan yerel profili | Yerel profil denendi |
+| R-07 | Dizüstünde Tailscale ile DPI aşma aracı (GoodbyeDPI) çakışır, internet kesilir | Yüksek / yüksek | Kurulumdan önce denemek | @@R07_B@@ | @@R07@@ |
 
-## 10. Ders konularının karşılığı
+## 10. Ders konularının karşılığı {.devam}
 
 | Konu | Projede |
 | :--- | :--- |
@@ -252,11 +339,17 @@ Haftalar plana göredir: 1. hafta, birinci sunumun yapıldığı 25 Kasım 2026 
 | Test | Birim, widget, entegrasyon ve uçtan uca test; GitHub Actions |
 {: .serbest }
 
-## 11. Bilinen sınırlar ve sonraki adımlar
+## 11. Bilinen sınırlar ve sonraki adımlar {.devam}
 
-@@SINIR@@
+- Windows kilit ekranı ve yönetici onayı (UAC) penceresi yönetilemez; uygulama kullanıcı yetkisiyle çalışır.
+- Yalnızca Android istemci ve Windows bilgisayar desteklenir.
+- Telefonda ve bilgisayarda Tailscale açık olmalıdır. Ev interneti kesilirse yeni oturum açılamaz.
+- Birden fazla monitör, donanım klavye ve faresi ile TalkBack gerçek donanımda denenmedi.
+- Telefondan bilgisayara dosya hızı, paket kaybı olan ağlarda WebRTC'nin tıkanıklık denetimiyle sınırlıdır.
 
-## 12. Bağlantılar
+Sonraki adımlar: Wake-on-LAN için küçük bir ev ağı yardımcısı, görsel panosu ve Play Store kapalı testi.
+
+## 12. Bağlantılar {.devam}
 
 - Kaynak kod: <https://github.com/AbdyTekin/abdy-remote-desktop>
 - Uygulama tanıtım videosu (YouTube): @@TANITIM_VIDEO@@

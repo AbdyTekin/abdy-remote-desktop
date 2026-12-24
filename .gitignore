@@ -37,3 +37,8 @@ CLAUDE.local.md
 AGENTS.override.md
 .claude/settings.local.json
 .claude/worktrees/
+
+# Local delivery folder: installers, videos, report
+/teslim/
+docs/rapor/.rapor.html
+/docs/rapor/rapor.pdf

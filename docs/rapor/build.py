@@ -39,7 +39,15 @@ def table(match: re.Match) -> str:
 def main() -> None:
     source = (HERE / "rapor.md").read_text(encoding="utf-8")
     source = re.sub(r"\{\{tablo (\S+?)#([^}]+)\}\}", table, source)
+    source = source.replace("\n{: .serbest }", "\n\n<!--serbest-->")
     body = markdown.markdown(source, extensions=["tables", "attr_list", "md_in_html", "toc"])
+    # `{: .serbest }` below a table lets its first column wrap. python-markdown can't give a
+    # table a class, so a comment stands in for it until the HTML exists.
+    parts = body.split("<!--serbest-->")
+    for i in range(len(parts) - 1):
+        at = parts[i].rindex("<table>")
+        parts[i] = parts[i][:at] + '<table class="serbest">' + parts[i][at + 7:]
+    body = "".join(parts)
     css = (HERE / "rapor.css").read_text(encoding="utf-8")
     html = HERE / ".rapor.html"  # Next to the source, so relative image paths work.
     html.write_text(
