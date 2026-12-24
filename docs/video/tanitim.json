@@ -1,0 +1,15 @@
+[
+ {"id":"t01","gorsel":"title","altyazi":"Bilgisayarın evde. Sen değilsin.","ses":"Bilgisayarın evde. Sen değilsin."},
+ {"id":"t02","gorsel":"clip:ana-ekran","altyazi":"Abdy Remote: Windows bilgisayarın, telefonunda","ses":"Bu uygulama, Windows bilgisayarını telefonuna getiriyor."},
+ {"id":"t03","gorsel":"clip:eslestirme","altyazi":"QR kodu tara, bilgisayarda onayla","ses":"Başlamak için bilgisayardaki kodu tara ve onay ver. Hesap açmak yok."},
+ {"id":"t04","gorsel":"clip:baglan","altyazi":"Tek dokunuşla ekranın karşında","ses":"Tek dokunuşla ekranın karşında."},
+ {"id":"t05","gorsel":"clip:oturum-yatay","altyazi":"Düğmeler görüntünün yanında, üstünde değil","ses":"Düğmeler görüntünün üstünde değil, yanında durur. Ekranın tamamını görürsün."},
+ {"id":"t06","gorsel":"clip:yazma","altyazi":"Yazdığın her harf anında bilgisayarda","ses":"Yazdığın her harf anında bilgisayara gider. Kısayol tuşları da parmağının ucunda."},
+ {"id":"t07","gorsel":"clip:air-mouse","altyazi":"Air mouse: telefonu kumanda gibi kullan","ses":"Sunum mu yapıyorsun? Telefonu kumanda gibi tut, imleci hareketinle yönet."},
+ {"id":"t08","gorsel":"clip:dikte","altyazi":"Konuş, metne dönüşsün","ses":"Yazmak istemezsen konuş. Metni görür, sonra gönderirsin."},
+ {"id":"t09","gorsel":"clip:paylas","altyazi":"Fotoğrafı paylaş menüsünden bilgisayarına gönder","ses":"Çektiğin fotoğrafı paylaş menüsünden doğrudan bilgisayarına yolla."},
+ {"id":"t10","gorsel":"clip:panel","altyazi":"Ekrana bağlanmadan bilgisayarının durumu","ses":"Bilgisayarının durumunu ekrana bağlanmadan gör. Müziği değiştir, sesi kıs."},
+ {"id":"t11","gorsel":"clip:makro","altyazi":"Sık yaptığın işler tek dokunuşta","ses":"Sık yaptığın işleri makroya çevir, tek dokunuşla çalıştır."},
+ {"id":"t12","gorsel":"slide:guven","altyazi":"Uçtan uca şifreli. İnternete açık kapı yok.","ses":"Görüntün ve dosyaların uçtan uca şifreli. Bilgisayarında açık bir kapı bırakmaz, bağlantıyı da her an tek tıkla bitirirsin."},
+ {"id":"t13","gorsel":"title-son","altyazi":"Abdy Remote Desktop","ses":"Bilgisayarın artık cebinde."}
+]
