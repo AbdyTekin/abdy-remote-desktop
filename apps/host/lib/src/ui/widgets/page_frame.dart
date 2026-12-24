@@ -206,7 +206,9 @@ class SwitchRow extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null while the setting can't be changed.
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -214,7 +216,7 @@ class SwitchRow extends StatelessWidget {
       icon: icon,
       title: title,
       subtitle: subtitle,
-      onTap: () => onChanged(!value),
+      onTap: onChanged == null ? null : () => onChanged?.call(!value),
       trailing: Switch(value: value, onChanged: onChanged),
     ),
   );

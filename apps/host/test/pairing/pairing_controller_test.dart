@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ard_host/src/core/app_log.dart';
 import 'package:ard_host/src/core/host_config.dart';
 import 'package:ard_host/src/pairing/pairing_controller.dart';
@@ -15,12 +17,16 @@ void main() {
   late AppLog log;
   late PairingController pairing;
   late String lastMessageId;
+  late bool sessionRunning;
+  Completer<void>? serverDelay;
 
   setUp(() async {
     host = await DeviceIdentity.generate();
     phone = await DeviceIdentity.generate();
     now = DateTime(2026, 12, 24, 12);
     online = true;
+    sessionRunning = false;
+    serverDelay = null;
     sent = [];
     stored = [];
     undone = [];
@@ -36,7 +42,10 @@ void main() {
       ),
       onPaired: stored.add,
       onPairingUndone: undone.add,
+      isSessionRunning: () => sessionRunning,
+      unnamed: () => 'Adsız telefon',
       send: (to, payload) async {
+        if (payload is PairOpen) await serverDelay?.future;
         if (!online) throw const ProtocolException('offline');
         sent.add((to, payload));
         final envelope = await Envelope.signed(
@@ -181,6 +190,37 @@ void main() {
     expect(stored, isEmpty);
   });
 
+  test('closing the window while the server opens the code leaves none behind', () async {
+    serverDelay = Completer();
+    final opening = pairing.start();
+    await pairing.cancel();
+    serverDelay!.complete();
+    await opening;
+    expect(pairing.value, isA<PairingIdle>());
+    expect(sent.map((message) => message.$2), [isA<PairOpen>(), isA<PairClose>()]);
+  });
+
+  test('a connected phone can not start pairing', () async {
+    sessionRunning = true;
+    await pairing.start();
+    expect((pairing.value as PairingFailed).failure, PairingFailure.sessionRunning);
+    expect(sent, isEmpty);
+    sessionRunning = false;
+    await open();
+  });
+
+  test('a connected phone can not approve another one', () async {
+    final code = await open();
+    sessionRunning = true;
+    await pairing.handle(await request(code));
+    await pairing.approve();
+    expect(stored, isEmpty);
+    expect(pairing.value, isA<PairingApproval>());
+    sessionRunning = false;
+    await pairing.approve();
+    expect(stored, hasLength(1));
+  });
+
   test('needs the server', () async {
     online = false;
     await pairing.start();
@@ -205,10 +245,26 @@ void main() {
   });
 
   test('a phone can not disguise the question with its name', () {
-    String clean(String name) => readableDeviceName(name, phone.publicKey);
+    String clean(String name) => readableDeviceName(name, unnamed: 'Adsız telefon');
     expect(clean('Galaxy S26'), 'Galaxy S26');
     expect(clean(' Tele\u202Efon\n\n\nx '), 'Tele fon x');
-    expect(clean('\u200B\u2066'), deviceFingerprint(phone.publicKey));
+    // Nothing to see: controls, direction marks, fillers, a braille blank and tags.
+    for (final blank in [
+      '',
+      ' \u00a0\u3000',
+      '\u200b\u2066',
+      '\u061c\u061c',
+      '\u3164\uffa0',
+      '\u2800\u2800',
+      '\u00ad\u034f',
+      '\ufeff\ufe0f',
+      '\u{e0041}\u{e0042}',
+      '\ud800',
+    ]) {
+      expect(clean(blank), 'Adsız telefon', reason: '${blank.runes}');
+    }
+    expect(clean('Ali\u3164\u3164\u3164nin'), 'Ali nin');
+    expect(clean('Телефон 电话 🙂'), 'Телефон 电话 🙂');
   });
 
   test('never logs the code or the name', () async {

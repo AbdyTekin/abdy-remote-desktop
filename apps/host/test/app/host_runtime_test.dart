@@ -193,6 +193,73 @@ void main() {
     expect(transport.last<ActionResult>().code, 'unlocked');
   });
 
+  test('replaces the connection after sleep and once after the network changed', () async {
+    final bench = await online();
+    expect(bench.relay.connections, 1);
+    bench.shell.eventSink.add(ShellEvent.resumed);
+    await until(() => bench.relay.connections == 2 && bench.runtime.link.value.isOnline);
+    for (var i = 0; i < 5; i++) {
+      bench.shell.eventSink.add(ShellEvent.networkChanged);
+    }
+    await until(() => bench.relay.connections == 3 && bench.runtime.link.value.isOnline);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(bench.relay.connections, 3);
+  });
+
+  test('a session hears when the server is back', () async {
+    final bench = await online(devices: [paired(phone)]);
+    final transport = await connect(bench);
+    await bench.relay.drop();
+    await until(() => !bench.runtime.link.value.isOnline);
+    bench.relay.reachable = true;
+    bench.runtime.link.retryNow();
+    await until(() => transport.signalingReturns == 1);
+  });
+
+  test('stays awake when Windows refuses to sleep', () async {
+    final bench = await online(devices: [paired(phone)]);
+    final transport = await connect(bench);
+    bench.session.power.sleeps = false;
+    final before = bench.shell.awakeRequests;
+    transport.receive(const PowerCommand(ref: 'r', action: PowerAction.sleep));
+    await until(() => bench.session.power.calls.contains('sleep'));
+    await until(() => bench.shell.awakeRequests == before + 1);
+    expect(bench.shell.awake, isTrue);
+  });
+
+  test('releases a key when the PC is unlocked, although the session is over', () async {
+    final bench = await online(devices: [paired(phone)]);
+    final transport = await connect(bench);
+    transport.receive(const KeyStroke(key: RemoteKey.ctrl, down: true));
+    final injector = bench.session.injector..accepts = false;
+    bench.shell.eventSink.add(ShellEvent.locked);
+    await bench.runtime.sessions.end(SessionEndReason.hostEnded);
+    injector
+      ..take()
+      ..accepts = true;
+    bench.shell.eventSink.add(ShellEvent.unlocked);
+    expect('${injector.events}', '[vk11-]');
+  });
+
+  test('a connected phone can not widen its rights or let another phone in', () async {
+    final bench = await online(devices: [paired(phone)]);
+    final runtime = bench.runtime;
+    await connect(bench);
+    expect(
+      await runtime.changePermissions((c) => c.copyWith(receiveFolder: r'C:\Windows')),
+      isFalse,
+    );
+    expect(runtime.config.value.receiveFolder, isNull);
+    bench.shell.menuSink.add(TrayAction.pair.name);
+    await until(() => runtime.pairing.value is PairingFailed);
+    expect(bench.relay.ofType(SignalType.pairOpen), isEmpty);
+
+    await runtime.sessions.end(SessionEndReason.hostEnded);
+    expect(await runtime.changePermissions((c) => c.copyWith(receiveFolder: r'D:\x')), isTrue);
+    await runtime.pairing.start();
+    expect(runtime.pairing.value, isA<PairingWaiting>());
+  });
+
   test('ends the session before quitting', () async {
     final bench = await online(devices: [paired(phone)]);
     final transport = await connect(bench);

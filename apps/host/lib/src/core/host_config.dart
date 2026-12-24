@@ -190,6 +190,22 @@ class HostConfig {
     ],
   );
 
+  /// This version, reduced to the phones, apps and folders that [newer] still allows.
+  HostConfig withoutRightsMissingIn(HostConfig newer) => copyWith(
+    devices: [
+      for (final device in devices)
+        if (newer.device(device.id) != null) device,
+    ],
+    apps: [
+      for (final app in apps)
+        if (newer.apps.any((other) => other.path == app.path)) app,
+    ],
+    folders: [
+      for (final folder in folders)
+        if (newer.folders.any((other) => other.path == folder.path)) folder,
+    ],
+  );
+
   HostConfig copyWith({
     String? deviceName,
     Uri? server,

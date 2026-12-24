@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:ard_host/src/core/host_config.dart';
@@ -171,6 +173,52 @@ void main() {
       expect(sender.isIdle, isFalse);
       sender.onResult(FileResult(transfer: offer.transfer, code: 'ok'));
       expect(sender.isIdle, isTrue);
+    });
+
+    test('a phone that claims to have more than was sent gets no more', () async {
+      final data = Uint8List(kFileWindow * 3);
+      File(p.join(shared, 'büyük.bin')).writeAsBytesSync(data);
+      final network = Completer<void>();
+      var handedOver = 0;
+      final slow = FileSender(
+        shares: () => folders.shares,
+        send: (message) {
+          sent.add(message);
+          return true;
+        },
+        sendChunk: (chunk) async {
+          await network.future;
+          handedOver += chunk.data.length;
+        },
+      );
+      addTearDown(slow.close);
+      await slow.onGet(const FileGet(ref: 'r', path: 'Belgeler/büyük.bin'));
+      await until(() => sent.isNotEmpty);
+      final transfer = (sent.single as FileOffer).transfer;
+      slow.onAccept(FileAccept(transfer));
+      for (final lie in [0x1FFFFFFFFFFFFF, data.length, 0]) {
+        slow.onProgress(FileProgress(transfer: transfer, received: lie));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      network.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      // One window, plus the one chunk that was on its way.
+      expect(handedOver, greaterThanOrEqualTo(kFileWindow));
+      expect(handedOver, lessThanOrEqualTo(kFileWindow + 2 * kFileChunkSize));
+      expect(sent.whereType<FileDone>(), isEmpty);
+    });
+
+    test('asking and giving up quickly does not pile up workers', () async {
+      var peak = 0;
+      for (var i = 0; i < 60; i++) {
+        unawaited(sender.onGet(FileGet(ref: '$i', path: 'Belgeler/ödev.txt')));
+        // Numbers are easy to guess, also before the offer.
+        sender.onResult(FileResult(transfer: i + 1, code: 'declined'));
+        peak = max(peak, sender.workerCount);
+      }
+      expect(peak, FileSender.maxActive);
+      expect(sent.whereType<FileGetFailed>().map((m) => m.code).toSet(), {'busy'});
+      await until(() => sender.workerCount == 0);
     });
 
     test('explains a refusal', () async {

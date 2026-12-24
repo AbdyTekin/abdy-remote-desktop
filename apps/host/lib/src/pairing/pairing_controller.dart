@@ -7,7 +7,7 @@ import '../core/app_log.dart';
 import '../core/host_config.dart';
 import '../core/server_link.dart';
 
-enum PairingFailure { offline, expired, badProof, phoneLeft }
+enum PairingFailure { offline, expired, badProof, phoneLeft, sessionRunning }
 
 @immutable
 sealed class PairingState {
@@ -60,13 +60,22 @@ String deviceFingerprint(DevicePublicKey key) {
   return '${id.substring(0, 4)}-${id.substring(4, 8)}-${id.substring(8, 12)}'.toUpperCase();
 }
 
-final RegExp _invisible = RegExp(r'[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u2069]');
+/// Characters without a visible shape: controls, direction marks, joiners, fillers, blank
+/// letters, variation selectors and tags.
+final RegExp _invisible = RegExp(
+  r'[\u{0}-\u{1f}\u{7f}-\u{9f}\u{ad}\u{34f}\u{61c}\u{115f}\u{1160}\u{17b4}\u{17b5}'
+  r'\u{180b}-\u{180f}\u{200b}-\u{200f}\u{2028}-\u{202e}\u{2060}-\u{206f}\u{2800}\u{3164}'
+  r'\u{fe00}-\u{fe0f}\u{feff}\u{ffa0}\u{fff0}-\u{fffb}\u{1bca0}-\u{1bca3}'
+  r'\u{1d173}-\u{1d17a}\u{e0000}-\u{e0fff}\u{d800}-\u{dfff}]',
+  unicode: true,
+);
 
 /// The name a phone gives itself, made safe for the approval question: without characters
-/// that could hide or reorder the text around it.
-String readableDeviceName(String name, DevicePublicKey key) {
-  final cleaned = name.replaceAll(_invisible, ' ').replaceAll(RegExp(' +'), ' ').trim();
-  return cleaned.isEmpty ? deviceFingerprint(key) : cleaned;
+/// that could hide or reorder the text around it. A name that shows nothing becomes
+/// [unnamed].
+String readableDeviceName(String name, {required String unnamed}) {
+  final cleaned = name.replaceAll(_invisible, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  return cleaned.isEmpty ? unnamed : cleaned;
 }
 
 /// Host side of pairing (FR-01): one code at a time, valid for 120 seconds, usable once,
@@ -78,6 +87,8 @@ class PairingController extends ValueNotifier<PairingState> {
     required HostConfig Function() config,
     required void Function(PairedDevice device) onPaired,
     required void Function(String deviceId) onPairingUndone,
+    required bool Function() isSessionRunning,
+    required String Function() unnamed,
     required AppLog log,
     DateTime Function()? clock,
   }) : _identity = identity,
@@ -85,6 +96,8 @@ class PairingController extends ValueNotifier<PairingState> {
        _config = config,
        _onPaired = onPaired,
        _onPairingUndone = onPairingUndone,
+       _isSessionRunning = isSessionRunning,
+       _unnamed = unnamed,
        _log = log,
        _clock = clock ?? DateTime.now,
        super(const PairingIdle());
@@ -97,11 +110,20 @@ class PairingController extends ValueNotifier<PairingState> {
   final HostConfig Function() _config;
   final void Function(PairedDevice device) _onPaired;
   final void Function(String deviceId) _onPairingUndone;
+
+  /// A connected phone can press keys and buttons on this PC, also those of this window.
+  /// It must not let another phone in, so pairing waits until no phone is connected.
+  final bool Function() _isSessionRunning;
+
+  /// What a phone without a readable name is called.
+  final String Function() _unnamed;
   final AppLog _log;
   final DateTime Function() _clock;
 
   Timer? _timer;
-  bool _opening = false;
+
+  /// Set while the server is asked to open a code, and cleared when that was cancelled.
+  Object? _opening;
   PairingCode? _code;
 
   /// The request the owner is looking at, with the code that vouches for it.
@@ -111,24 +133,35 @@ class PairingController extends ValueNotifier<PairingState> {
   /// Shows a new code. There is never more than one.
   Future<void> start() async {
     // Pressing the button twice, here and in the tray, must not end an open request.
-    if (_opening || value is PairingWaiting || value is PairingApproval) return;
+    if (_opening != null || value is PairingWaiting || value is PairingApproval) return;
     _reset();
+    if (_isSessionRunning()) {
+      value = const PairingFailed(PairingFailure.sessionRunning);
+      return;
+    }
     final server = _config().server;
     if (server == null) return;
     final code = PairingCode.generate();
     final expiresAt = _clock().add(kPairingLifetime);
-    _opening = true;
+    final attempt = _opening = Object();
     try {
       await _send(
         kServerAddress,
         PairOpen(lookup: code.lookup, expiresAt: expiresAt.millisecondsSinceEpoch),
       );
     } on ProtocolException {
-      value = const PairingFailed(PairingFailure.offline);
+      if (identical(_opening, attempt)) {
+        _opening = null;
+        value = const PairingFailed(PairingFailure.offline);
+      }
       return;
-    } finally {
-      _opening = false;
     }
+    if (!identical(_opening, attempt)) {
+      // The window was closed meanwhile, so nobody would see this code.
+      await _reply(kServerAddress, PairClose(code.lookup));
+      return;
+    }
+    _opening = null;
     _code = code;
     value = PairingWaiting(
       code: code,
@@ -180,7 +213,7 @@ class PairingController extends ValueNotifier<PairingState> {
     _timer?.cancel();
     _pending = (request: request, code: code);
     value = PairingApproval(
-      name: readableDeviceName(request.name, request.publicKey),
+      name: readableDeviceName(request.name, unnamed: _unnamed()),
       fingerprint: deviceFingerprint(request.publicKey),
       expiresAt: _clock().add(approvalTime),
       alreadyPaired: _config().device(request.publicKey.deviceId) != null,
@@ -188,8 +221,10 @@ class PairingController extends ValueNotifier<PairingState> {
     _timer = Timer(approvalTime, () => unawaited(_expire()));
   }
 
-  /// The owner agreed. The only path that stores a new device.
+  /// The owner agreed. The only path that stores a new device. Does nothing while a phone
+  /// is connected, because that phone could have pressed the button.
   Future<void> approve() async {
+    if (_isSessionRunning()) return;
     final state = value;
     final pending = _pending;
     if (state is! PairingApproval || pending == null) return;
@@ -260,6 +295,7 @@ class PairingController extends ValueNotifier<PairingState> {
   }
 
   void _reset() {
+    _opening = null;
     _timer?.cancel();
     _timer = null;
     _code = null;

@@ -497,4 +497,22 @@ class L10nTr extends L10n {
   String monitorName(int number) {
     return 'Ekran $number';
   }
+
+  @override
+  String get unnamedPhone => 'Adsız telefon';
+
+  @override
+  String get pairFailedSession =>
+      'Bir telefon bağlıyken yeni telefon eşleştirilemez. Bağlı telefon bu penceredeki düğmelere basabilir. Önce oturumu bitir.';
+
+  @override
+  String get pairApproveBlocked =>
+      'Bir telefon bağlıyken onay verilemez, çünkü onay düğmesine o telefon basmış olabilir. Önce oturumu bitir.';
+
+  @override
+  String get permissionsBlockedTitle => 'İzinler oturum sürerken değiştirilemez';
+
+  @override
+  String get permissionsBlockedBody =>
+      'Bağlı telefon bu penceredeki düğmelere basabilir ve kendi yetkisini artırabilir. Değişiklik için önce oturumu bitir.';
 }
