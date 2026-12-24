@@ -71,8 +71,9 @@ class PointerButton extends ControlMessage {
   Map<String, Object?> toJson() => {'t': tag, 'button': button.name, 'down': down, 'x': x, 'y': y};
 }
 
-/// Wheel movement in notches; fractions give smooth scrolling. Positive [dy] scrolls the
-/// content up, positive [dx] scrolls it to the right.
+/// Wheel movement in notches; fractions give smooth scrolling. The signs are those of the
+/// Windows wheel messages: positive [dy] is a turn away from the user, which shows what is
+/// further up in a page, and positive [dx] shows what is further right.
 class Scroll extends ControlMessage {
   const Scroll({required this.dx, required this.dy});
 
@@ -451,6 +452,11 @@ class ActionResult extends ControlMessage {
 
   static const tag = 'result';
   static const okCode = 'ok';
+
+  /// [ref] of a notice that answers nothing. The host uses it to explain why input has no
+  /// effect: `input_blocked` (a window with administrator rights has the focus), `locked`
+  /// and `unlocked`.
+  static const hostNoticeRef = 'host';
 
   final String ref;
   final String code;

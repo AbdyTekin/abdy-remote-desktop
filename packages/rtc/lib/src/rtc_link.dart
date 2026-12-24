@@ -17,6 +17,18 @@ enum LinkState {
   closed,
 }
 
+/// Size of [text] in UTF-8 without encoding it.
+int utf8Length(String text) {
+  var length = text.length;
+  for (var i = 0; i < text.length; i++) {
+    final unit = text.codeUnitAt(i);
+    if (unit < 0x80) continue;
+    // Each half of a surrogate pair counts two of the pair's four bytes.
+    length += unit < 0x800 || (unit & 0xF800) == 0xD800 ? 1 : 2;
+  }
+  return length;
+}
+
 /// Must run once before the first renderer or connection. Showing each frame as soon as
 /// it is decoded removes about 35 ms of buffering, which matters more here than smoothness.
 Future<void> initializeWebRtc() => WebRTC.initialize(options: {'zeroPlayoutDelay': true});
@@ -305,8 +317,11 @@ class RtcLink {
     await _channels['file']!.send(RTCDataChannelMessage.fromBinary(chunk.encode()));
   }
 
+  /// Largest message both ends accept. libwebrtc closes the channel on a longer one.
+  static const int maxMessageBytes = 256 * 1024;
+
   bool _sendText(String label, String text) {
-    if (!_isOpen(label)) return false;
+    if (!_isOpen(label) || utf8Length(text) > maxMessageBytes) return false;
     unawaited(_channels[label]!.send(RTCDataChannelMessage(text)));
     return true;
   }
@@ -341,6 +356,30 @@ class RtcLink {
 
   /// Host: swaps the captured monitor inside the running session (FR-13).
   Future<void> replaceVideoTrack(MediaStreamTrack track) async => _videoSender?.replaceTrack(track);
+
+  /// Host: starts, replaces or, with null, silences system sound (FR-14).
+  ///
+  /// The first track needs a new offer, because an audio section that is negotiated in
+  /// advance would delay every session. Later changes don't. [stream] is the stream of the
+  /// screen, so that the client gets both tracks together.
+  Future<void> setAudioTrack(MediaStreamTrack? track, {MediaStream? stream}) {
+    assert(isHost, 'only the host sends media');
+    final result = _signalQueue.then((_) async {
+      if (_state == LinkState.closed) return;
+      final sender = _audioSender;
+      if (sender != null) {
+        await sender.replaceTrack(track);
+      } else if (track != null && stream != null) {
+        _audioSender = await _pc.addTrack(track, stream);
+        await _sendOffer(restart: false);
+      }
+    });
+    // In the same queue as the signals, so two offers can't be prepared at once.
+    _signalQueue = result.catchError((Object error) {
+      debugPrint('audio track failed: ${error.runtimeType}');
+    });
+    return result;
+  }
 
   bool get hasAudio => _audioSender != null;
 
