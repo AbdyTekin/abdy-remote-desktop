@@ -167,7 +167,7 @@ class SessionInput {
           }
       }
     }
-    if (actions.isNotEmpty) _onViewport(_viewport().following(session.cursor.position));
+    if (actions.isNotEmpty) _onViewport(_viewport().following(session.cursor.focus));
     return typed;
   }
 

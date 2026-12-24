@@ -201,9 +201,10 @@ void main() {
       }
       await Future<void>.delayed(const Duration(milliseconds: 300));
       network.complete();
+      await until(() => handedOver >= kFileWindow);
+      // Time in which a sender that believed the phone would send the rest.
       await Future<void>.delayed(const Duration(milliseconds: 500));
       // One window, plus the one chunk that was on its way.
-      expect(handedOver, greaterThanOrEqualTo(kFileWindow));
       expect(handedOver, lessThanOrEqualTo(kFileWindow + 2 * kFileChunkSize));
       expect(sent.whereType<FileDone>(), isEmpty);
     });

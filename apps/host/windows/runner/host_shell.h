@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 
+#include "caret.h"
 #include "gdiplus_util.h"
 #include "session_pill.h"
 #include "tray_icon.h"
@@ -42,6 +43,8 @@ class HostShell {
   SessionPill pill_;
   bool on_ac_power_ = false;
   HANDLE network_watch_ = nullptr;
+  CaretReader caret_;
+  std::unique_ptr<Result> caret_result_;
 };
 
 #endif  // RUNNER_HOST_SHELL_H_

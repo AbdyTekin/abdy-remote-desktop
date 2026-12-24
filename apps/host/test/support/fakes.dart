@@ -195,6 +195,11 @@ class FakeShell implements NativeShell {
   @override
   Future<List<String>> wiredMacAddresses() async => const [];
 
+  ({int x, int y})? caret;
+
+  @override
+  Future<({int x, int y})?> caretPosition() async => caret;
+
   @override
   Future<bool> setVolume(double level) async {
     volume = level;

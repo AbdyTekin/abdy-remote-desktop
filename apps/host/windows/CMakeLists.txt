@@ -57,6 +57,10 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# See the file for the reason.
+target_compile_options(flutter_webrtc_plugin PRIVATE
+  "/FI${CMAKE_CURRENT_SOURCE_DIR}/runner/webrtc_overrides.h")
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
