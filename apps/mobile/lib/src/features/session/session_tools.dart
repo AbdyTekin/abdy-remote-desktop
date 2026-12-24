@@ -79,17 +79,23 @@ class ToolButton extends StatelessWidget {
               children: [
                 Icon(toolIcon(tool, mode), size: 22, color: color),
                 const SizedBox(height: 2),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  // The caption has to fit under the icon; the screen reader has the text.
-                  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.1,
-                    color: isActive || tool == SessionTool.end ? color : SessionColors.soft,
-                    fontWeight: FontWeight.w500,
+                // Keeps neighbouring captions apart; a long one gets smaller, not cut off.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      // The caption has to fit under the icon; the screen reader has the text.
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.1,
+                        color: isActive || tool == SessionTool.end ? color : SessionColors.soft,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ),
               ],

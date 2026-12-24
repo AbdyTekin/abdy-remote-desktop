@@ -28,6 +28,7 @@ class SessionTimeouts {
     this.path = const Duration(seconds: 20),
     this.picture = const Duration(seconds: 12),
     this.statistics = const Duration(seconds: 2),
+    this.silence = const Duration(milliseconds: 500),
   });
 
   final Duration server;
@@ -35,6 +36,9 @@ class SessionTimeouts {
   final Duration path;
   final Duration picture;
   final Duration statistics;
+
+  /// How often to check that something still arrives.
+  final Duration silence;
 }
 
 /// One session with a PC, from the request to its end (FR-04, FR-07).
@@ -59,6 +63,9 @@ class RemoteSession {
 
   static const int _historyLength = 40;
 
+  /// Checks without anything new before [isStalled] is set: after a second and a half.
+  static const int _silentChecks = 3;
+
   final String id = newId();
   final String hostId;
   final SessionMode mode;
@@ -78,6 +85,11 @@ class RemoteSession {
   final ValueNotifier<LinkStats> stats = ValueNotifier(const LinkStats());
   final RemoteCursor cursor = RemoteCursor();
 
+  /// True when nothing arrives any more although the connection counts as alive. WebRTC
+  /// needs several seconds to notice that the network is gone; until then only this tells
+  /// the user why nothing moves. A PC whose screen doesn't change still sends pictures.
+  final ValueNotifier<bool> isStalled = ValueNotifier(false);
+
   final StreamController<String> _clipboard = StreamController.broadcast();
   final StreamController<String> _notices = StreamController.broadcast();
   final StreamController<FileMessage> _fileMessages = StreamController.broadcast(sync: true);
@@ -92,6 +104,9 @@ class RemoteSession {
   PeerLink? _link;
   Timer? _phaseTimer;
   Timer? _statsTimer;
+  Timer? _silenceTimer;
+  int? _receivedBytes;
+  int _silent = 0;
   Timer? _settleTimer;
   String? _requestId;
   DateTime? _startedAt;
@@ -228,6 +243,9 @@ class RemoteSession {
     _connectedAt = DateTime.now();
     if (!_usable.isCompleted) _usable.complete();
     _statsTimer = Timer.periodic(timeouts.statistics, (_) => unawaited(_readStats()));
+    if (mode == SessionMode.screen) {
+      _silenceTimer = Timer.periodic(timeouts.silence, (_) => unawaited(_checkSilence()));
+    }
     if (mode == SessionMode.data || _firstFrameMs != null) {
       _setPhase(SessionPhase.live);
     } else {
@@ -260,6 +278,7 @@ class RemoteSession {
     _phaseTimer?.cancel();
     _phaseTimer = limit == null ? null : Timer(limit, () => _fail(problem!));
     status.value = SessionStatus(phase);
+    if (phase != SessionPhase.live) _heard();
   }
 
   Future<void> _readStats() async {
@@ -277,6 +296,29 @@ class RemoteSession {
     } on Object catch (error) {
       debugPrint('statistics failed: ${error.runtimeType}');
     }
+  }
+
+  Future<void> _checkSilence() async {
+    final link = _link;
+    if (link == null || status.value.phase != SessionPhase.live) return;
+    final int? bytes;
+    try {
+      bytes = await link.receivedBytes();
+    } on Object {
+      return; // The connection was closed meanwhile.
+    }
+    if (status.value.phase != SessionPhase.live) return;
+    if (bytes == null || bytes != _receivedBytes) {
+      _receivedBytes = bytes;
+      _heard();
+    } else if (++_silent >= _silentChecks) {
+      isStalled.value = true;
+    }
+  }
+
+  void _heard() {
+    _silent = 0;
+    isStalled.value = false;
   }
 
   void _onControl(ControlMessage message) {
@@ -401,8 +443,10 @@ class RemoteSession {
   Future<void> _finish(SessionStatus last) async {
     _phaseTimer?.cancel();
     _statsTimer?.cancel();
+    _silenceTimer?.cancel();
     _settleTimer?.cancel();
     status.value = last;
+    _heard();
     if (!_usable.isCompleted) {
       _usable.completeError(SessionException(last.problem ?? SessionProblem.connectionLost));
     }

@@ -8,6 +8,11 @@
     <!-- Window behind the Flutter UI. shortEdges lets a session use the whole screen. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@color/surface</item>
+        <!-- With the lock on, Android shows these instead of a picture of the app while it
+             returns to the front. The defaults are white with a black bar. -->
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <!-- Otherwise Android frames the whole Flutter view as soon as a keyboard is used. -->
         <item name="android:defaultFocusHighlightEnabled">false</item>

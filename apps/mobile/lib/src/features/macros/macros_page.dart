@@ -43,6 +43,7 @@ class MacrosPage extends ConsumerWidget {
                 child: ReorderableListView.builder(
                   padding: pagePadding(context, left: 12, top: 4, right: 12, bottom: 96),
                   buildDefaultDragHandles: false,
+                  proxyDecorator: liftedRow,
                   header: RestoredNotice(hostId: hostId),
                   itemCount: macros.length,
                   onReorderItem: (from, to) {

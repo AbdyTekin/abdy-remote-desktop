@@ -425,6 +425,9 @@ class RtcLink {
 
   Future<LinkStats> readStats() async => _statsReader.read(await _pc.getStats());
 
+  /// See [LinkStatsReader.receivedBytes]. Doesn't disturb the rates of [readStats].
+  Future<int?> receivedBytes() async => LinkStatsReader.receivedBytes(await _pc.getStats());
+
   void _setState(LinkState state) {
     if (_state == state) return;
     _state = state;

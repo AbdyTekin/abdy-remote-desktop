@@ -106,6 +106,7 @@
     }
   },
   "connectionLocal": "Yerel ağ",
+  "connectionWaiting": "Bağlantı bekleniyor",
   "connectionUnknown": "Bağlantı türü bilinmiyor",
   "continueWithoutLock": "Kilitsiz devam et",
   "copy": "Kopyala",

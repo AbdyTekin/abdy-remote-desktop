@@ -107,6 +107,18 @@ class LinkStatsReader {
     );
   }
 
+  /// Everything the connection has received so far: pictures, sound and messages. If it
+  /// doesn't grow, nothing arrives. Null when the report doesn't say.
+  static int? receivedBytes(List<StatsReport> reports) {
+    num? sum;
+    for (final report in reports) {
+      if (report.type != 'transport') continue;
+      final bytes = _number(report, 'bytesReceived');
+      if (bytes != null) sum = (sum ?? 0) + bytes;
+    }
+    return sum?.toInt();
+  }
+
   static num? _number(StatsReport? report, String key) {
     final Object? value = report?.values[key];
     return switch (value) {

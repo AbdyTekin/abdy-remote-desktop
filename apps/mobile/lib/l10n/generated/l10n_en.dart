@@ -205,6 +205,9 @@ class L10nEn extends L10n {
   String get connectionLocal => 'Local network';
 
   @override
+  String get connectionWaiting => 'Waiting for the connection';
+
+  @override
   String get connectionUnknown => 'Unknown connection';
 
   @override

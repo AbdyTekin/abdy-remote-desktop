@@ -255,6 +255,27 @@ void main() {
     expect(_sent(app), ['escape', 'ctrl+c']);
   });
 
+  for (final size in const [_landscape, Size(411, 914)]) {
+    testWidgets('a picture that stands still says why, ${size.width.round()} wide', (tester) async {
+      final app = await openSession(tester, size: size);
+      const hint = 'Bağlantı bekleniyor';
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text(hint), findsNothing);
+      app.link.isSilent = true;
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await app.settle(5);
+      expect(find.text(hint), findsOneWidget);
+      final picture = tester.getRect(find.byKey(const ValueKey('picture')));
+      expect(picture.contains(tester.getRect(find.text(hint)).bottomRight), isTrue);
+      app.link.isSilent = false;
+      await tester.pump(const Duration(seconds: 1));
+      await app.settle(8);
+      expect(find.text(hint), findsNothing);
+    });
+  }
+
   testWidgets('a broken path keeps zoom, tools and a locked key', (tester) async {
     final app = await openSession(tester);
     await tester.tap(find.text('Shift').first);

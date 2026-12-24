@@ -200,6 +200,9 @@ class L10nTr extends L10n {
   String get connectionLocal => 'Yerel ağ';
 
   @override
+  String get connectionWaiting => 'Bağlantı bekleniyor';
+
+  @override
   String get connectionUnknown => 'Bağlantı türü bilinmiyor';
 
   @override
