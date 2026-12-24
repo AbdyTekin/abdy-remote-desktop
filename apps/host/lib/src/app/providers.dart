@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,11 +7,22 @@ import '../core/host_config.dart';
 import '../core/server_link.dart';
 import '../pairing/pairing_controller.dart';
 import '../session/session_controller.dart';
+import '../system/app_launcher.dart';
+import '../system/app_windows.dart';
 import 'host_runtime.dart';
 
 /// The running host. Set in `main` and in the widget tests.
 final runtimeProvider = Provider<HostRuntime>(
   (ref) => throw StateError('runtimeProvider needs an override'),
+);
+
+/// Installed programs worth offering for the allow list.
+final suggestedAppsProvider = Provider<List<ApprovedApp>>(
+  (ref) => suggestedApps(
+    environment: Platform.environment,
+    hasClaude: const Win32AppWindows().hasClaude,
+    exists: (path) => File(path).existsSync(),
+  ),
 );
 
 final configProvider = _mirror<HostConfig>((runtime) => runtime.config);

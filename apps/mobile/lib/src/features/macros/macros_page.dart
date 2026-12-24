@@ -8,6 +8,7 @@ import '../../data/macro.dart';
 import '../../widgets/common.dart';
 import 'macro_templates.dart';
 import 'macro_visuals.dart';
+import 'quick_macro.dart';
 import 'restored_page.dart';
 import 'step_texts.dart';
 
@@ -24,7 +25,7 @@ class MacrosPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.macros)),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/macros/$hostId/new'),
+        onPressed: () => startNewMacro(context, hostId),
         icon: const Icon(Icons.add),
         label: Text(l10n.newMacro),
       ),

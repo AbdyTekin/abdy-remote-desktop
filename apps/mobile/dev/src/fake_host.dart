@@ -48,7 +48,8 @@ class FakeHost {
   /// Time for each piece of a file in the preview, so that the progress can be seen.
   Duration chunkDelay = const Duration(milliseconds: 3);
   List<AllowedApp> apps = const [
-    AllowedApp(id: 'browser', name: 'Tarayıcı'),
+    AllowedApp(id: 'browser', name: 'Tarayıcı', kind: AppKind.browser),
+    AllowedApp(id: 'claude', name: 'Claude', kind: AppKind.claude),
     AllowedApp(id: 'slides', name: 'Sunum'),
     AllowedApp(id: 'music', name: 'Müzik'),
   ];

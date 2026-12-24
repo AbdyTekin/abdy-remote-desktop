@@ -79,7 +79,10 @@ Telefon dikken ekranın üstünde bilgisayar, altında geniş bir trackpad alan�
 Telefonu yan çevirince görüntü büyüyor. Kısayol tuşları solda, araçlar sağda, ikisi de görüntünün yanındaki boş alanda. Uzak ekranın hiçbir pikselini kapatmıyorlar. Aynı piksel yöntemiyle ölçtüm: telefon ekranının yüzde 72'si bilgisayarı gösteriyor. Bu oran Chrome Remote Desktop'ta yüzde 55'ti. İstersem araçları tek dokunuşla tamamen gizleyebiliyorum.
 
 ## b09 [clip:yazma]
-Klavyeyi açıyorum ve doğrudan yazıyorum. Kutu yok, gönder düğmesi yok; her harf anında bilgisayara gidiyor. Türkçe karakterler de doğru çıkıyor. Ctrl, Alt, Shift ve Windows tuşlarına bir kez dokununca sonraki tuş için, iki kez dokununca kilitli kalıyorlar. Bu çubuğu ayarlardan istediğim gibi düzenleyebiliyorum.
+Klavyeyi açıyorum ve doğrudan yazıyorum. Bu, uygulamanın kendi klavyesi: saydam, görüntünün üzerine geliyor ve onu yukarı itmiyor. Kutu yok, gönder düğmesi yok; her harf anında bilgisayara gidiyor. Türkçe karakterler de doğru çıkıyor. Ctrl, Alt, Shift ve Windows tuşlarına bir kez dokununca sonraki tuş için, iki kez dokununca kilitli kalıyorlar. Bu çubuğu ayarlardan istediğim gibi düzenleyebiliyorum.
+
+## b09b [clip:odak]
+Bazen ekranın yalnızca bir bölümü gerekiyor. Odak'a basıp bölgeyi parmağımla çiziyorum. Artık yalnızca orası görünüyor ve ben odağı kaldırana kadar imleç dışarı çıkamıyor. Bilgisayara birden çok monitör bağlıysa hemen yanındaki düğmeyle aralarında geçiyorum.
 
 ## b10 [clip:kalite]
 Diğer menüsünde görüntü kalitesi var. Akıcı mod hareketli içerik için, Net mod küçük yazıları okumak için, Dengeli de günlük kullanım için. Mod değişince oturum kesilmiyor. İstatistikleri açınca saniyedeki kareyi, gecikmeyi ve bağlantının yerel ağdan mı Tailscale üzerinden mi gittiğini görüyorum. Bilgisayarın sesini telefondan da duyabiliyorum.
@@ -94,7 +97,7 @@ Yazmak yerine konuşabiliyorum da. Söylediklerim önce burada metin olarak gör
 PC paneli için ekrana bağlanmam gerekmiyor. İşlemci, bellek, pil, disk ve ağ durumu canlı geliyor. Alttan müziği oynatıp durdurabiliyor, sesi ayarlayabiliyorum. En altta uyku ve kilitleme var. Kilitlemeyi seçince uygulama, bilgisayarı uzaktan açamayacağım konusunda beni uyarıyor.
 
 ## b14 [clip:makro]
-Makrolar tek dokunuşla iş yaptırıyor. Düzenleyicide tuş, metin, bekleme, uygulama açma ve medya adımları ekleyebiliyorum. Uygulama açma yalnızca dizüstünde izin verdiğim listeyle sınırlı ve serbest komut çalıştırma bilerek yok. Makrolar sunucuya yedekleniyor; yeni bir telefona geçersem geri geliyorlar.
+Makrolar tek dokunuşla iş yaptırıyor. Tarayıcıda bir siteyi açabiliyor ya da Claude'da hazır bir metinle yeni oturum başlatabiliyorum. Başka işler için tuş, metin, uygulama, medya ve bekleme adımlarını sırayla ekliyorum. Hangi uygulamaların açılabileceğine yalnızca dizüstünde karar veriliyor ve serbest komut çalıştırma bilerek yok. Makrolar sunucuya yedekleniyor; yeni bir telefona geçersem geri geliyorlar.
 
 ## b15 [clip:paylas]
 Dosya göndermek için uygulamayı açmam bile gerekmiyor. Galeride bir fotoğraf seçip Paylaş menüsünden PC'ye gönder diyorum. Aktarım arka planda sürüyor, ilerlemeyi bildirimde görüyorum. Dosya bitince özeti karşılaştırılıyor, bozuk dosya kabul edilmiyor. Yüz megabaytlık dosyayla iki yönde denedim, ikisinde de birebir aynı çıktı.

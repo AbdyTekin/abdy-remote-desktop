@@ -19,14 +19,16 @@ masaüstü. Mobile Programming dersi projesi (2026-2027 Güz).
 ## Neler yapıyor?
 
 - **Ekran ve denetim:** 1080p 30 fps görüntü, trackpad ve dokunma modu, Türkçe karakterlerle doğrudan
-  yazma, düzenlenebilir kısayol çubuğu. Denetimler uzak görüntünün hiçbir pikselini kapatmaz.
+  yazma, düzenlenebilir kısayol çubuğu. Denetimler uzak görüntünün hiçbir pikselini kapatmaz; saydam
+  klavye görüntüyü itmez. Ekranın bir bölümüne odaklanılabilir, monitör değiştirilebilir.
 - **Telefon yetenekleri:** jiroskopla air mouse, sesle yazma, QR ile eşleştirme, uygulama kilidi, widget.
-- **PC paneli:** işlemci, bellek, pil, disk ve ağ; medya denetimi, makrolar, uyku ve kilitleme.
+- **PC paneli:** işlemci, bellek, pil, disk ve ağ; medya denetimi, uyku ve kilitleme.
+- **Makrolar:** tek dokunuşla tuş dizisi, uygulama, tarayıcıda site ya da Claude'da hazır metinle oturum.
 - **Dosya ve pano:** Android paylaşım menüsünden PC'ye, PC'den telefona, iki yönlü metin panosu.
 - **Güvenlik:** uçtan uca şifreli ve imzalı; sunucuya güvenilmez, internete açık port yoktur.
 
-**Durum:** Üç parça da çalışıyor; gerçek dizüstü, sunucu ve Android emülatörüyle uçtan uca denendi. Gerçek
-telefon ve farklı ağ ölçümleri sürüyor. Görevler [roadmap](docs/roadmap.md), sayılar
+**Durum:** Üç parça da çalışıyor; gerçek dizüstü, ev sunucusu ve gerçek bir Android telefonla denendi.
+Ölçümler Android emülatörüyle yapıldı. Görevler [roadmap](docs/roadmap.md), sayılar
 [ölçümler](docs/olcumler.md) dosyasında.
 
 ## Kurulum

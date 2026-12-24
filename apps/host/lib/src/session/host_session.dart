@@ -147,7 +147,9 @@ class HostSession {
       HostInfo(
         name: config.deviceName,
         monitors: [for (final m in _monitors) m.toInfo(_services.monitorName(m))],
-        apps: [for (final app in config.apps) AllowedApp(id: app.id, name: app.name)],
+        apps: [
+          for (final app in config.apps) AllowedApp(id: app.id, name: app.name, kind: app.kind),
+        ],
         activeMonitorId: _monitor?.id,
         clipboardEnabled: config.clipboardSync,
         audioAvailable: isScreen,

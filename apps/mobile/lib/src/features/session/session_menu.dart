@@ -103,6 +103,25 @@ class SessionMenu extends ConsumerWidget {
             value: settings.showStatistics,
             onChanged: (value) => change((s) => s.copyWith(showStatistics: value)),
           ),
+          if (settings.usesOwnKeyboard)
+            ListTile(
+              leading: const Icon(Icons.opacity),
+              title: Text(l10n.keyboardOpacity),
+              subtitle: Slider(
+                label: l10n.keyboardOpacity,
+                min: AppSettings.minKeyboardOpacity,
+                max: AppSettings.maxKeyboardOpacity,
+                value: settings.keyboardOpacity,
+                onChanged: (value) => change((s) => s.copyWith(keyboardOpacity: value)),
+              ),
+            ),
+          SwitchListTile(
+            secondary: const Icon(Icons.keyboard_alt_outlined),
+            title: Text(l10n.androidKeyboard),
+            subtitle: Text(l10n.androidKeyboardHelp),
+            value: settings.androidKeyboard,
+            onChanged: (value) => change((s) => s.copyWith(androidKeyboard: value)),
+          ),
           SwitchListTile(
             secondary: const Icon(Icons.short_text),
             title: Text(l10n.textBoxMode),

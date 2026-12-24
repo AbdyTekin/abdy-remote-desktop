@@ -219,6 +219,8 @@ sealed class MacroStep {
       'delay' => MacroDelay(json.integer('ms', min: 0, max: 5000)),
       'app' => MacroOpenApp(json.string('app', max: 64)),
       'media' => MacroMedia(json.enumValue('action', MediaAction.values)),
+      'link' => MacroOpenLink.fromJson(json),
+      'claude' => MacroClaudeChat.fromJson(json),
       _ => throw const ProtocolException('unknown_type'),
     };
   }
@@ -271,6 +273,62 @@ class MacroMedia extends MacroStep {
   @override
   Map<String, Object?> toJson() => {'t': 'media', 'action': action.name};
 }
+
+/// Opens a web page in a browser from the host's allow list.
+class MacroOpenLink extends MacroStep {
+  const MacroOpenLink({required this.appId, required this.url});
+
+  factory MacroOpenLink.fromJson(JsonReader json) {
+    final url = json.string('url', max: maxWebLinkLength);
+    if (parseWebLink(url) == null) throw const ProtocolException('bad_field', 'url');
+    return MacroOpenLink(appId: json.string('app', max: 64), url: url);
+  }
+
+  final String appId;
+  final String url;
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'link', 'app': appId, 'url': url};
+}
+
+/// Starts a new session in the Code tab of the Claude app, with [prompt] filled in. The
+/// host builds the link itself; the phone only gives the text.
+class MacroClaudeChat extends MacroStep {
+  const MacroClaudeChat({required this.appId, this.prompt = '', this.send = false});
+
+  factory MacroClaudeChat.fromJson(JsonReader json) => MacroClaudeChat(
+    appId: json.string('app', max: 64),
+    prompt: json.string('s', max: maxPromptLength, allowEmpty: true),
+    send: json.boolean('send'),
+  );
+
+  static const int maxPromptLength = 4000;
+
+  final String appId;
+  final String prompt;
+
+  /// True to press Enter once Claude is in front, false to leave that to the user.
+  final bool send;
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'claude', 'app': appId, 's': prompt, 'send': send};
+}
+
+const int maxWebLinkLength = 2000;
+
+/// Reads the address of a web page, or returns null. Only http and https, no name or
+/// password in it and nothing a command line could read as something else. The result
+/// always starts with its scheme, so a program can't take it for an option either.
+Uri? parseWebLink(String text) {
+  if (text.isEmpty || text.length > maxWebLinkLength) return null;
+  if (_notInLinks.hasMatch(text)) return null;
+  final uri = Uri.tryParse(text);
+  if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) return null;
+  if (uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;
+  return uri;
+}
+
+final RegExp _notInLinks = RegExp(r'''[\x00-\x20\x7f-\xa0"<>\\^`{|}]''');
 
 const int kMaxMacroSteps = 50;
 
@@ -376,19 +434,42 @@ class MonitorInfo {
   };
 }
 
+/// What macros can do with an allowed app besides opening it.
+enum AppKind {
+  program,
+
+  /// Opens web pages: [MacroOpenLink].
+  browser,
+
+  /// The Claude app: [MacroClaudeChat].
+  claude,
+}
+
 /// An app the host's owner has allowed macros to open.
 class AllowedApp {
-  const AllowedApp({required this.id, required this.name});
+  const AllowedApp({required this.id, required this.name, this.kind = AppKind.program});
 
   factory AllowedApp.fromJson(Object? value) {
     final json = JsonReader.of(value);
-    return AllowedApp(id: json.string('id', max: 64), name: json.string('name', max: 128));
+    return AllowedApp(
+      id: json.string('id', max: 64),
+      name: json.string('name', max: 128),
+      // Missing in version 1.0 of the host, and a newer one may know more kinds.
+      kind:
+          AppKind.values.where((kind) => kind.name == json.raw['kind']).firstOrNull ??
+          AppKind.program,
+    );
   }
 
   final String id;
   final String name;
+  final AppKind kind;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name};
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    if (kind != AppKind.program) 'kind': kind.name,
+  };
 }
 
 /// First message from the host, sent again whenever one of the values changes.

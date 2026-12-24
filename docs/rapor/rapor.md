@@ -102,12 +102,15 @@ ajandan farklı bir ajan tarafından incelenmiştir. İnceleme bulguları bölü
 ### 3.8 Gerçekleşme durumu
 
 Durumlar: **Denendi**, gerçek Windows bilgisayar, sunucu ve Android 16 emülatörüyle birlikte çalıştırıldı.
-**Yazıldı**, otomatik testleri geçiyor ama gerçek donanımda sınanmadı. **Yok**, bu sürümde bulunmuyor.
+**Telefonda**, bunlara ek olarak öğrencinin kendi
+telefonunda ve ev sunucusuyla kullanıldı, sorun görülmedi. **Yazıldı**, otomatik testleri geçiyor ama gerçek
+donanımda sınanmadı. **Yok**, bu sürümde bulunmuyor.
 
 | Durum | Gereksinimler |
 | :--- | :--- |
-| Denendi | FR-01 (kodla), FR-02, FR-03, FR-04, FR-05 (PIN ile), FR-06, FR-07, FR-10, FR-12, FR-20, FR-21 (tek parmak), FR-22, FR-23, FR-40, FR-42, FR-43, FR-51, FR-52, FR-60, FR-61, FR-62, FR-63 |
-| Yazıldı | FR-01 (canlı kamera), FR-09, FR-11, FR-13, FR-14, FR-21 (çok parmak), FR-24, FR-25, FR-30, FR-31, FR-41, FR-44, FR-50 |
+| Telefonda | FR-01 (QR ile), FR-10, FR-21, FR-22, FR-30, FR-31, FR-51 |
+| Denendi | FR-02, FR-03, FR-04, FR-05 (PIN ile), FR-06, FR-07, FR-12, FR-20, FR-23, FR-40, FR-42, FR-43, FR-52, FR-60, FR-61, FR-62, FR-63 |
+| Yazıldı | FR-09, FR-11, FR-13 (tek monitör vardı), FR-14, FR-24, FR-25, FR-26, FR-41, FR-44, FR-50 |
 | Kısmen | FR-08: sunucu uyandırma paketini gönderebiliyor, ancak kurulumdaki Docker ağı yayın paketlerini ev ağına geçirmediği için özellik kapalı ve düğme nedenini söylüyor |
 | Yok | FR-53 (görsel panosu, P2) |
 {: .serbest }
@@ -116,7 +119,7 @@ Durumlar: **Denendi**, gerçek Windows bilgisayar, sunucu ve Android 16 emülat�
 
 | ID | Hedef | Ölçülen | Sonuç |
 | :--- | :--- | :--- | :--- |
-| NFR-01 | Dokunuştan ilk kareye medyan 5 sn (aynı ağ), 8 sn (farklı ağ) | Altı bağlantıda 0,7-1,6 sn, medyan 0,8 sn (emülatör, aynı bilgisayar) | Aynı ağda tuttu; farklı ağ: henüz ölçülmedi |
+| NFR-01 | Dokunuştan ilk kareye medyan 5 sn (aynı ağ), 8 sn (farklı ağ) | Altı bağlantıda 0,7-1,6 sn, medyan 0,8 sn (emülatör, aynı bilgisayar) | Aynı ağda tuttu; farklı ağda (mobil veri) çalıştı ama süresi ölçülmedi |
 | NFR-02 | Girdiden görüntüye 150 ms (aynı ağ), 250 ms (farklı ağ) | Uçtan uca ölçülmedi. Kodlama 5 ms, ağ gidiş dönüşü 1 ms; imleç telefonda çizildiği için hareketi beklemez | Ölçülmedi |
 | NFR-03 | Aynı ağda 1080p, en az 30 fps | 1080p 30 fps, 1440p 20 fps, 720p 56 fps | Tuttu |
 | NFR-04 | Denetimler açıkken görünen uzak alan en az %70 | %72,0 (16:10 ekranda kuramsal üst sınır) | Tuttu |
@@ -195,10 +198,15 @@ Görüntüler uydurma verilerle, gerçek uygulamadan alındı.
 <figure markdown="0"><img class="cerceve" src="../images/mobile/oturum-yatay.png"><figcaption>Yatay oturum: denetimler boş yan alanda, uzak görüntünün hiçbir pikselini kapatmıyor</figcaption></figure>
 
 <div class="sira" markdown="0">
+<figure><img class="cerceve" src="../images/mobile/oturum-yatay-klavye.png"><figcaption>Saydam klavye görüntünün üzerinde, görüntü yerinden oynamıyor</figcaption></figure>
+<figure><img class="cerceve" src="../images/mobile/oturum-odak.png"><figcaption>Bölgeye odaklanma: yalnızca seçilen bölüm görünür</figcaption></figure>
+</div>
+
+<div class="sira" markdown="0">
 <figure><img class="cerceve" src="../images/mobile/oturum-dikey-klavye.png"><figcaption>Dikey oturum, doğrudan yazma</figcaption></figure>
 <figure><img class="cerceve" src="../images/mobile/dikte.png"><figcaption>Sesle yazma: metin göndermeden önce görünür</figcaption></figure>
 <figure><img class="cerceve" src="../images/mobile/paylas.png"><figcaption>Android paylaşım menüsünden PC'ye</figcaption></figure>
-<figure><img class="cerceve" src="../images/mobile/gecmis.png"><figcaption>Oturum geçmişi</figcaption></figure>
+<figure><img class="cerceve" src="../images/mobile/makro-claude.png"><figcaption>Tek dokunuşla Claude oturumu makrosu</figcaption></figure>
 </div>
 
 <div class="sira" markdown="0">
@@ -261,7 +269,8 @@ yapay zekâ ajanlarına bırakılmasıyla fazların paralel yürütülebilmesidi
 | Android uygulaması (T-014, T-020, T-021, T-024, T-032, T-040, T-041, T-052, T-053) | 2-5. hafta | 24 Aralık 2026 | PR 7 |
 | Uçtan uca test ve ölçüm (T-051) | 5. hafta | 24 Aralık 2026 | PR 8 |
 | Son cihaz denetimleri, ekran görüntüleri (T-061) | 5. hafta | 24 Aralık 2026 | PR 9 |
-| Rapor, sunum, videolar (T-060, T-061, T-062) | 5. hafta ve final | 24 Aralık 2026 | Bu rapor |
+| Rapor, sunum, videolar (T-060, T-061, T-062) | 5. hafta ve final | 24 Aralık 2026 | PR 10 |
+| Telefon denemesi ve istekleri (T-054) | 5. hafta | 24 Aralık 2026 | PR 11 |
 {: .serbest }
 
 ## 8. Test ve doğrulama
@@ -270,12 +279,12 @@ yapay zekâ ajanlarına bırakılmasıyla fazların paralel yürütülebilmesidi
 
 | Bölüm | Test sayısı | Kapsam |
 | :--- | ---: | :--- |
-| `packages/protocol` | 54 | Mesajlar, imza, tekrar koruması, eşleştirme, dosya adı |
+| `packages/protocol` | 56 | Mesajlar, imza, tekrar koruması, eşleştirme, dosya adı |
 | `packages/rtc` | 24 | Sunucu bağlantısı, kopma, adres filtresi |
 | `apps/server` | 87 | Gerçek PostgreSQL ile eşleştirme, iletim, senkron, yetki |
-| `apps/host` | 149 | Oturum, girdi, dosya, makro, izinler, arayüz |
-| `apps/mobile` | 247 | Hareketler, yazma, kilit, senkron, dosya, arayüz |
-| **Toplam** | **561** | Her pull request'te GitHub Actions üzerinde çalışır |
+| `apps/host` | 157 | Oturum, girdi, dosya, makro, izinler, arayüz |
+| `apps/mobile` | 261 | Hareketler, yazma, kilit, senkron, dosya, arayüz |
+| **Toplam** | **585** | Her pull request'te GitHub Actions üzerinde çalışır |
 
 ### 8.2 Uçtan uca test
 
@@ -293,7 +302,19 @@ Gerçek sunucu, gerçek Windows bilgisayar ve Android 16 emülatöründeki sür�
 {: .serbest }
 
 Ev sunucusu (TrueNAS) ayrıca Tailscale üzerinden dizüstünden denendi: giriş, eşleştirme ve bağlantı mesajları
-gidip geldi, sunucu 0,3 saniyede yanıt verdi. Gerçek telefon ve iki farklı ağ bu ölçümlerde yoktur.
+gidip geldi, sunucu 0,3 saniyede yanıt verdi.
+
+Uygulama son olarak öğrencinin kendi Android telefonunda denendi: QR ile eşleştirme, Türkçe yazma, iki parmakla
+kaydırma, air mouse, sesle yazma ve fotoğraf gönderme çalıştı. Wi-Fi kapalıyken mobil veriyle de bağlandı. Bu denemede süre ölçülmedi; tablodaki sayılar
+emülatörden gelir. Denemenin sonucunda dört istek çıktı ve bu sürüme eklendi:
+
+| İstek | Yapılan |
+| :--- | :--- |
+| Android klavyesi görüntüyü yukarı itiyor | Görüntünün üzerine gelen saydam klavye (FR-22) |
+| Uygulama açıp ayarlamak telefondan uzun sürüyor | Tek dokunuşla site açma ve Claude'da hazır metinle oturum (FR-42) |
+| Ekranın yalnızca bir bölümüyle çalışmak | Bölgeye odaklanma (FR-26) |
+| Monitör değiştirme bulunamadı | Menüden araçlara taşınan "Ekran 1/2" düğmesi (FR-13) |
+{: .serbest }
 
 ### 8.3 Bağımsız inceleme
 
@@ -314,7 +335,7 @@ niyetli bir sunucu, sonsuz küçük parçaya bölünmüş tek bir mesajla telefo
 
 | ID | Risk | Olasılık / etki | Önlem | B planı | Sonuç |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | Windows ve sunucu tarafı Tailscale üzerinden çalışıyor; gerçek telefonla sonuç bekleniyor |
+| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | Gerçekleşmedi: gerçek telefon, Wi-Fi'da ve mobil veride Tailscale ile bağlandı |
 | R-02 | Windows'ta video kodlama CPU'yu zorlayabilir | Orta / orta | Kalite modları, çözünürlük ve kare sınırı | Donanım kodlayıcısı ya da daha düşük çözünürlük | Gerçekleşmedi: 1080p'de CPU %6,4 |
 | R-03 | Tek kişiyle kapsam fazla | Yüksek / yüksek | Önce çalışan dikey dilim, sonra ek özellikler | P2'ler, ardından FR-63, FR-41, FR-31, FR-62 çıkarılır | Yalnızca FR-53 yapılmadı |
 | R-04 | Dizüstü uykuya geçer ya da kilitlenir | Yüksek / orta | Prizdeyken uyanık tutma, durumu telefonda gösterme | Güç ayarlarını elle değiştirmek | Uyanık tutma eklendi; uzaktan kilit açılamıyor |
@@ -346,6 +367,7 @@ niyetli bir sunucu, sonsuz küçük parçaya bölünmüş tek bir mesajla telefo
 - Windows kilit ekranı ve yönetici onayı (UAC) penceresi yönetilemez; uygulama kullanıcı yetkisiyle çalışır.
 - Yalnızca Android istemci ve Windows bilgisayar desteklenir.
 - Telefonda ve bilgisayarda Tailscale açık olmalıdır. Ev interneti kesilirse yeni oturum açılamaz.
+- Bölgeye odaklanma yalnızca görüntüyü ve imleci sınırlar; klavye kısayolları bütün bilgisayarda çalışır.
 - Birden fazla monitör, donanım klavye ve faresi ile TalkBack gerçek donanımda denenmedi.
 - Telefondan bilgisayara dosya hızı, paket kaybı olan ağlarda WebRTC'nin tıkanıklık denetimiyle sınırlıdır.
 

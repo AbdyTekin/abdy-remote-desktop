@@ -65,7 +65,12 @@ class PairedDevice {
 /// A program macros may open (FR-42). The phone only ever sees [id] and [name].
 @immutable
 class ApprovedApp {
-  const ApprovedApp({required this.id, required this.name, required this.path});
+  const ApprovedApp({
+    required this.id,
+    required this.name,
+    required this.path,
+    this.kind = AppKind.program,
+  });
 
   factory ApprovedApp.fromJson(Object? value) {
     final json = JsonReader.of(value);
@@ -73,14 +78,26 @@ class ApprovedApp {
       id: json.string('id', max: 64),
       name: json.string('name', max: 128),
       path: json.string('path', max: 1024),
+      kind: json.has('kind') ? json.enumValue('kind', AppKind.values) : AppKind.program,
     );
   }
 
   final String id;
   final String name;
-  final String path;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'path': path};
+  /// Complete path of the program. Claude is found by its link type instead, because the
+  /// folder of a Store app changes with every update.
+  final String path;
+  final AppKind kind;
+
+  ApprovedApp withKind(AppKind kind) => ApprovedApp(id: id, name: name, path: path, kind: kind);
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'path': path,
+    if (kind != AppKind.program) 'kind': kind.name,
+  };
 }
 
 /// A folder the phone may browse (FR-52). [name] is its first path segment on the wire.
@@ -198,7 +215,8 @@ class HostConfig {
     ],
     apps: [
       for (final app in apps)
-        if (newer.apps.any((other) => other.path == app.path)) app,
+        if (newer.apps.where((other) => other.path == app.path).firstOrNull case final other?)
+          other.kind == app.kind ? app : app.withKind(AppKind.program),
     ],
     folders: [
       for (final folder in folders)

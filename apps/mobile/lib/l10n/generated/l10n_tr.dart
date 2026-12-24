@@ -72,6 +72,13 @@ class L10nTr extends L10n {
   String get allComputers => 'Tümü';
 
   @override
+  String get androidKeyboard => 'Android klavyesi';
+
+  @override
+  String get androidKeyboardHelp =>
+      'Kaydırarak yazma, öneri ve emoji için. Ekranın yarısını kaplar';
+
+  @override
   String get appLock => 'Uygulama kilidi';
 
   @override
@@ -132,6 +139,21 @@ class L10nTr extends L10n {
 
   @override
   String get chooseKeys => 'Tuş seç';
+
+  @override
+  String get claudeEmpty => 'Boş oturum';
+
+  @override
+  String get claudeMacroHelp => 'Code sekmesinde yeni oturum, istersen hazır metinle';
+
+  @override
+  String get claudePrompt => 'Başlangıç metni';
+
+  @override
+  String get claudeSend => 'Yazıp gönder';
+
+  @override
+  String get claudeSendHelp => 'Kapalıyken metin yazılır, göndermeyi sen yaparsın';
 
   @override
   String get clearList => 'Listeyi temizle';
@@ -200,10 +222,10 @@ class L10nTr extends L10n {
   String get connectionLocal => 'Yerel ağ';
 
   @override
-  String get connectionWaiting => 'Bağlantı bekleniyor';
+  String get connectionUnknown => 'Bağlantı türü bilinmiyor';
 
   @override
-  String get connectionUnknown => 'Bağlantı türü bilinmiyor';
+  String get connectionWaiting => 'Bağlantı bekleniyor';
 
   @override
   String get continueWithoutLock => 'Kilitsiz devam et';
@@ -313,6 +335,12 @@ class L10nTr extends L10n {
   @override
   String get editShortcutsHelp =>
       'Sıralamak için sağdaki tutamaçtan sürükle. Düzen bu bilgisayara özeldir ve yedeklenir.';
+
+  @override
+  String get emptyMacro => 'Adım adım makro';
+
+  @override
+  String get emptyMacroHelp => 'Tuş, metin, uygulama, medya ve bekleme';
 
   @override
   String get enterByHand => 'Kodu elle gir';
@@ -502,6 +530,21 @@ class L10nTr extends L10n {
   String get keyUp => 'Yukarı ok';
 
   @override
+  String get keyboardHide => 'Klavyeyi kapat';
+
+  @override
+  String get keyboardLetters => 'Harfler';
+
+  @override
+  String get keyboardOpacity => 'Klavye koyuluğu';
+
+  @override
+  String get keyboardShift => 'Büyük harf';
+
+  @override
+  String get keyboardSymbols => 'Simgeler';
+
+  @override
   String get keysDigits => 'Rakamlar';
 
   @override
@@ -559,6 +602,9 @@ class L10nTr extends L10n {
   String get macroAppNotAllowed => 'Bu uygulama PC\'deki izin listesinde yok';
 
   @override
+  String get macroAppNotInFront => 'Uygulamanın penceresi öne gelmedi, tuşlar gönderilmedi';
+
+  @override
   String get macroBusy => 'Başka bir makro çalışıyor';
 
   @override
@@ -574,7 +620,7 @@ class L10nTr extends L10n {
 
   @override
   String get macroSafety =>
-      'Makrolar yalnızca tuşlara basar, metin yazar ve PC\'de izin verdiğin uygulamaları açar.';
+      'Makrolar yalnızca tuşlara basar, metin yazar ve PC\'de izin verdiğin uygulamaları ve onlarda web sitelerini açar.';
 
   @override
   String get macroTooLong =>
@@ -709,6 +755,17 @@ class L10nTr extends L10n {
 
   @override
   String get noAppForFile => 'Bu dosyayı açacak bir uygulama yok';
+
+  @override
+  String get noBrowser =>
+      'PC uygulamasında İzinler sayfasından bir tarayıcı ekle, sonra bir kez bağlan';
+
+  @override
+  String get noClaude =>
+      'PC uygulamasında İzinler sayfasından Claude\'u ekle, sonra bir kez bağlan';
+
+  @override
+  String get noKeys => 'Yok';
 
   @override
   String get noScreenLockText =>
@@ -1005,6 +1062,12 @@ class L10nTr extends L10n {
   String get reconnectingTitle => 'Yeniden bağlanılıyor';
 
   @override
+  String get regionApply => 'Odaklan';
+
+  @override
+  String get regionHint => 'Odaklanılacak bölgeyi parmağınla çiz';
+
+  @override
   String get remoteScreen => 'Uzak masaüstü';
 
   @override
@@ -1219,6 +1282,25 @@ class L10nTr extends L10n {
   String get show => 'Göster';
 
   @override
+  String get siteAddress => 'Site adresi';
+
+  @override
+  String get siteBrowser => 'Tarayıcı';
+
+  @override
+  String get siteInvalid => 'http veya https ile başlayan bir adres yaz';
+
+  @override
+  String get siteKeys => 'Önce basılacak kısayol';
+
+  @override
+  String get siteKeysHelp =>
+      'İsteğe bağlı. Zen\'de bir Space seçmek için: Zen ayarlarında o Space\'e kısayol ver, aynısını buraya gir.';
+
+  @override
+  String get siteMacroHelp => 'Tarayıcıyı öne getirir ve adresi açar';
+
+  @override
   String get sleep => 'Uyku';
 
   @override
@@ -1263,6 +1345,9 @@ class L10nTr extends L10n {
   String get stepApp => 'Uygulama aç';
 
   @override
+  String get stepClaude => 'Claude\'da yeni oturum';
+
+  @override
   String get stepDelay => 'Bekle';
 
   @override
@@ -1270,6 +1355,9 @@ class L10nTr extends L10n {
 
   @override
   String get stepKeys => 'Tuşlar';
+
+  @override
+  String get stepLink => 'Site aç';
 
   @override
   String get stepMedia => 'Medya';
@@ -1353,7 +1441,18 @@ class L10nTr extends L10n {
   String get toolKeyboard => 'Klavye';
 
   @override
+  String toolMonitor(int number, int count) {
+    return 'Ekran $number/$count';
+  }
+
+  @override
   String get toolMore => 'Diğer';
+
+  @override
+  String get toolRegion => 'Odak';
+
+  @override
+  String get toolRegionOff => 'Odağı kaldır';
 
   @override
   String get toolVoice => 'Dikte';

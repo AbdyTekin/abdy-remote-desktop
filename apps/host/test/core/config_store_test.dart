@@ -34,7 +34,10 @@ void main() {
           lastSessionAt: DateTime(2026, 12, 24),
         ),
       ],
-      apps: const [ApprovedApp(id: 'a', name: 'Not Defteri', path: r'C:\Windows\notepad.exe')],
+      apps: const [
+        ApprovedApp(id: 'a', name: 'Not Defteri', path: r'C:\Windows\notepad.exe'),
+        ApprovedApp(id: 'z', name: 'Zen', path: r'C:\zen.exe', kind: AppKind.browser),
+      ],
       folders: const [SharedFolder(name: 'Belgeler', path: r'C:\Belgeler')],
       receiveFolder: r'D:\Gelen',
       clipboardSync: false,
@@ -55,6 +58,13 @@ void main() {
     expect(config.server, isNull);
     expect(config.apps, isEmpty);
     expect(config.folders, isEmpty);
+  });
+
+  test('an older version of the settings gives back no right that was taken away', () {
+    final newer = full.copyWith(apps: [for (final app in full.apps) app.withKind(AppKind.program)]);
+    final kept = full.withoutRightsMissingIn(newer).apps;
+    expect(kept.map((app) => app.kind), [AppKind.program, AppKind.program]);
+    expect(full.withoutRightsMissingIn(full).apps.last.kind, AppKind.browser);
   });
 
   test('keeps every value', () async {

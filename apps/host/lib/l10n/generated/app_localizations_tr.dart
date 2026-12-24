@@ -331,7 +331,16 @@ class L10nTr extends L10n {
 
   @override
   String get appsBody =>
-      'Telefondaki makrolar yalnızca bu listedeki uygulamaları açabilir. Parametre veya komut gönderemez.';
+      'Telefondaki makrolar yalnızca bu listedeki uygulamaları açabilir. Komut veya parametre gönderemez; yalnızca \"Site açabilir\" işaretli olanlara web adresi verebilir.';
+
+  @override
+  String get opensLinks => 'Site açabilir';
+
+  @override
+  String get opensLinksBody => 'Makrolar bu uygulamada http ve https adresleri açabilir';
+
+  @override
+  String get claudeAppBody => 'Makrolar Code sekmesinde yeni oturum başlatabilir';
 
   @override
   String get appsEmpty => 'İzin verilen uygulama yok. Makrolar uygulama açamaz.';

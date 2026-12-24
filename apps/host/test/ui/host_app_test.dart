@@ -1,6 +1,7 @@
 import 'package:ard_host/src/app/providers.dart';
 import 'package:ard_host/src/core/host_config.dart';
 import 'package:ard_host/src/pairing/pairing_controller.dart';
+import 'package:ard_host/src/system/app_launcher.dart';
 import 'package:ard_host/src/ui/host_app.dart';
 import 'package:ard_host/src/ui/widgets/qr_view.dart';
 import 'package:ard_protocol/ard_protocol.dart';
@@ -34,7 +35,16 @@ void main() {
     addTearDown(() => tester.runAsync(bench.runtime.dispose));
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [runtimeProvider.overrideWithValue(bench.runtime)],
+        overrides: [
+          runtimeProvider.overrideWithValue(bench.runtime),
+          suggestedAppsProvider.overrideWithValue(
+            suggestedApps(
+              environment: const {'ProgramFiles': r'C:\Program Files'},
+              hasClaude: true,
+              exists: (path) => path.endsWith('zen.exe'),
+            ),
+          ),
+        ],
         child: const HostApp(),
       ),
     );

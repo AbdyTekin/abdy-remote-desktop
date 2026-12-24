@@ -65,6 +65,25 @@ void main() {
       expect(typing.resized(view: const Size(800, 400)).picture, fitted.picture);
     });
 
+    test('a focused region fills the view and nothing around it can be reached', () {
+      const region = Rect.fromLTRB(0.5, 0.25, 1, 0.75);
+      final focused = const RemoteViewport(
+        view: Size(800, 500),
+        content: Size(1600, 1000),
+      ).focusedOn(region);
+      expect(focused.shown, const Rect.fromLTRB(0, 0, 800, 500));
+      expect(focused.isZoomed, isFalse);
+      expect(focused.toFraction(const Offset(-50, -50)), region.topLeft);
+      expect(focused.toFraction(const Offset(900, 900)), region.bottomRight);
+      expect(focused.toFraction(const Offset(400, 250)), region.center);
+      // Panning can't uncover the rest, zoomed in or not.
+      expect(focused.pannedBy(const Offset(300, 300)).shown, focused.shown);
+      final zoomed = focused.zoomedBy(2, const Offset(400, 250)).pannedBy(const Offset(9999, 9999));
+      expect(zoomed.shown.topLeft, Offset.zero);
+      expect(zoomed.toFraction(Offset.zero), region.topLeft);
+      expect(zoomed.zoomedBy(0.01, Offset.zero).shown, focused.shown);
+    });
+
     test('an empty view does not divide by zero', () {
       const empty = RemoteViewport(view: Size.zero, content: Size.zero);
       expect(empty.toFraction(const Offset(5, 5)), const Offset(0.5, 0.5));

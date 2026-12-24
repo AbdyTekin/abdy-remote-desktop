@@ -166,14 +166,21 @@ void main() {
     expect(app.container.read(settingsProvider).pointerMode, PointerMode.touch);
   });
 
-  group('keyboard', () {
+  group('Android keyboard', () {
+    const androidSettings = AppSettings(
+      language: AppLanguage.tr,
+      lockEnabled: false,
+      gestureGuideSeen: true,
+      androidKeyboard: true,
+    );
+
     Future<void> edit(TestApp app, TextEditingValue value) async {
       app.tester.testTextInput.updateEditingValue(value);
       await app.settle(2);
     }
 
     testWidgets('letters go out at once and Enter is a key', (tester) async {
-      final app = await openSession(tester);
+      final app = await openSession(tester, settings: androidSettings);
       await app.tap(_tool('Klavye'));
       expect(tester.testTextInput.isVisible, isTrue);
       final base = tester.testTextInput.editingState!['text']! as String;
@@ -192,7 +199,7 @@ void main() {
     });
 
     testWidgets('a sticky Ctrl turns the next letter into a shortcut', (tester) async {
-      final app = await openSession(tester);
+      final app = await openSession(tester, settings: androidSettings);
       await app.tap(_tool('Klavye'));
       final base = tester.testTextInput.editingState!['text']! as String;
       await app.tap(find.text('Ctrl').first);
@@ -209,7 +216,7 @@ void main() {
     });
 
     testWidgets('a hardware keyboard sends shortcuts as keys and letters as text', (tester) async {
-      final app = await openSession(tester);
+      final app = await openSession(tester, settings: androidSettings);
       app.host.received.clear();
       await tester.sendKeyEvent(LogicalKeyboardKey.keyK, character: 'k');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -221,7 +228,7 @@ void main() {
     });
 
     testWidgets('Backspace that comes as a key keeps both texts equal', (tester) async {
-      final app = await openSession(tester);
+      final app = await openSession(tester, settings: androidSettings);
       await app.tap(_tool('Klavye'));
       final base = tester.testTextInput.editingState!['text']! as String;
       TextEditingValue value(String text) => TextEditingValue(
@@ -236,6 +243,165 @@ void main() {
       // The keyboard now corrects the word it was told about.
       await edit(app, value('evi'));
       expect(_sent(app), ['backspace', 'text i']);
+    });
+  });
+
+  group('own keyboard (FR-22)', () {
+    final keyboard = find.byKey(const ValueKey('ownKeyboard'));
+    Finder key(String text) => find.descendant(of: keyboard, matching: find.text(text));
+
+    for (final (name, size, mode) in [
+      ('landscape', _landscape, PointerMode.trackpad),
+      ('portrait', const Size(411, 914), PointerMode.trackpad),
+      ('portrait, touch mode', const Size(411, 914), PointerMode.touch),
+      ('a small phone', const Size(360, 640), PointerMode.trackpad),
+    ]) {
+      testWidgets('leaves the picture where it is, $name', (tester) async {
+        final app = await openSession(
+          tester,
+          size: size,
+          settings: plainSettings.copyWith(pointerMode: mode),
+        );
+        final picture = find.byKey(const ValueKey('picture'));
+        final before = tester.getRect(picture);
+        await app.tap(_tool('Klavye'));
+        expect(keyboard, findsOneWidget);
+        expect(tester.testTextInput.isVisible, isFalse);
+        expect(tester.getRect(picture), before);
+        final rect = tester.getRect(keyboard);
+        expect(rect.bottom, size.height);
+        // Only in landscape there is no room beside the picture.
+        if (size == _landscape) {
+          expect(rect.left, closeTo(before.left, 0.01));
+          expect(rect.right, closeTo(before.right, 0.01));
+        }
+        await tester.binding.handlePopRoute();
+        await app.settle();
+        expect(keyboard, findsNothing);
+      });
+    }
+
+    testWidgets('every Turkish letter arrives, and no touch goes through', (tester) async {
+      final app = await openSession(tester);
+      await app.tap(_tool('Klavye'));
+      app.host.received.clear();
+      for (final letter in ['ğ', 'ü', 'ş', 'ı', 'ö', 'ç', 'i']) {
+        await app.tap(key(letter));
+      }
+      final shift = find.descendant(of: keyboard, matching: find.byIcon(Icons.arrow_upward));
+      await app.tap(shift);
+      await app.tap(key('İ'));
+      // Once means one letter.
+      await app.tap(key('ı'));
+      await app.tap(find.descendant(of: keyboard, matching: find.byIcon(Icons.space_bar)));
+      expect(_sent(app), [
+        for (final letter in ['ğ', 'ü', 'ş', 'ı', 'ö', 'ç', 'i', 'İ', 'ı', ' ']) 'text $letter',
+      ]);
+      app.host.received.clear();
+      final gap = tester.getTopLeft(keyboard) + const Offset(1, 1);
+      await tester.tapAt(gap);
+      await app.settle();
+      expect(_sent(app), isEmpty);
+    });
+
+    testWidgets('Ctrl, symbols and the keys that repeat', (tester) async {
+      final app = await openSession(tester);
+      await app.tap(_tool('Klavye'));
+      app.host.received.clear();
+      await app.tap(key('Ctrl'));
+      await app.tap(key('c'));
+      await app.tap(key('#+='));
+      await app.tap(key('{'));
+      await app.tap(key('Esc'));
+      expect(_sent(app), ['ctrl+c', 'text {', 'escape']);
+      app.host.received.clear();
+      final backspace = find.descendant(
+        of: keyboard,
+        matching: find.byIcon(Icons.backspace_outlined),
+      );
+      final finger = await tester.startGesture(tester.getCenter(backspace));
+      await tester.pump(const Duration(milliseconds: 430));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 60));
+      await finger.up();
+      await app.settle();
+      expect(_sent(app), ['backspace', 'backspace', 'backspace']);
+    });
+  });
+
+  group('focus on a region (FR-26)', () {
+    Future<void> focus(TestApp app) async {
+      await app.tap(find.text('Odak'));
+      final picture = app.tester.getRect(find.byKey(const ValueKey('picture')));
+      // From outside the first frame, so that a new one is drawn.
+      final finger = await app.tester.startGesture(
+        picture.topLeft + Offset(picture.width * 0.03, picture.height * 0.5),
+      );
+      await finger.moveTo(picture.topLeft + Offset(picture.width * 0.1, picture.height * 0.55));
+      await finger.moveTo(picture.topLeft + Offset(picture.width * 0.5, picture.height * 0.97));
+      await finger.up();
+      await app.settle();
+      await app.tap(find.text('Odaklan'));
+    }
+
+    for (final size in [_landscape, const Size(411, 914)]) {
+      testWidgets('the pointer stays inside until the focus ends, ${size.width.round()} wide', (
+        tester,
+      ) async {
+        final app = await openSession(tester, size: size);
+        await focus(app);
+        final surface = size == _landscape
+            ? tester.getCenter(find.byKey(const ValueKey('picture')))
+            : tester.getCenter(find.byKey(const ValueKey('trackpad')));
+        for (final step in const [Offset(-150, -90), Offset(150, 90)]) {
+          app.host.moves.clear();
+          for (var i = 0; i < 12; i++) {
+            await tester.dragFrom(surface, step);
+            await app.settle(2);
+          }
+          for (final move in app.host.moves) {
+            expect(move.fractionX, inInclusiveRange(0.02, 0.56));
+            expect(move.fractionY, inInclusiveRange(0.49, 0.98));
+          }
+          final last = app.host.moves.last;
+          expect(step.dx < 0 ? last.fractionX < 0.1 : last.fractionX > 0.45, isTrue);
+        }
+        app.host.received.clear();
+        await tester.tapAt(surface);
+        await app.settle(2);
+        final click = app.host.received.whereType<PointerButton>().first;
+        expect(click.x, lessThan(0.56));
+
+        await app.tap(find.text(size == _landscape ? 'Odak' : 'Odağı kaldır'));
+        for (var i = 0; i < 12; i++) {
+          await tester.dragFrom(surface, const Offset(150, 0));
+          await app.settle(2);
+        }
+        expect(app.host.moves.last.fractionX, greaterThan(0.9));
+      });
+    }
+
+    testWidgets('going back leaves the choice and keeps the session', (tester) async {
+      final app = await openSession(tester);
+      await app.tap(find.text('Odak'));
+      expect(find.text('Odaklan'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await app.settle();
+      expect(find.text('Odaklan'), findsNothing);
+      expect(find.text('Odak'), findsOneWidget);
+      expect(find.byKey(const ValueKey('picture')), findsOneWidget);
+    });
+
+    testWidgets('another monitor starts without a focus', (tester) async {
+      final app = await openSession(tester, size: const Size(411, 914));
+      await focus(app);
+      expect(find.text('Odağı kaldır'), findsOneWidget);
+      await app.tap(find.text('Ekran 1/2'));
+      expect(app.host.received.whereType<SelectMonitor>().single.monitorId, 'm2');
+      expect(find.text('Ekran 2/2'), findsOneWidget);
+      expect(find.text('Odağı kaldır'), findsNothing);
+      await app.tap(find.text('Ekran 2/2'));
+      expect(app.host.received.whereType<SelectMonitor>().last.monitorId, 'm1');
     });
   });
 
@@ -467,6 +633,12 @@ void main() {
         await app.settle(5);
         expect(tester.takeException(), isNull, reason: '$size $keyboard $mode');
         tester.view.viewInsets = FakeViewPadding.zero;
+        await app.settle(5);
+        final button = _tool('Klavye').hitTestable();
+        if (button.evaluate().isNotEmpty) {
+          await app.tap(button);
+          expect(tester.takeException(), isNull, reason: 'own keyboard, $size $mode');
+        }
         await tester.pumpWidget(const SizedBox());
         await app.settle(5);
       }
@@ -486,7 +658,10 @@ void main() {
     expect(find.semantics.byLabel('Ctrl, sonraki tuş için basılı'), findsOne);
     press('Klavye');
     await app.settle(5);
-    expect(tester.testTextInput.isVisible, isTrue);
+    app.host.received.clear();
+    press('ş');
+    await app.settle(3);
+    expect(_sent(app), ['text ş']);
     semantics.dispose();
   });
 

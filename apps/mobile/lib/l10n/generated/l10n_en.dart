@@ -78,6 +78,13 @@ class L10nEn extends L10n {
   String get allComputers => 'All';
 
   @override
+  String get androidKeyboard => 'Android keyboard';
+
+  @override
+  String get androidKeyboardHelp =>
+      'For swipe typing, suggestions and emoji. Takes half of the screen';
+
+  @override
   String get appLock => 'App lock';
 
   @override
@@ -138,6 +145,21 @@ class L10nEn extends L10n {
 
   @override
   String get chooseKeys => 'Choose keys';
+
+  @override
+  String get claudeEmpty => 'Empty session';
+
+  @override
+  String get claudeMacroHelp => 'A new session in the Code tab, with a prepared text if you like';
+
+  @override
+  String get claudePrompt => 'Starting text';
+
+  @override
+  String get claudeSend => 'Write and send';
+
+  @override
+  String get claudeSendHelp => 'When off, the text is filled in and you send it yourself';
 
   @override
   String get clearList => 'Clear list';
@@ -205,10 +227,10 @@ class L10nEn extends L10n {
   String get connectionLocal => 'Local network';
 
   @override
-  String get connectionWaiting => 'Waiting for the connection';
+  String get connectionUnknown => 'Unknown connection';
 
   @override
-  String get connectionUnknown => 'Unknown connection';
+  String get connectionWaiting => 'Waiting for the connection';
 
   @override
   String get continueWithoutLock => 'Continue without lock';
@@ -319,6 +341,12 @@ class L10nEn extends L10n {
   @override
   String get editShortcutsHelp =>
       'Drag the handle on the right to reorder. The layout belongs to this computer and is backed up.';
+
+  @override
+  String get emptyMacro => 'Step by step';
+
+  @override
+  String get emptyMacroHelp => 'Keys, text, apps, media and pauses';
 
   @override
   String get enterByHand => 'Type the code instead';
@@ -520,6 +548,21 @@ class L10nEn extends L10n {
   String get keyUp => 'Up arrow';
 
   @override
+  String get keyboardHide => 'Hide keyboard';
+
+  @override
+  String get keyboardLetters => 'Letters';
+
+  @override
+  String get keyboardOpacity => 'Keyboard darkness';
+
+  @override
+  String get keyboardShift => 'Shift';
+
+  @override
+  String get keyboardSymbols => 'Symbols';
+
+  @override
   String get keysDigits => 'Digits';
 
   @override
@@ -577,6 +620,10 @@ class L10nEn extends L10n {
   String get macroAppNotAllowed => 'This app isn\'t on the PC\'s allow list';
 
   @override
+  String get macroAppNotInFront =>
+      'The app\'s window didn\'t come to the front, so no keys were sent';
+
+  @override
   String get macroBusy => 'Another macro is running';
 
   @override
@@ -592,7 +639,7 @@ class L10nEn extends L10n {
 
   @override
   String get macroSafety =>
-      'Macros only press keys, type text and open apps you have allowed on the PC.';
+      'Macros only press keys, type text, and open the apps you have allowed on the PC and web sites in them.';
 
   @override
   String get macroTooLong =>
@@ -727,6 +774,15 @@ class L10nEn extends L10n {
 
   @override
   String get noAppForFile => 'There is no app that can open this file';
+
+  @override
+  String get noBrowser => 'Add a browser on the Permissions page of the PC app, then connect once';
+
+  @override
+  String get noClaude => 'Add Claude on the Permissions page of the PC app, then connect once';
+
+  @override
+  String get noKeys => 'None';
 
   @override
   String get noScreenLockText =>
@@ -1024,6 +1080,12 @@ class L10nEn extends L10n {
   String get reconnectingTitle => 'Reconnecting';
 
   @override
+  String get regionApply => 'Focus';
+
+  @override
+  String get regionHint => 'Draw the area to focus on with your finger';
+
+  @override
   String get remoteScreen => 'Remote desktop';
 
   @override
@@ -1244,6 +1306,25 @@ class L10nEn extends L10n {
   String get show => 'Show';
 
   @override
+  String get siteAddress => 'Site address';
+
+  @override
+  String get siteBrowser => 'Browser';
+
+  @override
+  String get siteInvalid => 'Enter an address that starts with http or https';
+
+  @override
+  String get siteKeys => 'Shortcut to press first';
+
+  @override
+  String get siteKeysHelp =>
+      'Optional. To choose a Space in Zen: give that Space a shortcut in Zen\'s settings and enter the same one here.';
+
+  @override
+  String get siteMacroHelp => 'Brings the browser to the front and opens the address';
+
+  @override
   String get sleep => 'Sleep';
 
   @override
@@ -1287,6 +1368,9 @@ class L10nEn extends L10n {
   String get stepApp => 'Open app';
 
   @override
+  String get stepClaude => 'New Claude session';
+
+  @override
   String get stepDelay => 'Wait';
 
   @override
@@ -1294,6 +1378,9 @@ class L10nEn extends L10n {
 
   @override
   String get stepKeys => 'Keys';
+
+  @override
+  String get stepLink => 'Open a site';
 
   @override
   String get stepMedia => 'Media';
@@ -1377,7 +1464,18 @@ class L10nEn extends L10n {
   String get toolKeyboard => 'Keyboard';
 
   @override
+  String toolMonitor(int number, int count) {
+    return 'Screen $number/$count';
+  }
+
+  @override
   String get toolMore => 'More';
+
+  @override
+  String get toolRegion => 'Focus';
+
+  @override
+  String get toolRegionOff => 'End focus';
 
   @override
   String get toolVoice => 'Dictate';

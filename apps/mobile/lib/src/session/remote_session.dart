@@ -413,8 +413,22 @@ class RemoteSession {
     PointerMove.fromFraction(seq: _sequence++, x: cursor.position.dx, y: cursor.position.dy),
   );
 
-  bool button(MouseButton button, {required bool down}) =>
-      send(PointerButton(button: button, down: down, x: cursor.position.dx, y: cursor.position.dy));
+  /// Clicks and scrolls hit what is under the pointer, so it has to be back inside first.
+  void _keepInBounds() {
+    if (!cursor.isInBounds) moveCursorTo(cursor.position);
+  }
+
+  bool button(MouseButton button, {required bool down}) {
+    _keepInBounds();
+    return send(
+      PointerButton(button: button, down: down, x: cursor.position.dx, y: cursor.position.dy),
+    );
+  }
+
+  bool scroll(double dx, double dy) {
+    _keepInBounds();
+    return send(Scroll(dx: dx.clamp(-50, 50), dy: dy.clamp(-50, 50)));
+  }
 
   bool click(MouseButton which) {
     final pressed = button(which, down: true);

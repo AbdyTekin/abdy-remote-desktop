@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:ard_host/src/app/providers.dart';
 import 'package:ard_host/src/core/host_config.dart';
 import 'package:ard_host/src/pairing/pairing_controller.dart';
+import 'package:ard_host/src/system/app_launcher.dart';
 import 'package:ard_host/src/ui/host_app.dart';
 import 'package:ard_protocol/ard_protocol.dart';
 import 'package:flutter/rendering.dart';
@@ -61,7 +62,16 @@ void main() {
           RepaintBoundary(
             key: frame,
             child: ProviderScope(
-              overrides: [runtimeProvider.overrideWithValue(runtime)],
+              overrides: [
+                runtimeProvider.overrideWithValue(runtime),
+                suggestedAppsProvider.overrideWithValue(
+                  suggestedApps(
+                    environment: const {'ProgramFiles': r'C:\Program Files'},
+                    hasClaude: true,
+                    exists: (path) => path.endsWith('zen.exe'),
+                  ),
+                ),
+              ],
               child: const HostApp(),
             ),
           ),

@@ -26,6 +26,8 @@ class AppSettings {
     this.sound = false,
     this.toolSide = ToolSide.right,
     this.textBoxTyping = false,
+    this.androidKeyboard = false,
+    this.keyboardOpacity = 0.45,
     this.speechLocale = 'tr_TR',
     this.gestureGuideSeen = false,
     this.widgetHostId,
@@ -60,6 +62,9 @@ class AppSettings {
       sound: flag(_sound, fallback: defaults.sound),
       toolSide: pick(_toolSide, ToolSide.values, defaults.toolSide),
       textBoxTyping: flag(_textBoxTyping, fallback: defaults.textBoxTyping),
+      androidKeyboard: flag(_androidKeyboard, fallback: defaults.androidKeyboard),
+      keyboardOpacity: (double.tryParse(values[_keyboardOpacity] ?? '') ?? defaults.keyboardOpacity)
+          .clamp(minKeyboardOpacity, maxKeyboardOpacity),
       speechLocale: values[_speechLocale] ?? defaults.speechLocale,
       gestureGuideSeen: flag(_gestureGuideSeen, fallback: defaults.gestureGuideSeen),
       widgetHostId: values[_widgetHostId],
@@ -68,6 +73,8 @@ class AppSettings {
 
   static const double minSensitivity = 0.4;
   static const double maxSensitivity = 2.5;
+  static const double minKeyboardOpacity = 0.15;
+  static const double maxKeyboardOpacity = 0.95;
 
   static const _language = 'language';
   static const _theme = 'theme';
@@ -84,6 +91,8 @@ class AppSettings {
   static const _sound = 'sound';
   static const _toolSide = 'toolSide';
   static const _textBoxTyping = 'textBoxTyping';
+  static const _androidKeyboard = 'androidKeyboard';
+  static const _keyboardOpacity = 'keyboardOpacity';
   static const _speechLocale = 'speechLocale';
   static const _gestureGuideSeen = 'gestureGuideSeen';
   static const _widgetHostId = 'widgetHostId';
@@ -105,6 +114,15 @@ class AppSettings {
   final bool sound;
   final ToolSide toolSide;
   final bool textBoxTyping;
+
+  /// Types with Android's keyboard instead of the see-through one of the app.
+  final bool androidKeyboard;
+
+  /// How dark the keys of the app's own keyboard are.
+  final double keyboardOpacity;
+
+  /// The text box is a normal text field, which only Android's keyboard can fill in.
+  bool get usesOwnKeyboard => !androidKeyboard && !textBoxTyping;
   final String speechLocale;
   final bool gestureGuideSeen;
 
@@ -127,6 +145,8 @@ class AppSettings {
     _sound: '$sound',
     _toolSide: toolSide.name,
     _textBoxTyping: '$textBoxTyping',
+    _androidKeyboard: '$androidKeyboard',
+    _keyboardOpacity: '$keyboardOpacity',
     _speechLocale: speechLocale,
     _gestureGuideSeen: '$gestureGuideSeen',
     _widgetHostId: widgetHostId,
@@ -148,6 +168,8 @@ class AppSettings {
     bool? sound,
     ToolSide? toolSide,
     bool? textBoxTyping,
+    bool? androidKeyboard,
+    double? keyboardOpacity,
     String? speechLocale,
     bool? gestureGuideSeen,
     String? widgetHostId,
@@ -167,6 +189,8 @@ class AppSettings {
     sound: sound ?? this.sound,
     toolSide: toolSide ?? this.toolSide,
     textBoxTyping: textBoxTyping ?? this.textBoxTyping,
+    androidKeyboard: androidKeyboard ?? this.androidKeyboard,
+    keyboardOpacity: keyboardOpacity ?? this.keyboardOpacity,
     speechLocale: speechLocale ?? this.speechLocale,
     gestureGuideSeen: gestureGuideSeen ?? this.gestureGuideSeen,
     widgetHostId: widgetHostId ?? this.widgetHostId,

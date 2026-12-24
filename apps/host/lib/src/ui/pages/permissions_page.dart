@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:ard_protocol/ard_protocol.dart' show newId;
+import 'package:ard_protocol/ard_protocol.dart' show AppKind, newId;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -146,7 +145,10 @@ class _AllowedApps extends ConsumerWidget {
     final runtime = ref.watch(runtimeProvider);
     final isLocked = ref.watch(_isLockedProvider);
     final apps = ref.watch(configProvider.select((config) => config.apps));
-    final suggestions = _suggestions(texts).where((app) => !apps.any((a) => a.id == app.id));
+    final suggestions = ref
+        .watch(suggestedAppsProvider)
+        .map((app) => _named(app, texts))
+        .where((app) => !apps.any((a) => p.windows.equals(a.path, app.path)));
 
     Future<bool> add(ApprovedApp app) => runtime.changePermissions(
       (c) => c.apps.any((other) => p.windows.equals(other.path, app.path))
@@ -173,6 +175,7 @@ class _AllowedApps extends ConsumerWidget {
                     id: newId(),
                     name: p.windows.basenameWithoutExtension(path),
                     path: path,
+                    kind: kindForProgram(path),
                   ),
                 );
               },
@@ -185,15 +188,45 @@ class _AllowedApps extends ConsumerWidget {
           SectionRow(
             icon: Icons.apps,
             title: app.name,
-            subtitle: app.path,
-            trailing: _RemoveButton(
-              onPressed: isLocked
-                  ? null
-                  : () => unawaited(
-                      runtime.changePermissions(
-                        (c) => c.copyWith(apps: [...c.apps.where((a) => a.id != app.id)]),
-                      ),
+            subtitle: app.kind == AppKind.claude ? texts.claudeAppBody : app.path,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (app.kind != AppKind.claude)
+                  Tooltip(
+                    message: texts.opensLinksBody,
+                    child: FilterChip(
+                      label: Text(texts.opensLinks),
+                      selected: app.kind == AppKind.browser,
+                      onSelected: isLocked
+                          ? null
+                          : (isBrowser) => unawaited(
+                              runtime.changePermissions(
+                                (c) => c.copyWith(
+                                  apps: [
+                                    for (final other in c.apps)
+                                      other.id == app.id
+                                          ? other.withKind(
+                                              isBrowser ? AppKind.browser : AppKind.program,
+                                            )
+                                          : other,
+                                  ],
+                                ),
+                              ),
+                            ),
                     ),
+                  ),
+                const SizedBox(width: 8),
+                _RemoveButton(
+                  onPressed: isLocked
+                      ? null
+                      : () => unawaited(
+                          runtime.changePermissions(
+                            (c) => c.copyWith(apps: [...c.apps.where((a) => a.id != app.id)]),
+                          ),
+                        ),
+                ),
+              ],
             ),
           ),
         if (suggestions.isNotEmpty)
@@ -218,21 +251,17 @@ class _AllowedApps extends ConsumerWidget {
     );
   }
 
-  static List<ApprovedApp> _suggestions(L10n texts) => [
-    for (final app in builtInApps(
-      windowsFolder: Platform.environment['SystemRoot'] ?? r'C:\Windows',
-    ))
-      ApprovedApp(
-        id: app.id,
-        path: app.path,
-        name: switch (app.id) {
-          'notepad' => texts.appNotepad,
-          'calculator' => texts.appCalculator,
-          'explorer' => texts.appExplorer,
-          _ => app.name,
-        },
-      ),
-  ];
+  static ApprovedApp _named(ApprovedApp app, L10n texts) => ApprovedApp(
+    id: app.id,
+    path: app.path,
+    kind: app.kind,
+    name: switch (app.id) {
+      'notepad' => texts.appNotepad,
+      'calculator' => texts.appCalculator,
+      'explorer' => texts.appExplorer,
+      _ => app.name,
+    },
+  );
 }
 
 class _RemoveButton extends StatelessWidget {

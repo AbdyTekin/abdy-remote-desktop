@@ -12,6 +12,7 @@ import 'package:ard_host/src/input/input_events.dart';
 import 'package:ard_host/src/session/session_services.dart';
 import 'package:ard_host/src/session/session_transport.dart';
 import 'package:ard_host/src/system/app_launcher.dart';
+import 'package:ard_host/src/system/app_windows.dart';
 import 'package:ard_host/src/system/autostart.dart';
 import 'package:ard_host/src/system/cursor_source.dart';
 import 'package:ard_host/src/system/monitors.dart';
@@ -76,13 +77,54 @@ class FakeCursor implements CursorSource {
 
 class FakeLauncher implements AppLauncher {
   final List<ApprovedApp> launched = [];
+  final List<Uri?> links = [];
   bool succeeds = true;
 
+  /// False for an app whose window never shows up.
+  bool comesToFront = true;
+
   @override
-  Future<bool> launch(ApprovedApp app) async {
+  Future<bool> open(ApprovedApp app, {Uri? link}) async {
     launched.add(app);
+    links.add(link);
     return succeeds;
   }
+
+  @override
+  bool isInFront(ApprovedApp app) => comesToFront;
+
+  @override
+  void bringToFront(ApprovedApp app) {}
+}
+
+class FakeWindows implements AppWindows {
+  Map<int, String> programs = {};
+  final List<Uri> opened = [];
+
+  @override
+  int foreground = 0;
+
+  @override
+  String? programOf(int window) => programs[window];
+
+  @override
+  int windowOf(String program) =>
+      programs.entries.where((entry) => entry.value == program).firstOrNull?.key ?? 0;
+
+  @override
+  void activate(int window) => foreground = window;
+
+  @override
+  void allowForeground() {}
+
+  @override
+  bool openLink(Uri link) {
+    opened.add(link);
+    return true;
+  }
+
+  @override
+  bool get hasClaude => true;
 }
 
 class FakePower implements PowerControl {

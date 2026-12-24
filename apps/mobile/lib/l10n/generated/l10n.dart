@@ -195,6 +195,18 @@ abstract class L10n {
   /// **'Tümü'**
   String get allComputers;
 
+  /// No description provided for @androidKeyboard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Android klavyesi'**
+  String get androidKeyboard;
+
+  /// No description provided for @androidKeyboardHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydırarak yazma, öneri ve emoji için. Ekranın yarısını kaplar'**
+  String get androidKeyboardHelp;
+
   /// No description provided for @appLock.
   ///
   /// In tr, this message translates to:
@@ -302,6 +314,36 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Tuş seç'**
   String get chooseKeys;
+
+  /// No description provided for @claudeEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş oturum'**
+  String get claudeEmpty;
+
+  /// No description provided for @claudeMacroHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Code sekmesinde yeni oturum, istersen hazır metinle'**
+  String get claudeMacroHelp;
+
+  /// No description provided for @claudePrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç metni'**
+  String get claudePrompt;
+
+  /// No description provided for @claudeSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazıp gönder'**
+  String get claudeSend;
+
+  /// No description provided for @claudeSendHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalıyken metin yazılır, göndermeyi sen yaparsın'**
+  String get claudeSendHelp;
 
   /// No description provided for @clearList.
   ///
@@ -429,17 +471,17 @@ abstract class L10n {
   /// **'Yerel ağ'**
   String get connectionLocal;
 
-  /// No description provided for @connectionWaiting.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bağlantı bekleniyor'**
-  String get connectionWaiting;
-
   /// No description provided for @connectionUnknown.
   ///
   /// In tr, this message translates to:
   /// **'Bağlantı türü bilinmiyor'**
   String get connectionUnknown;
+
+  /// No description provided for @connectionWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı bekleniyor'**
+  String get connectionWaiting;
 
   /// No description provided for @continueWithoutLock.
   ///
@@ -620,6 +662,18 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Sıralamak için sağdaki tutamaçtan sürükle. Düzen bu bilgisayara özeldir ve yedeklenir.'**
   String get editShortcutsHelp;
+
+  /// No description provided for @emptyMacro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım adım makro'**
+  String get emptyMacro;
+
+  /// No description provided for @emptyMacroHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tuş, metin, uygulama, medya ve bekleme'**
+  String get emptyMacroHelp;
 
   /// No description provided for @enterByHand.
   ///
@@ -969,6 +1023,36 @@ abstract class L10n {
   /// **'Yukarı ok'**
   String get keyUp;
 
+  /// No description provided for @keyboardHide.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavyeyi kapat'**
+  String get keyboardHide;
+
+  /// No description provided for @keyboardLetters.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harfler'**
+  String get keyboardLetters;
+
+  /// No description provided for @keyboardOpacity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavye koyuluğu'**
+  String get keyboardOpacity;
+
+  /// No description provided for @keyboardShift.
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyük harf'**
+  String get keyboardShift;
+
+  /// No description provided for @keyboardSymbols.
+  ///
+  /// In tr, this message translates to:
+  /// **'Simgeler'**
+  String get keyboardSymbols;
+
   /// No description provided for @keysDigits.
   ///
   /// In tr, this message translates to:
@@ -1077,6 +1161,12 @@ abstract class L10n {
   /// **'Bu uygulama PC\'deki izin listesinde yok'**
   String get macroAppNotAllowed;
 
+  /// No description provided for @macroAppNotInFront.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamanın penceresi öne gelmedi, tuşlar gönderilmedi'**
+  String get macroAppNotInFront;
+
   /// No description provided for @macroBusy.
   ///
   /// In tr, this message translates to:
@@ -1104,7 +1194,7 @@ abstract class L10n {
   /// No description provided for @macroSafety.
   ///
   /// In tr, this message translates to:
-  /// **'Makrolar yalnızca tuşlara basar, metin yazar ve PC\'de izin verdiğin uygulamaları açar.'**
+  /// **'Makrolar yalnızca tuşlara basar, metin yazar ve PC\'de izin verdiğin uygulamaları ve onlarda web sitelerini açar.'**
   String get macroSafety;
 
   /// No description provided for @macroTooLong.
@@ -1352,6 +1442,24 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Bu dosyayı açacak bir uygulama yok'**
   String get noAppForFile;
+
+  /// No description provided for @noBrowser.
+  ///
+  /// In tr, this message translates to:
+  /// **'PC uygulamasında İzinler sayfasından bir tarayıcı ekle, sonra bir kez bağlan'**
+  String get noBrowser;
+
+  /// No description provided for @noClaude.
+  ///
+  /// In tr, this message translates to:
+  /// **'PC uygulamasında İzinler sayfasından Claude\'u ekle, sonra bir kez bağlan'**
+  String get noClaude;
+
+  /// No description provided for @noKeys.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok'**
+  String get noKeys;
 
   /// No description provided for @noScreenLockText.
   ///
@@ -1905,6 +2013,18 @@ abstract class L10n {
   /// **'Yeniden bağlanılıyor'**
   String get reconnectingTitle;
 
+  /// No description provided for @regionApply.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaklan'**
+  String get regionApply;
+
+  /// No description provided for @regionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaklanılacak bölgeyi parmağınla çiz'**
+  String get regionHint;
+
   /// No description provided for @remoteScreen.
   ///
   /// In tr, this message translates to:
@@ -2289,6 +2409,42 @@ abstract class L10n {
   /// **'Göster'**
   String get show;
 
+  /// No description provided for @siteAddress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Site adresi'**
+  String get siteAddress;
+
+  /// No description provided for @siteBrowser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarayıcı'**
+  String get siteBrowser;
+
+  /// No description provided for @siteInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'http veya https ile başlayan bir adres yaz'**
+  String get siteInvalid;
+
+  /// No description provided for @siteKeys.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce basılacak kısayol'**
+  String get siteKeys;
+
+  /// No description provided for @siteKeysHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsteğe bağlı. Zen\'de bir Space seçmek için: Zen ayarlarında o Space\'e kısayol ver, aynısını buraya gir.'**
+  String get siteKeysHelp;
+
+  /// No description provided for @siteMacroHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarayıcıyı öne getirir ve adresi açar'**
+  String get siteMacroHelp;
+
   /// No description provided for @sleep.
   ///
   /// In tr, this message translates to:
@@ -2367,6 +2523,12 @@ abstract class L10n {
   /// **'Uygulama aç'**
   String get stepApp;
 
+  /// No description provided for @stepClaude.
+  ///
+  /// In tr, this message translates to:
+  /// **'Claude\'da yeni oturum'**
+  String get stepClaude;
+
   /// No description provided for @stepDelay.
   ///
   /// In tr, this message translates to:
@@ -2384,6 +2546,12 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Tuşlar'**
   String get stepKeys;
+
+  /// No description provided for @stepLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Site aç'**
+  String get stepLink;
 
   /// No description provided for @stepMedia.
   ///
@@ -2547,11 +2715,29 @@ abstract class L10n {
   /// **'Klavye'**
   String get toolKeyboard;
 
+  /// No description provided for @toolMonitor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran {number}/{count}'**
+  String toolMonitor(int number, int count);
+
   /// No description provided for @toolMore.
   ///
   /// In tr, this message translates to:
   /// **'Diğer'**
   String get toolMore;
+
+  /// No description provided for @toolRegion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odak'**
+  String get toolRegion;
+
+  /// No description provided for @toolRegionOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odağı kaldır'**
+  String get toolRegionOff;
 
   /// No description provided for @toolVoice.
   ///
