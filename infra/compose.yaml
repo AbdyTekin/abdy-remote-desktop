@@ -53,12 +53,14 @@ services:
       DATABASE_HOST: db
       DATABASE_NAME: ard
       DATABASE_USER: ard
-      DATABASE_PASSWORD: &db-password ${ARD_DB_PASSWORD:?Set ARD_DB_PASSWORD to a long random password}
+      DATABASE_PASSWORD_FILE: /secrets/db_password
       LOG_LEVEL: ${LOG_LEVEL:-info}
       # Only Tailscale Serve can reach the server, and it sets X-Forwarded-For itself.
       TRUST_PROXY: "true"
       # Wake-on-LAN stays off: broadcasts don't leave these networks. See infra/README.md.
       WAKE_BROADCAST: ${WAKE_BROADCAST:-}
+    volumes:
+      - db-secret:/secrets:ro
     networks: [relay, data]
     read_only: true
     cap_drop: [ALL]
@@ -77,9 +79,22 @@ services:
     environment:
       POSTGRES_DB: ard
       POSTGRES_USER: ard
-      POSTGRES_PASSWORD: *db-password
+      POSTGRES_PASSWORD_FILE: /secrets/db_password
+    # The password is made here on the first start, so nobody has to invent, paste or see
+    # it. It must live as long as `db-data`, which accepts only this password.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if [ ! -s /secrets/db_password ]; then
+          head -c 32 /dev/urandom | sha256sum | cut -c 1-64 > /secrets/db_password.new
+          chmod 444 /secrets/db_password.new
+          mv /secrets/db_password.new /secrets/db_password
+        fi
+        exec docker-entrypoint.sh postgres
     volumes:
       - db-data:/var/lib/postgresql/data
+      - db-secret:/secrets
     networks: [data]
     security_opt: ["no-new-privileges:true"]
     healthcheck:
@@ -104,13 +119,13 @@ services:
       PGHOST: db
       PGDATABASE: ard
       PGUSER: ard
-      PGPASSWORD: *db-password
     entrypoint: [sh, /config/backup.sh]
     configs:
       - source: backup-script
         target: /config/backup.sh
     volumes:
       - ${ARD_BACKUP_DIR:-backups}:/backups
+      - db-secret:/secrets:ro
     networks: [data]
     security_opt: ["no-new-privileges:true"]
     init: true
@@ -142,6 +157,7 @@ networks:
 volumes:
   tailscale-state:
   db-data:
+  db-secret:
   backups:
 
 # Inline, so this file can be pasted into TrueNAS on its own. `$$` is a literal `$`.
@@ -161,6 +177,8 @@ configs:
   backup-script:
     content: |
       # Dumps the database once a day at 00:30 UTC (03:30 in Turkey) and keeps 14 days.
+      PGPASSWORD=$$(cat /secrets/db_password)
+      export PGPASSWORD
       partial=/backups/partial.tmp
       backup() {
         target="/backups/ard-$$(date -u +%Y%m%d-%H%M%S).dump"
