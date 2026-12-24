@@ -1,6 +1,5 @@
 import 'package:ard_protocol/ard_protocol.dart';
 import 'package:ard_rtc/ard_rtc.dart';
-import 'package:web_socket_channel/io.dart';
 
 /// What the app needs from the connection to a server. [SignalingClient] is the real one;
 /// tests and the developer preview use a scripted one.
@@ -44,12 +43,6 @@ class ServerSignaling implements SignalingPort {
          kind: DeviceKind.client,
          appVersion: kAppVersion,
          keyFor: keyFor,
-         // Pings find a dead connection that Android hasn't reported.
-         connect: (uri) => IOWebSocketChannel.connect(
-           uri,
-           pingInterval: const Duration(seconds: 10),
-           connectTimeout: const Duration(seconds: 8),
-         ),
        );
 
   final SignalingClient _client;
@@ -85,10 +78,7 @@ class ServerSignaling implements SignalingPort {
   void retryNow() => _client.retryNow();
 
   @override
-  Future<void> reconnect() async {
-    await _client.stop();
-    _client.start();
-  }
+  Future<void> reconnect() async => _client.reconnect();
 
   @override
   Future<Envelope> send(String to, SignalPayload payload) => _client.send(to, payload);
