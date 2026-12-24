@@ -8,12 +8,15 @@ import '../data/database.dart';
 import '../data/history_repository.dart';
 import '../data/host_repository.dart';
 import '../data/macro.dart';
+import '../data/restored_record.dart';
 import '../data/settings_repository.dart';
 import '../data/shortcut_layout.dart';
 import '../data/synced_repository.dart';
 import '../platform/authenticator.dart';
 import '../platform/device_files.dart';
+import '../platform/elapsed_time.dart';
 import '../platform/motion_source.dart';
+import '../platform/screen_hold.dart';
 import '../platform/speech_input.dart';
 import '../platform/system_bridge.dart';
 import '../services/api_client.dart';
@@ -36,6 +39,8 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return database;
 });
 final systemBridgeProvider = Provider<SystemBridge>((_) => AndroidSystemBridge());
+final elapsedTimeProvider = Provider<Duration Function()>((_) => elapsedSinceBoot);
+final screenHoldProvider = Provider((ref) => ScreenHold(ref.watch(systemBridgeProvider)));
 final deviceFilesProvider = Provider<DeviceFiles>((_) => const AndroidDeviceFiles());
 final authenticatorProvider = Provider<Authenticator>((_) => LocalAuthenticator());
 final motionSourceProvider = Provider<MotionSource>((_) => const GyroscopeMotionSource());
@@ -77,6 +82,7 @@ final serverDirectoryProvider = Provider<ServerDirectory>((ref) {
 
 final syncServiceProvider = Provider<SyncService>((ref) {
   final service = SyncService(
+    identity: ref.watch(identityProvider),
     directory: ref.watch(serverDirectoryProvider),
     hosts: ref.watch(hostRepositoryProvider),
     records: ref.watch(syncedRepositoryProvider),
@@ -158,6 +164,11 @@ class DirectoryNotifier extends Notifier<DirectoryState> {
 
 final macrosProvider = StreamProvider.family<List<Macro>, String>(
   (ref, hostId) => ref.watch(syncedRepositoryProvider).watchMacros(hostId),
+);
+
+/// Records from the backup that wait for the user's approval.
+final restoredProvider = StreamProvider.family<List<RestoredRecord>, String>(
+  (ref, hostId) => ref.watch(syncedRepositoryProvider).watchRestored(hostId),
 );
 
 /// Fires when a macro of any PC changes, for the home-screen widget.

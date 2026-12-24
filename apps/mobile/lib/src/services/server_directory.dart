@@ -92,7 +92,7 @@ class ServerDirectory {
       _subscriptions[address] = [
         port.statuses.listen((status) => _onStatus(address, status)),
         port.presence.listen((update) => unawaited(_onPresence(address, update))),
-        port.revocations.listen((id) => unawaited(_onRevoked(id))),
+        port.revocations.listen((id) => unawaited(_onRevocation(address, id))),
       ];
       port.start();
       _setStatus(address, port.status);
@@ -155,7 +155,12 @@ class ServerDirectory {
       _emit(DirectoryState(servers: {..._state.servers, server: status}, peers: _state.peers));
 
   Future<void> _onPresence(String server, PresenceUpdate update) async {
-    final hosts = update.peers.where((peer) => peer.kind == DeviceKind.host).toList();
+    final servers = await _serverOfHosts();
+    final hosts = [
+      for (final peer in update.peers)
+        // Unknown ones are kept: the announcement can arrive before the pairing is stored.
+        if (peer.kind == DeviceKind.host && (servers[peer.deviceId] ?? server) == server) peer,
+    ];
     _emit(
       DirectoryState(
         servers: _state.servers,
@@ -174,6 +179,16 @@ class ServerDirectory {
       }
     }
   }
+
+  /// A server only speaks for the computers that were paired through it. Another one, added
+  /// for a second computer, must not be able to cut them off.
+  Future<void> _onRevocation(String server, String hostId) async {
+    if ((await _serverOfHosts())[hostId] == server) await _onRevoked(hostId);
+  }
+
+  Future<Map<String, String>> _serverOfHosts() async => {
+    for (final host in await _hosts.all()) host.id: host.server,
+  };
 
   Future<void> _onRevoked(String hostId) async {
     _keys.remove(hostId);

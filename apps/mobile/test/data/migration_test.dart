@@ -32,6 +32,14 @@ void main() {
       'INSERT INTO transfers (id, host_id, direction, name, size, state, created_at) '
       "VALUES ('t1', 'h1', 'receive', 'notlar.txt', 12, 'done', 7)",
     );
+    await old.customStatement(
+      'INSERT INTO macros (host_id, id, position, data, updated_at) '
+      "VALUES ('h1', 'm1', 0, '{}', 40)",
+    );
+    await old.customStatement(
+      'INSERT INTO sync_queue (host_id, kind, item_id, updated_at, data, deleted) '
+      "VALUES ('h1', 'macro', 'm2', 50, '{}', 1)",
+    );
     await old.close();
 
     final database = AppDatabase(schema.newConnection());
@@ -42,5 +50,11 @@ void main() {
     expect(host.apps, isEmpty);
     expect(transfer.state, TransferState.done);
     expect(transfer.savedUri, isNull);
+    // The memory that protects against old versions starts with what was known.
+    final versions = {
+      for (final row in await database.select(database.syncVersions).get())
+        row.itemId: row.updatedAt,
+    };
+    expect(versions, {'m1': 40, 'm2': 50});
   });
 }

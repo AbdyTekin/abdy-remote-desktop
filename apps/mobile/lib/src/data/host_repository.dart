@@ -73,6 +73,8 @@ class HostRepository {
     await (_db.delete(_db.macros)..where((t) => t.hostId.equals(id))).go();
     await (_db.delete(_db.transfers)..where((t) => t.hostId.equals(id))).go();
     await (_db.delete(_db.syncQueue)..where((t) => t.hostId.equals(id))).go();
+    await (_db.delete(_db.restoredItems)..where((t) => t.hostId.equals(id))).go();
+    // sync_versions stays: it protects against old versions after pairing again.
     await (_db.delete(_db.hosts)..where((t) => t.id.equals(id))).go();
   });
 

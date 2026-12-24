@@ -23,19 +23,24 @@ final lockProvider = NotifierProvider<LockController, LockPhase>(LockController.
 class LockController extends Notifier<LockPhase> {
   static const Duration grace = Duration(minutes: 1);
 
-  DateTime? _leftAt;
+  /// When the app left the screen, in time since the phone was started.
+  Duration? _leftAt;
+
+  Duration Function() get _elapsed => ref.read(elapsedTimeProvider);
 
   @override
   LockPhase build() =>
       ref.read(settingsProvider).lockEnabled ? LockPhase.locked : LockPhase.unlocked;
 
-  void onLeave(DateTime now) => _leftAt ??= now;
+  void onLeave() => _leftAt ??= _elapsed();
 
-  void onReturn(DateTime now) {
+  /// Locks if the app was away for too long. Calling it again changes nothing, so whoever
+  /// is about to act for the user can make sure that the state is up to date.
+  void onReturn() {
     final left = _leftAt;
     _leftAt = null;
     if (left == null || !ref.read(settingsProvider).lockEnabled) return;
-    if (state == LockPhase.unlocked && now.difference(left) >= grace) state = LockPhase.locked;
+    if (state == LockPhase.unlocked && _elapsed() - left >= grace) state = LockPhase.locked;
     // The user may come back from the settings with a new screen lock.
     if (state == LockPhase.noScreenLock) state = LockPhase.locked;
   }

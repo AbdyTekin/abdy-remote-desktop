@@ -12,5 +12,6 @@ export 'src/pairing.dart';
 export 'src/pointer.dart';
 export 'src/rest.dart';
 export 'src/signaling.dart';
+export 'src/signed_sync.dart';
 export 'src/stats.dart';
 export 'src/version.dart';

@@ -145,6 +145,8 @@ class FakeSignaling implements SignalingPort {
     if (!isEmpty) announce();
   }
 
+  void report(PresenceUpdate update) => _presence.add(update);
+
   void announce() {
     if (!_presence.isClosed) {
       _presence.add(PresenceUpdate([for (final host in hosts) host.presence], full: true));

@@ -7,6 +7,7 @@ import '../features/history/history_page.dart';
 import '../features/home/home_page.dart';
 import '../features/macros/macro_editor_page.dart';
 import '../features/macros/macros_page.dart';
+import '../features/macros/restored_page.dart';
 import '../features/pairing/manual_page.dart';
 import '../features/pairing/scan_page.dart';
 import '../features/panel/panel_page.dart';
@@ -23,6 +24,8 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey(debugLabel: 'root')
 GoRouter createRouter({String initialLocation = '/'}) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: initialLocation,
+  // Android passes on a start page that another app may have put into the launch intent.
+  overridePlatformDefaultLocation: true,
   routes: [
     GoRoute(path: '/', builder: (_, _) => const HomePage()),
     GoRoute(path: '/pair', builder: (_, _) => const ScanPage()),
@@ -56,6 +59,10 @@ GoRouter createRouter({String initialLocation = '/'}) => GoRouter(
         hostId: state.pathParameters['host']!,
         macroId: state.pathParameters['macro'],
       ),
+    ),
+    GoRoute(
+      path: '/restored/:host',
+      builder: (_, state) => RestoredPage(hostId: state.pathParameters['host']!),
     ),
     GoRoute(
       path: '/shortcuts/:host',

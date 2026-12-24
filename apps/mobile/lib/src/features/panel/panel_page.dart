@@ -18,6 +18,7 @@ import '../files/send_files.dart';
 import '../files/transfer_strip.dart';
 import '../macros/macro_templates.dart';
 import '../macros/macro_tile.dart';
+import '../macros/restored_page.dart';
 import '../session/problem_texts.dart';
 import 'media_card.dart';
 import 'telemetry_grid.dart';
@@ -230,6 +231,7 @@ class _Macros extends ConsumerWidget {
             child: Text(l10n.edit),
           ),
         ),
+        RestoredNotice(hostId: hostId),
         if (macros != null && macros.isEmpty)
           MacroTemplates(hostId: hostId)
         else

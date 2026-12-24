@@ -20,6 +20,9 @@ class L10nTr extends L10n {
       'Windows bilgisayarını telefondan yönetmek için kişisel bir uzak masaüstü. Mobile Programming dersi projesidir.';
 
   @override
+  String get add => 'Ekle';
+
+  @override
   String get addComputer => 'Bilgisayar ekle';
 
   @override
@@ -73,10 +76,15 @@ class L10nTr extends L10n {
 
   @override
   String get appLockHelp =>
-      'Açılışta ve arka planda 1 dakika kaldıktan sonra parmak izi, yüz ya da PIN ister';
+      'Uygulama açılırken ve arka planda 1 dakika kaldıktan sonra parmak izi, yüz ya da PIN ister';
 
   @override
   String get appName => 'Abdy Remote';
+
+  @override
+  String approveAll(int count) {
+    return '$count kaydın hepsini ekle';
+  }
 
   @override
   String get backAgainToEnd => 'Oturumu bitirmek için bir kez daha geri git';
@@ -147,10 +155,11 @@ class L10nTr extends L10n {
   String get clipboardSync => 'Panoyu eşitle';
 
   @override
-  String get clipboardSyncHelp => 'Oturum sürerken kopyalanan metin iki cihazda da bulunur';
+  String get clipboardSyncHelp =>
+      'Oturum sırasında kopyaladığın metni iki cihazda da yapıştırabilirsin';
 
   @override
-  String get clipboardTooLong => 'Panodaki metin göndermek için çok uzun';
+  String get clipboardTooLong => 'Panodaki metin gönderilemeyecek kadar uzun';
 
   @override
   String get close => 'Kapat';
@@ -236,13 +245,13 @@ class L10nTr extends L10n {
   String get deviceFingerprint => 'Bu telefonun parmak izi';
 
   @override
-  String get discard => 'Vazgeç';
+  String get discard => 'Kaydetmeden çık';
 
   @override
-  String get discardText => 'Yaptığın değişiklikler kaydedilmedi.';
+  String get discardText => 'Şimdi çıkarsan yaptığın değişiklikler kaybolur.';
 
   @override
-  String get discardTitle => 'Kaydetmeden çıkılsın mı?';
+  String get discardTitle => 'Değişiklikler kaydedilmedi';
 
   @override
   String get disk => 'Disk';
@@ -260,6 +269,9 @@ class L10nTr extends L10n {
 
   @override
   String get download => 'İndirme';
+
+  @override
+  String get downloadFile => 'İndir';
 
   @override
   String downloadQueued(String name) {
@@ -311,6 +323,11 @@ class L10nTr extends L10n {
   }
 
   @override
+  String filesRefusedTitle(int count) {
+    return '$count dosya gönderilemiyor';
+  }
+
+  @override
   String firstFrame(String time) {
     return 'ilk kare $time';
   }
@@ -322,13 +339,13 @@ class L10nTr extends L10n {
   String get folderEmptyTitle => 'Klasör boş';
 
   @override
-  String get folderErrorText => 'Klasör taşınmış, silinmiş ya da artık paylaşılmıyor olabilir.';
-
-  @override
-  String get folderForbidden => 'Bu klasör paylaşılmıyor.';
+  String get folderErrorText => 'Klasör taşınmış, silinmiş ya da paylaşımdan kaldırılmış olabilir.';
 
   @override
   String get folderErrorTitle => 'Klasör açılamadı';
+
+  @override
+  String get folderForbidden => 'Bu klasör paylaşılmıyor.';
 
   @override
   String folderTruncated(int count) {
@@ -445,6 +462,15 @@ class L10nTr extends L10n {
   String get iconWeb => 'Web';
 
   @override
+  String get keep => 'Sakla';
+
+  @override
+  String get keepEditing => 'Düzenlemeye devam et';
+
+  @override
+  String get keepMine => 'Benimkini koru';
+
+  @override
   String keyActive(String key) {
     return '$key, sonraki tuş için basılı';
   }
@@ -515,7 +541,7 @@ class L10nTr extends L10n {
   String get lockTitle => 'Bilgisayar kilitlensin mi?';
 
   @override
-  String get lockedOutText => 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.';
+  String get lockedOutText => 'Çok fazla deneme yapıldı. Biraz bekle ve yeniden dene.';
 
   @override
   String get lockedText => 'Bilgisayarların yalnızca sana açık.';
@@ -546,6 +572,10 @@ class L10nTr extends L10n {
   @override
   String get macroSafety =>
       'Makrolar yalnızca tuşlara basar, metin yazar ve PC\'de izin verdiğin uygulamaları açar.';
+
+  @override
+  String get macroTooLong =>
+      'Bu makro yedeklenemeyecek kadar uzun. Metinleri kısalt ya da makroyu ikiye böl.';
 
   @override
   String get macros => 'Makrolar';
@@ -693,7 +723,7 @@ class L10nTr extends L10n {
 
   @override
   String get noticeInputBlocked =>
-      'PC\'de yönetici yetkili bir pencere açık. Windows bu pencereye uzaktan girdiye izin vermiyor.';
+      'PC\'de yönetici yetkili bir pencere açık. Windows bu pencerenin uzaktan kullanılmasına izin vermiyor.';
 
   @override
   String get noticeLocked =>
@@ -703,7 +733,7 @@ class L10nTr extends L10n {
   String get noticeLockedTitle => 'Bilgisayar kilitli';
 
   @override
-  String get onBattery => 'Pilden çalışıyor';
+  String get onBattery => 'Pille çalışıyor';
 
   @override
   String get openSettings => 'Ayarları aç';
@@ -724,7 +754,7 @@ class L10nTr extends L10n {
   String get pairApproveTitle => 'PC\'de onayla';
 
   @override
-  String get pairBadCodeText => 'PC\'de yazan 12 karakteri denetle. Kod her denemede yenilenir.';
+  String get pairBadCodeText => 'PC\'de yazan 12 karakteri kontrol et. Kod her denemede yenilenir.';
 
   @override
   String get pairBadCodeTitle => 'Kod doğru değil';
@@ -764,13 +794,13 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get pairFingerprintHint => 'PC\'de şu kod görünmeli:';
-
-  @override
   String get pairExpiredText => 'Kodlar 2 dakika geçerlidir. PC\'de yeni bir kod oluştur.';
 
   @override
   String get pairExpiredTitle => 'Kodun süresi doldu';
+
+  @override
+  String get pairFingerprintHint => 'PC\'de şu kod görünmeli:';
 
   @override
   String get pairInsecureText =>
@@ -801,7 +831,7 @@ class L10nTr extends L10n {
   String get pairNotTrustedTitle => 'Kimlik doğrulanamadı';
 
   @override
-  String get pairRateText => 'Bir dakika bekleyip yeniden dene.';
+  String get pairRateText => 'Bir dakika bekle ve yeniden dene.';
 
   @override
   String get pairRateTitle => 'Çok fazla deneme';
@@ -872,7 +902,7 @@ class L10nTr extends L10n {
 
   @override
   String get problemCaptureText =>
-      'Bilgisayar ekranını paylaşamadı. Ekran kapalı, kilitli ya da bir yönetici penceresi açık olabilir.';
+      'Bilgisayar ekranını paylaşamadı. Ekran kapalı veya kilitli olabilir ya da bir yönetici penceresi açıktır.';
 
   @override
   String get problemCaptureTitle => 'Görüntü alınamadı';
@@ -885,13 +915,13 @@ class L10nTr extends L10n {
   String get problemClockTitle => 'Saatler uyuşmuyor';
 
   @override
-  String get problemEndedText => 'Bağlantı bilgisayardan sonlandırıldı.';
+  String get problemEndedText => 'Oturum bilgisayardan sonlandırıldı.';
 
   @override
   String get problemEndedTitle => 'Oturum PC\'de kapatıldı';
 
   @override
-  String get problemHostText => 'PC\'deki uygulamayı yeniden başlatıp dene.';
+  String get problemHostText => 'PC\'deki uygulamayı yeniden başlat ve tekrar dene.';
 
   @override
   String get problemHostTitle => 'Bilgisayarda bir hata oluştu';
@@ -911,7 +941,7 @@ class L10nTr extends L10n {
 
   @override
   String get problemNoPathText =>
-      'Telefon ve bilgisayar birbirine ulaşamıyor. Tailscale\'in ikisinde de açık olduğunu denetle.';
+      'Telefon ve bilgisayar birbirine ulaşamıyor. Tailscale\'in ikisinde de açık olduğunu kontrol et.';
 
   @override
   String get problemNoPathTitle => 'Doğrudan yol bulunamadı';
@@ -1013,10 +1043,44 @@ class L10nTr extends L10n {
   String get reorder => 'Sırasını değiştir';
 
   @override
+  String get replace => 'Değiştir';
+
+  @override
   String get resetToDefault => 'Sıfırla';
 
   @override
+  String get restoredDeletion => 'Başka bir telefonda silinmiş, bu telefonda duruyor.';
+
+  @override
+  String get restoredEmptyText => 'Onay bekleyen kayıt kalmadı.';
+
+  @override
+  String get restoredEmptyTitle => 'Hepsi tamam';
+
+  @override
+  String get restoredIntro =>
+      'Bunlar sunucudaki yedekten geldi, bu telefonda oluşturulmadı. Adımlara bak ve yalnızca tanıdıklarını ekle.';
+
+  @override
+  String restoredNotice(int count) {
+    return 'Yedekten gelen $count kayıt onayını bekliyor';
+  }
+
+  @override
+  String get restoredNoticeText => 'Sen inceleyip onaylayana kadar hiçbiri çalışmaz.';
+
+  @override
+  String get restoredReplaces =>
+      'Bu telefonda farklı bir sürümü var. Sen karar verene kadar o kullanılır.';
+
+  @override
+  String get restoredTitle => 'Yedekten gelenler';
+
+  @override
   String get retry => 'Yeniden dene';
+
+  @override
+  String get review => 'İncele';
 
   @override
   String get revokedText => 'Eşleşme bilgisayardan ya da sunucudan kaldırılmış.';
@@ -1043,7 +1107,7 @@ class L10nTr extends L10n {
       'Bilgisayardaki uygulamada “Telefon eşleştir”e tıkla ve çıkan kodu çerçeveye getir.';
 
   @override
-  String get scanHelpTitle => 'PC\'deki QR kodu göster';
+  String get scanHelpTitle => 'PC\'deki QR kodu okut';
 
   @override
   String get scrollSensitivity => 'Kaydırma hassasiyeti';
@@ -1083,7 +1147,7 @@ class L10nTr extends L10n {
   String get settings => 'Ayarlar';
 
   @override
-  String get settingsControl => 'Denetim';
+  String get settingsControl => 'Kontrol';
 
   @override
   String get settingsLook => 'Görünüm';
@@ -1104,7 +1168,8 @@ class L10nTr extends L10n {
   String get setupHostTitle => 'PC uygulamasını aç';
 
   @override
-  String get setupScanText => 'Ekrandaki kodu okut ve PC\'de izin ver. Bu bir kez yapılır.';
+  String get setupScanText =>
+      'Ekrandaki kodu okut ve PC\'de izin ver. Bunu yalnızca bir kez yaparsın.';
 
   @override
   String get setupScanTitle => 'QR kodu tara';
@@ -1166,14 +1231,15 @@ class L10nTr extends L10n {
   String get statistics => 'İstatistikler';
 
   @override
-  String get statisticsHelp => 'Oturumda fps, gecikme, çözünürlük ve bağlantı türü';
+  String get statisticsHelp =>
+      'Oturum sırasında fps, gecikme, çözünürlük ve bağlantı türünü gösterir';
 
   @override
   String get statusOffline => 'Çevrimdışı';
 
   @override
   String statusOfflineSeen(String ago) {
-    return 'Çevrimdışı · son görülme $ago';
+    return 'Çevrimdışı · $ago görüldü';
   }
 
   @override
@@ -1187,7 +1253,7 @@ class L10nTr extends L10n {
 
   @override
   String statusUnknownSeen(String ago) {
-    return 'Durum bilinmiyor · son görülme $ago';
+    return 'Durum bilinmiyor · $ago görüldü';
   }
 
   @override
@@ -1197,7 +1263,7 @@ class L10nTr extends L10n {
   String get stepDelay => 'Bekle';
 
   @override
-  String get stepHost => 'Bilgisayar yanıtlıyor';
+  String get stepHost => 'Bilgisayarın yanıtı bekleniyor';
 
   @override
   String get stepKeys => 'Tuşlar';
@@ -1209,7 +1275,7 @@ class L10nTr extends L10n {
   String get stepPath => 'Doğrudan yol aranıyor';
 
   @override
-  String get stepPicture => 'Görüntü geliyor';
+  String get stepPicture => 'Görüntü bekleniyor';
 
   @override
   String get stepServer => 'Sunucuya bağlanılıyor';
@@ -1296,13 +1362,16 @@ class L10nTr extends L10n {
   String get totalTime => 'Toplam süre';
 
   @override
-  String get trackpadHint => 'Tek parmak gezdirir, iki parmak kaydırır';
+  String get trackpadHint => 'Tek parmakla gezdir, iki parmakla kaydır';
 
   @override
   String get trackpadSurface => 'Trackpad yüzeyi';
 
   @override
   String get transferBadName => 'Dosya adı kabul edilmedi';
+
+  @override
+  String get transferBusy => 'Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.';
 
   @override
   String get transferCancelled => 'İptal edildi';
@@ -1341,9 +1410,6 @@ class L10nTr extends L10n {
   String get transferForbidden => 'Bu dosya paylaşılmıyor';
 
   @override
-  String get transferBusy => 'Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.';
-
-  @override
   String get transferHashMismatch => 'Dosya bozuk geldiği için silindi. Yeniden dene.';
 
   @override
@@ -1361,7 +1427,10 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get transferTooLarge => 'Dosya çok büyük';
+  String get transferSizeUnknown => 'Dosyanın boyutu öğrenilemedi';
+
+  @override
+  String get transferTooLarge => 'Dosya 4 GB sınırını aşıyor';
 
   @override
   String get transferUnreadable => 'Dosya okunamadı';
@@ -1380,10 +1449,10 @@ class L10nTr extends L10n {
   String get transfersEmptyTitle => 'Henüz aktarım yok';
 
   @override
-  String get typicalDelay => 'Ortanca gecikme';
+  String get typicalDelay => 'Tipik gecikme';
 
   @override
-  String get typicalFirstFrame => 'Ortanca ilk kare';
+  String get typicalFirstFrame => 'Tipik ilk kare süresi';
 
   @override
   String get understood => 'Anladım';
@@ -1405,8 +1474,11 @@ class L10nTr extends L10n {
 
   @override
   String uptime(String duration) {
-    return '$duration açık';
+    return '$duration süredir açık';
   }
+
+  @override
+  String get useIt => 'Kullan';
 
   @override
   String version(String version) {
@@ -1420,7 +1492,7 @@ class L10nTr extends L10n {
   String get voiceFailed => 'Konuşma tanınamadı. Yeniden dene.';
 
   @override
-  String get voiceHint => 'Konuştuğun metin burada görünür';
+  String get voiceHint => 'Söylediklerin burada görünür';
 
   @override
   String get voiceLanguage => 'Konuşma dili';

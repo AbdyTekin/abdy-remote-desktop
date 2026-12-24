@@ -288,6 +288,7 @@ void main() {
     late FakeHost host;
     late FakeSystemBridge system;
     late TransferManager manager;
+    late FakePeerLink link;
 
     setUp(() async {
       db = testDatabase();
@@ -307,9 +308,9 @@ void main() {
         hosts: HostRepository(db),
         history: HistoryRepository(db),
         openLink: ({required sessionId, required mode, required sendSignal}) async =>
-            FakePeerLink(host: host, mode: mode, isLive: false),
+            link = FakePeerLink(host: host, mode: mode, isLive: false),
         options: () => const SessionOptions(),
-        linger: Duration.zero,
+        linger: const Duration(milliseconds: 200),
         scheduleFlush: scheduleMicrotask,
       );
       manager = TransferManager(
@@ -361,6 +362,37 @@ void main() {
       expect(result['eksik.jpg']!.code, 'changed');
       expect(result['ders-programı.pdf']!.state, TransferState.done);
       expect(system.doneNotice, 'done 1/1|1/1');
+    });
+
+    test('a file the PC cannot take is refused before it is offered', () async {
+      final picked = await files.pick();
+      await manager.send(host.id, [
+        const PickedFile(uri: 'content://demo/1', name: 'film.mkv', size: kMaxFileSize + 1),
+        const PickedFile(uri: 'content://demo/1', name: 'akış.bin', size: -1),
+        picked.last,
+      ]);
+      await waitFor(() => system.doneNotice != null);
+      final result = await rows();
+      expect(result['film.mkv']!.code, 'too_large');
+      expect(result['akış.bin']!.code, 'size_unknown');
+      expect(result['ders-programı.pdf']!.state, TransferState.done);
+    });
+
+    test('files left after a lost connection use a new session', () async {
+      host.delay = const Duration(milliseconds: 10);
+      final picked = await files.pick();
+      var isCut = false;
+      manager.active.addListener(() {
+        final transfer = manager.active.value.firstOrNull;
+        if (isCut || transfer == null || transfer.bytes < 100000) return;
+        isCut = true;
+        unawaited(link.close());
+      });
+      await manager.send(host.id, picked);
+      await waitFor(() => system.doneNotice != null);
+      final result = await rows();
+      expect(result['tatil-fotoğrafı.jpg']!.state, TransferState.failed);
+      expect(result['ders-programı.pdf']!.state, TransferState.done);
     });
 
     test('cancel in the notification stops everything', () async {

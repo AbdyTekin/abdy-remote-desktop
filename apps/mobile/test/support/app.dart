@@ -62,6 +62,7 @@ class TestApp {
         overrides: [
           databaseProvider.overrideWithValue(app.database),
           systemBridgeProvider.overrideWithValue(app.system),
+          elapsedTimeProvider.overrideWithValue(() => app.elapsed),
           identityProvider.overrideWithValue(app.phone),
           deviceNameProvider.overrideWithValue('Telefon'),
           initialSettingsProvider.overrideWithValue(settings),
@@ -107,6 +108,9 @@ class TestApp {
   final FakeSpeechInput speech = FakeSpeechInput();
   final FakeServerApi api = FakeServerApi();
   late bool isServerReachable;
+
+  /// What the clock of the app lock shows. Only a test moves it.
+  Duration elapsed = const Duration(hours: 1);
   late FakeSignaling signaling;
   late FakePeerLink link;
   late void Function(String text) scan;
@@ -122,6 +126,16 @@ class TestApp {
       await tester.pump(const Duration(milliseconds: 60));
     }
   }
+
+  void lifecycle(List<AppLifecycleState> states) =>
+      states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+  /// The user switches to another app.
+  void leave() =>
+      lifecycle([AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]);
+
+  void comeBack() =>
+      lifecycle([AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
 
   Future<void> tap(Finder finder) async {
     await tester.ensureVisible(finder);

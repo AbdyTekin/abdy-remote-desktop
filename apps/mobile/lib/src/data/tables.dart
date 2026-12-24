@@ -132,3 +132,35 @@ class SyncQueue extends Table {
   @override
   Set<Column<Object>> get primaryKey => {hostId, kind, itemId};
 }
+
+/// Versions of macros and layouts that this phone didn't write: from an earlier phone, from
+/// another one, or made up by the server. They wait here until the user has looked at them.
+/// Nothing in this table ever runs or takes effect. Added in version 3.
+@DataClassName('RestoredItemRow')
+class RestoredItems extends Table {
+  TextColumn get hostId => text()();
+  TextColumn get kind => textEnum<SyncKind>()();
+  TextColumn get itemId => text()();
+  IntColumn get updatedAt => integer()();
+  TextColumn get data => text().map(const JsonMapConverter())();
+
+  /// The other side deleted the record.
+  BoolColumn get deleted => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {hostId, kind, itemId};
+}
+
+/// Time of the newest version of each record this phone has ever written, kept even after
+/// the record or its PC was removed. Without it the server could bring a deleted macro back
+/// by sending an old version, whose signature is still valid. Added in version 3.
+@DataClassName('SyncVersionRow')
+class SyncVersions extends Table {
+  TextColumn get hostId => text()();
+  TextColumn get kind => textEnum<SyncKind>()();
+  TextColumn get itemId => text()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {hostId, kind, itemId};
+}

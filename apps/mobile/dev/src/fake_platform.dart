@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -251,6 +252,7 @@ class FakeServerApi implements ServerApi {
 
   /// Set to make every call fail with this code.
   String? error;
+  bool refuseUploads = false;
 
   static String _key(SyncItem item) => '${item.hostId}/${item.kind.name}/${item.id}';
 
@@ -282,6 +284,14 @@ class FakeServerApi implements ServerApi {
   @override
   Future<List<String>> pushChanges(List<SyncItem> changes) async {
     _check();
+    if (refuseUploads) throw const ApiException('bad_field');
+    final body = utf8.encode(jsonEncode([for (final item in changes) item.toJson()]));
+    if (body.length > 1024 * 1024) throw const ApiException('too_large');
+    for (final item in changes) {
+      if (jsonEncode(item.data).length > SyncItem.maxDataLength) {
+        throw const ApiException('too_large');
+      }
+    }
     return [
       for (final item in changes)
         if (!store(item)) item.id,

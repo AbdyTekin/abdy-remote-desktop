@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,11 +65,13 @@ class _Landscape extends ConsumerWidget {
     // The keyboard takes half of the height. The picture keeps its size and moves with the
     // cursor instead of shrinking until the text can't be read (U7).
     final picture = layout.picture;
+    // In split screen the keyboard can leave less than that, or nothing at all.
+    final lowest = math.min(picture.top + 80, picture.bottom);
     final visible = Rect.fromLTRB(
       picture.left,
       picture.top,
       picture.right,
-      bottom > 0 ? (size.height - bottom).clamp(80.0, picture.bottom) : picture.bottom,
+      bottom > 0 ? (size.height - bottom).clamp(lowest, picture.bottom) : picture.bottom,
     );
     desk.viewport.layout(
       view: visible.size,
@@ -75,7 +79,8 @@ class _Landscape extends ConsumerWidget {
       baseScale: bottom > 0 ? picture.width / desk.contentSize().width : null,
       keepVisible: bottom > 0 ? desk.session.cursor.focus : null,
     );
-    final controlsHeight = size.height - keyboard;
+    // Room for one row of tools, even if the keyboard covers part of it.
+    final controlsHeight = math.max(size.height - keyboard, math.min(size.height, 64.0));
     return Stack(
       children: [
         Positioned.fill(
@@ -159,14 +164,20 @@ class _Portrait extends ConsumerWidget {
 
     const barHeight = 52.0;
     const toolsHeight = 60.0;
-    final bottom = isKeyboardOpen ? keyboard : padding.bottom;
     final controls =
         barHeight + (isKeyboardOpen ? 0 : toolsHeight) + 12 + (useTextBox ? 64.0 : 0.0);
-    final space = size.height - padding.top - bottom - controls;
+    // In split screen the keyboard can be taller than what is left of the app. The controls
+    // then slide below it instead of not fitting on the page.
+    final bottom = (isKeyboardOpen ? keyboard : padding.bottom)
+        .clamp(0.0, math.max(0.0, size.height - padding.top - controls))
+        .toDouble();
+    final space = math.max(0.0, size.height - padding.top - bottom - controls);
     final fitted = size.width * content.height / content.width;
     // Touch mode needs the picture itself, so it gets all the space there is.
     final minPad = isKeyboardOpen ? 96.0 : 200.0;
-    final pictureHeight = isTouch ? space : fitted.clamp(80.0, (space - minPad).clamp(80.0, space));
+    final pictureHeight = isTouch
+        ? space
+        : math.min(fitted, math.max(space - minPad, math.min(80.0, space)));
 
     desk.viewport.layout(
       view: Size(size.width, pictureHeight),

@@ -194,11 +194,23 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) {
             }
         // Some providers don't know the size. Measuring costs one read of the file, which is
         // still better than refusing it.
-        val length = size ?: resolver.openInputStream(uri)?.use { stream ->
-            val buffer = ByteArray(64 * 1024)
-            generateSequence { stream.read(buffer).takeIf { it >= 0 } }.fold(0L) { sum, n -> sum + n }
-        } ?: throw IOException("no stream")
+        val length = size?.takeIf { it >= 0 } ?: measure(uri)
         return mapOf("name" to (name ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file"), "size" to length)
+    }
+
+    /** Stops once the file is certainly too large to be sent; the exact size doesn't matter. */
+    private fun measure(uri: Uri): Long {
+        val stream = resolver.openInputStream(uri) ?: throw IOException("no stream")
+        return stream.use {
+            val buffer = ByteArray(64 * 1024)
+            var sum = 0L
+            while (sum <= MAX_FILE_SIZE) {
+                val count = it.read(buffer)
+                if (count < 0) break
+                sum += count
+            }
+            sum
+        }
     }
 
     /**
@@ -258,5 +270,8 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) {
 
     private companion object {
         const val PICK_REQUEST = 0x4153
+
+        /** The same as kMaxFileSize in the protocol. */
+        const val MAX_FILE_SIZE = 4L * 1024 * 1024 * 1024
     }
 }

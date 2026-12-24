@@ -3,6 +3,7 @@
   "about": "Hakkında",
   "aboutApp": "Sürüm, gizlilik ve lisanslar",
   "aboutText": "Windows bilgisayarını telefondan yönetmek için kişisel bir uzak masaüstü. Mobile Programming dersi projesidir.",
+  "add": "Ekle",
   "addComputer": "Bilgisayar ekle",
   "addShortcut": "Tuş ekle",
   "addTemplates": "Hazır makroları ekle",
@@ -39,8 +40,16 @@
   "airMouseTitle": "Air mouse",
   "allComputers": "Tümü",
   "appLock": "Uygulama kilidi",
-  "appLockHelp": "Açılışta ve arka planda 1 dakika kaldıktan sonra parmak izi, yüz ya da PIN ister",
+  "appLockHelp": "Uygulama açılırken ve arka planda 1 dakika kaldıktan sonra parmak izi, yüz ya da PIN ister",
   "appName": "Abdy Remote",
+  "approveAll": "{count} kaydın hepsini ekle",
+  "@approveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backAgainToEnd": "Oturumu bitirmek için bir kez daha geri git",
   "battery": "Pil",
   "batteryCharging": "Pil {percent}, şarjda",
@@ -76,8 +85,8 @@
   "clipboardSend": "Telefon panosunu PC'ye gönder",
   "clipboardSent": "Pano gönderildi",
   "clipboardSync": "Panoyu eşitle",
-  "clipboardSyncHelp": "Oturum sürerken kopyalanan metin iki cihazda da bulunur",
-  "clipboardTooLong": "Panodaki metin göndermek için çok uzun",
+  "clipboardSyncHelp": "Oturum sırasında kopyaladığın metni iki cihazda da yapıştırabilirsin",
+  "clipboardTooLong": "Panodaki metin gönderilemeyecek kadar uzun",
   "close": "Kapat",
   "closeTools": "Araçları gizle",
   "colorBlue": "Mavi",
@@ -131,9 +140,9 @@
     }
   },
   "deviceFingerprint": "Bu telefonun parmak izi",
-  "discard": "Vazgeç",
-  "discardText": "Yaptığın değişiklikler kaydedilmedi.",
-  "discardTitle": "Kaydetmeden çıkılsın mı?",
+  "discard": "Kaydetmeden çık",
+  "discardText": "Şimdi çıkarsan yaptığın değişiklikler kaybolur.",
+  "discardTitle": "Değişiklikler kaydedilmedi",
   "disk": "Disk",
   "diskFree": "{size} boş",
   "@diskFree": {
@@ -146,6 +155,7 @@
   "diskFull": "Disk neredeyse dolu",
   "done": "Tamam",
   "download": "İndirme",
+  "downloadFile": "İndir",
   "downloadQueued": "İndiriliyor: {name}",
   "@downloadQueued": {
     "placeholders": {
@@ -209,6 +219,14 @@
       }
     }
   },
+  "filesRefusedTitle": "{count} dosya gönderilemiyor",
+  "@filesRefusedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "firstFrame": "ilk kare {time}",
   "@firstFrame": {
     "placeholders": {
@@ -219,9 +237,9 @@
   },
   "folderEmptyText": "Bu klasörde gösterilecek dosya yok.",
   "folderEmptyTitle": "Klasör boş",
-  "folderErrorText": "Klasör taşınmış, silinmiş ya da artık paylaşılmıyor olabilir.",
-  "folderForbidden": "Bu klasör paylaşılmıyor.",
+  "folderErrorText": "Klasör taşınmış, silinmiş ya da paylaşımdan kaldırılmış olabilir.",
   "folderErrorTitle": "Klasör açılamadı",
+  "folderForbidden": "Bu klasör paylaşılmıyor.",
   "folderTruncated": "Yalnızca ilk {count} öğe gösteriliyor.",
   "@folderTruncated": {
     "placeholders": {
@@ -266,6 +284,9 @@
   "iconVideo": "Kamera",
   "iconVolume": "Ses",
   "iconWeb": "Web",
+  "keep": "Sakla",
+  "keepEditing": "Düzenlemeye devam et",
+  "keepMine": "Benimkini koru",
   "keyActive": "{key}, sonraki tuş için basılı",
   "@keyActive": {
     "placeholders": {
@@ -308,7 +329,7 @@
   "lockDone": "Bilgisayar kilitlendi",
   "lockText": "Kilit ekranı uzaktan açılamaz. Bilgisayarı yeniden kullanmak için başına gitmen gerekir.",
   "lockTitle": "Bilgisayar kilitlensin mi?",
-  "lockedOutText": "Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.",
+  "lockedOutText": "Çok fazla deneme yapıldı. Biraz bekle ve yeniden dene.",
   "lockedText": "Bilgisayarların yalnızca sana açık.",
   "lockedTitle": "Kilitli",
   "macroAppFailed": "Uygulama açılamadı",
@@ -325,6 +346,7 @@
   },
   "macroNameHint": "Örneğin: Sonraki slayt",
   "macroSafety": "Makrolar yalnızca tuşlara basar, metin yazar ve PC'de izin verdiğin uygulamaları açar.",
+  "macroTooLong": "Bu makro yedeklenemeyecek kadar uzun. Metinleri kısalt ya da makroyu ikiye böl.",
   "macros": "Makrolar",
   "macrosEmptyText": "Tek dokunuşla tuş dizisi çalıştır ya da uygulama aç. Hazır bir setle başlayabilirsin.",
   "macrosEmptyTitle": "Henüz makro yok",
@@ -397,17 +419,17 @@
   "noScreenLockTitle": "Telefonunda ekran kilidi yok",
   "noSharesText": "PC'deki uygulamada “Paylaşılan klasörler” bölümünden bir klasör ekle.",
   "noSharesTitle": "Paylaşılan klasör yok",
-  "noticeInputBlocked": "PC'de yönetici yetkili bir pencere açık. Windows bu pencereye uzaktan girdiye izin vermiyor.",
+  "noticeInputBlocked": "PC'de yönetici yetkili bir pencere açık. Windows bu pencerenin uzaktan kullanılmasına izin vermiyor.",
   "noticeLocked": "Kilit ekranı uzaktan açılamaz. Biri PC'nin kilidini açınca görüntü geri gelir.",
   "noticeLockedTitle": "Bilgisayar kilitli",
-  "onBattery": "Pilden çalışıyor",
+  "onBattery": "Pille çalışıyor",
   "openSettings": "Ayarları aç",
   "openTools": "Araçları göster",
   "pair": "Eşleştir",
   "pairAgain": "Yeniden eşleştir",
   "pairApproveText": "Bilgisayarında açılan pencerede bu telefona izin ver.",
   "pairApproveTitle": "PC'de onayla",
-  "pairBadCodeText": "PC'de yazan 12 karakteri denetle. Kod her denemede yenilenir.",
+  "pairBadCodeText": "PC'de yazan 12 karakteri kontrol et. Kod her denemede yenilenir.",
   "pairBadCodeTitle": "Kod doğru değil",
   "pairBadLinkText": "Bu QR kod Abdy Remote'a ait değil. PC'deki uygulamada “Telefon eşleştir” ekranını aç.",
   "pairBadLinkTitle": "Farklı bir QR kod",
@@ -426,9 +448,9 @@
       }
     }
   },
-  "pairFingerprintHint": "PC'de şu kod görünmeli:",
   "pairExpiredText": "Kodlar 2 dakika geçerlidir. PC'de yeni bir kod oluştur.",
   "pairExpiredTitle": "Kodun süresi doldu",
+  "pairFingerprintHint": "PC'de şu kod görünmeli:",
   "pairInsecureText": "Şifresiz http yalnızca ev ağındaki adresler için kabul edilir. Adres https ile başlamalı.",
   "pairInsecureTitle": "Güvenli olmayan adres",
   "pairManualText": "PC'deki uygulamada “Telefon eşleştir” ekranını aç ve orada yazanları gir.",
@@ -437,7 +459,7 @@
   "pairNotFoundTitle": "Bu kodla bekleyen PC yok",
   "pairNotTrustedText": "Yanıt veren cihaz kodu kanıtlayamadı. Eşleştirme güvenlik için durduruldu.",
   "pairNotTrustedTitle": "Kimlik doğrulanamadı",
-  "pairRateText": "Bir dakika bekleyip yeniden dene.",
+  "pairRateText": "Bir dakika bekle ve yeniden dene.",
   "pairRateTitle": "Çok fazla deneme",
   "pairServerErrorText": "Sunucu isteği işleyemedi. Biraz sonra yeniden dene.",
   "pairServerErrorTitle": "Sunucu hatası",
@@ -460,19 +482,19 @@
   "privacyTitle": "Gizlilik",
   "problemBusyText": "Bilgisayara şu an başka bir telefon bağlı.",
   "problemBusyTitle": "Bilgisayar meşgul",
-  "problemCaptureText": "Bilgisayar ekranını paylaşamadı. Ekran kapalı, kilitli ya da bir yönetici penceresi açık olabilir.",
+  "problemCaptureText": "Bilgisayar ekranını paylaşamadı. Ekran kapalı veya kilitli olabilir ya da bir yönetici penceresi açıktır.",
   "problemCaptureTitle": "Görüntü alınamadı",
   "problemClockText": "Telefonun ya da bilgisayarın saati yanlış. İkisinde de otomatik saati aç.",
   "problemClockTitle": "Saatler uyuşmuyor",
-  "problemEndedText": "Bağlantı bilgisayardan sonlandırıldı.",
+  "problemEndedText": "Oturum bilgisayardan sonlandırıldı.",
   "problemEndedTitle": "Oturum PC'de kapatıldı",
-  "problemHostText": "PC'deki uygulamayı yeniden başlatıp dene.",
+  "problemHostText": "PC'deki uygulamayı yeniden başlat ve tekrar dene.",
   "problemHostTitle": "Bilgisayarda bir hata oluştu",
   "problemLostText": "Ağ kesildi ya da bilgisayar uykuya geçti.",
   "problemLostTitle": "Bağlantı koptu",
   "problemNoAnswerText": "Bilgisayar çevrimiçi görünüyor ama yanıt vermiyor. Biraz sonra yeniden dene.",
   "problemNoAnswerTitle": "Yanıt gelmedi",
-  "problemNoPathText": "Telefon ve bilgisayar birbirine ulaşamıyor. Tailscale'in ikisinde de açık olduğunu denetle.",
+  "problemNoPathText": "Telefon ve bilgisayar birbirine ulaşamıyor. Tailscale'in ikisinde de açık olduğunu kontrol et.",
   "problemNoPathTitle": "Doğrudan yol bulunamadı",
   "problemNotPairedText": "Eşleşme bilgisayardan kaldırılmış. Bağlanmak için yeniden eşleştir.",
   "problemNotPairedTitle": "Eşleşme sona ermiş",
@@ -524,8 +546,25 @@
     }
   },
   "reorder": "Sırasını değiştir",
+  "replace": "Değiştir",
   "resetToDefault": "Sıfırla",
+  "restoredDeletion": "Başka bir telefonda silinmiş, bu telefonda duruyor.",
+  "restoredEmptyText": "Onay bekleyen kayıt kalmadı.",
+  "restoredEmptyTitle": "Hepsi tamam",
+  "restoredIntro": "Bunlar sunucudaki yedekten geldi, bu telefonda oluşturulmadı. Adımlara bak ve yalnızca tanıdıklarını ekle.",
+  "restoredNotice": "Yedekten gelen {count} kayıt onayını bekliyor",
+  "@restoredNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoredNoticeText": "Sen inceleyip onaylayana kadar hiçbiri çalışmaz.",
+  "restoredReplaces": "Bu telefonda farklı bir sürümü var. Sen karar verene kadar o kullanılır.",
+  "restoredTitle": "Yedekten gelenler",
   "retry": "Yeniden dene",
+  "review": "İncele",
   "revokedText": "Eşleşme bilgisayardan ya da sunucudan kaldırılmış.",
   "rightClick": "Sağ tık",
   "runMacro": "Çalıştır: {name}",
@@ -540,7 +579,7 @@
   "scanAgain": "Yeniden tara",
   "scanCode": "QR kodu tara",
   "scanHelpText": "Bilgisayardaki uygulamada “Telefon eşleştir”e tıkla ve çıkan kodu çerçeveye getir.",
-  "scanHelpTitle": "PC'deki QR kodu göster",
+  "scanHelpTitle": "PC'deki QR kodu okut",
   "scrollSensitivity": "Kaydırma hassasiyeti",
   "scrollStrip": "Kaydırma şeridi",
   "send": "Gönder",
@@ -553,14 +592,14 @@
   "serverUnreachableTitle": "Sunucuya ulaşılamıyor",
   "sessionCount": "Oturum",
   "settings": "Ayarlar",
-  "settingsControl": "Denetim",
+  "settingsControl": "Kontrol",
   "settingsLook": "Görünüm",
   "settingsPicture": "Görüntü",
   "settingsSecurity": "Güvenlik",
   "settingsWidget": "Ana ekran widget'ı",
   "setupHostText": "Dizüstünde Abdy Remote'u aç ve “Telefon eşleştir”e tıkla.",
   "setupHostTitle": "PC uygulamasını aç",
-  "setupScanText": "Ekrandaki kodu okut ve PC'de izin ver. Bu bir kez yapılır.",
+  "setupScanText": "Ekrandaki kodu okut ve PC'de izin ver. Bunu yalnızca bir kez yaparsın.",
   "setupScanTitle": "QR kodu tara",
   "setupTailscaleText": "Telefonda ve bilgisayarda aynı hesapla açık olmalı. Böylece ikisi farklı ağlarda da birbirini bulur.",
   "setupTailscaleTitle": "Tailscale'i aç",
@@ -596,9 +635,9 @@
   "sleepText": "Bağlantı kesilir. Bilgisayar uyanana kadar uzaktan ulaşılamaz.",
   "sleepTitle": "Bilgisayar uyku moduna alınsın mı?",
   "statistics": "İstatistikler",
-  "statisticsHelp": "Oturumda fps, gecikme, çözünürlük ve bağlantı türü",
+  "statisticsHelp": "Oturum sırasında fps, gecikme, çözünürlük ve bağlantı türünü gösterir",
   "statusOffline": "Çevrimdışı",
-  "statusOfflineSeen": "Çevrimdışı · son görülme {ago}",
+  "statusOfflineSeen": "Çevrimdışı · {ago} görüldü",
   "@statusOfflineSeen": {
     "placeholders": {
       "ago": {
@@ -609,7 +648,7 @@
   "statusOnline": "Çevrimiçi",
   "statusRevoked": "Eşleşme kaldırıldı",
   "statusUnknown": "Durum bilinmiyor",
-  "statusUnknownSeen": "Durum bilinmiyor · son görülme {ago}",
+  "statusUnknownSeen": "Durum bilinmiyor · {ago} görüldü",
   "@statusUnknownSeen": {
     "placeholders": {
       "ago": {
@@ -619,11 +658,11 @@
   },
   "stepApp": "Uygulama aç",
   "stepDelay": "Bekle",
-  "stepHost": "Bilgisayar yanıtlıyor",
+  "stepHost": "Bilgisayarın yanıtı bekleniyor",
   "stepKeys": "Tuşlar",
   "stepMedia": "Medya",
   "stepPath": "Doğrudan yol aranıyor",
-  "stepPicture": "Görüntü geliyor",
+  "stepPicture": "Görüntü bekleniyor",
   "stepServer": "Sunucuya bağlanılıyor",
   "stepText": "Metin yaz",
   "stepTextHelp": "Parola yazma: makrolar sunucuya yedeklenir.",
@@ -652,9 +691,10 @@
   "toolVoice": "Dikte",
   "torch": "Fener",
   "totalTime": "Toplam süre",
-  "trackpadHint": "Tek parmak gezdirir, iki parmak kaydırır",
+  "trackpadHint": "Tek parmakla gezdir, iki parmakla kaydır",
   "trackpadSurface": "Trackpad yüzeyi",
   "transferBadName": "Dosya adı kabul edilmedi",
+  "transferBusy": "Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.",
   "transferCancelled": "İptal edildi",
   "transferChanged": "Dosya gönderilirken değişti",
   "transferConnecting": "Bilgisayara bağlanılıyor",
@@ -689,7 +729,6 @@
   },
   "transferFailedTitle": "Bazı dosyalar aktarılamadı",
   "transferForbidden": "Bu dosya paylaşılmıyor",
-  "transferBusy": "Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.",
   "transferHashMismatch": "Dosya bozuk geldiği için silindi. Yeniden dene.",
   "transferInterrupted": "Uygulama kapandığı için yarıda kaldı",
   "transferNoSpace": "Yeterli boş yer yok",
@@ -705,21 +744,22 @@
       }
     }
   },
-  "transferTooLarge": "Dosya çok büyük",
+  "transferSizeUnknown": "Dosyanın boyutu öğrenilemedi",
+  "transferTooLarge": "Dosya 4 GB sınırını aşıyor",
   "transferUnreadable": "Dosya okunamadı",
   "transferWaiting": "Sırada",
   "transfers": "Aktarımlar",
   "transfersEmptyText": "Başka bir uygulamada Paylaş'a dokunup Abdy Remote'u seçerek de dosya gönderebilirsin.",
   "transfersEmptyTitle": "Henüz aktarım yok",
-  "typicalDelay": "Ortanca gecikme",
-  "typicalFirstFrame": "Ortanca ilk kare",
+  "typicalDelay": "Tipik gecikme",
+  "typicalFirstFrame": "Tipik ilk kare süresi",
   "understood": "Anladım",
   "unknownApp": "Bilinmeyen uygulama",
   "unlock": "Kilidi aç",
   "unlockReason": "Bilgisayarlarına ulaşmak için kimliğini doğrula",
   "unmute": "Sesi aç",
   "upload": "Yükleme",
-  "uptime": "{duration} açık",
+  "uptime": "{duration} süredir açık",
   "@uptime": {
     "placeholders": {
       "duration": {
@@ -727,6 +767,7 @@
       }
     }
   },
+  "useIt": "Kullan",
   "version": "Sürüm {version}",
   "@version": {
     "placeholders": {
@@ -737,7 +778,7 @@
   },
   "voiceDenied": "Mikrofon izni yok",
   "voiceFailed": "Konuşma tanınamadı. Yeniden dene.",
-  "voiceHint": "Konuştuğun metin burada görünür",
+  "voiceHint": "Söylediklerin burada görünür",
   "voiceLanguage": "Konuşma dili",
   "voiceLanguageMissing": "Bu dil telefonda yüklü değil",
   "voiceListening": "Dinliyor",

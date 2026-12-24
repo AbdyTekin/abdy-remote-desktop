@@ -8,8 +8,11 @@ import android.os.Looper
  * What other parts of the system asked the app to do: files to send and widget taps.
  *
  * Requests wait here until Flutter has started and the user has unlocked the app. They live
- * in memory only, and only this app's own activities can add one, so an intent sent straight
- * to [MainActivity] has no effect.
+ * in memory only, and only this app's own activities can add one.
+ *
+ * [MainActivity] is exported because the launcher starts it, so other apps can send it
+ * intents too. It takes nothing from them: Flutter's deep links are turned off in the
+ * manifest, and the router ignores a start page that comes with the intent.
  */
 object IntentInbox {
     private val requests = ArrayDeque<Map<String, Any>>()

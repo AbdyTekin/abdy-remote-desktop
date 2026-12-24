@@ -105,6 +105,12 @@ abstract class L10n {
   /// **'Windows bilgisayarını telefondan yönetmek için kişisel bir uzak masaüstü. Mobile Programming dersi projesidir.'**
   String get aboutText;
 
+  /// No description provided for @add.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get add;
+
   /// No description provided for @addComputer.
   ///
   /// In tr, this message translates to:
@@ -198,7 +204,7 @@ abstract class L10n {
   /// No description provided for @appLockHelp.
   ///
   /// In tr, this message translates to:
-  /// **'Açılışta ve arka planda 1 dakika kaldıktan sonra parmak izi, yüz ya da PIN ister'**
+  /// **'Uygulama açılırken ve arka planda 1 dakika kaldıktan sonra parmak izi, yüz ya da PIN ister'**
   String get appLockHelp;
 
   /// No description provided for @appName.
@@ -206,6 +212,12 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Abdy Remote'**
   String get appName;
+
+  /// No description provided for @approveAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kaydın hepsini ekle'**
+  String approveAll(int count);
 
   /// No description provided for @backAgainToEnd.
   ///
@@ -336,13 +348,13 @@ abstract class L10n {
   /// No description provided for @clipboardSyncHelp.
   ///
   /// In tr, this message translates to:
-  /// **'Oturum sürerken kopyalanan metin iki cihazda da bulunur'**
+  /// **'Oturum sırasında kopyaladığın metni iki cihazda da yapıştırabilirsin'**
   String get clipboardSyncHelp;
 
   /// No description provided for @clipboardTooLong.
   ///
   /// In tr, this message translates to:
-  /// **'Panodaki metin göndermek için çok uzun'**
+  /// **'Panodaki metin gönderilemeyecek kadar uzun'**
   String get clipboardTooLong;
 
   /// No description provided for @close.
@@ -498,19 +510,19 @@ abstract class L10n {
   /// No description provided for @discard.
   ///
   /// In tr, this message translates to:
-  /// **'Vazgeç'**
+  /// **'Kaydetmeden çık'**
   String get discard;
 
   /// No description provided for @discardText.
   ///
   /// In tr, this message translates to:
-  /// **'Yaptığın değişiklikler kaydedilmedi.'**
+  /// **'Şimdi çıkarsan yaptığın değişiklikler kaybolur.'**
   String get discardText;
 
   /// No description provided for @discardTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Kaydetmeden çıkılsın mı?'**
+  /// **'Değişiklikler kaydedilmedi'**
   String get discardTitle;
 
   /// No description provided for @disk.
@@ -542,6 +554,12 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'İndirme'**
   String get download;
+
+  /// No description provided for @downloadFile.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndir'**
+  String get downloadFile;
 
   /// No description provided for @downloadQueued.
   ///
@@ -615,6 +633,12 @@ abstract class L10n {
   /// **'{count} dosya gönderiliyor: {name}'**
   String filesQueued(int count, String name);
 
+  /// No description provided for @filesRefusedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} dosya gönderilemiyor'**
+  String filesRefusedTitle(int count);
+
   /// No description provided for @firstFrame.
   ///
   /// In tr, this message translates to:
@@ -636,20 +660,20 @@ abstract class L10n {
   /// No description provided for @folderErrorText.
   ///
   /// In tr, this message translates to:
-  /// **'Klasör taşınmış, silinmiş ya da artık paylaşılmıyor olabilir.'**
+  /// **'Klasör taşınmış, silinmiş ya da paylaşımdan kaldırılmış olabilir.'**
   String get folderErrorText;
-
-  /// No description provided for @folderForbidden.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu klasör paylaşılmıyor.'**
-  String get folderForbidden;
 
   /// No description provided for @folderErrorTitle.
   ///
   /// In tr, this message translates to:
   /// **'Klasör açılamadı'**
   String get folderErrorTitle;
+
+  /// No description provided for @folderForbidden.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klasör paylaşılmıyor.'**
+  String get folderForbidden;
 
   /// No description provided for @folderTruncated.
   ///
@@ -873,6 +897,24 @@ abstract class L10n {
   /// **'Web'**
   String get iconWeb;
 
+  /// No description provided for @keep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sakla'**
+  String get keep;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenlemeye devam et'**
+  String get keepEditing;
+
+  /// No description provided for @keepMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benimkini koru'**
+  String get keepMine;
+
   /// No description provided for @keyActive.
   ///
   /// In tr, this message translates to:
@@ -1002,7 +1044,7 @@ abstract class L10n {
   /// No description provided for @lockedOutText.
   ///
   /// In tr, this message translates to:
-  /// **'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.'**
+  /// **'Çok fazla deneme yapıldı. Biraz bekle ve yeniden dene.'**
   String get lockedOutText;
 
   /// No description provided for @lockedText.
@@ -1058,6 +1100,12 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Makrolar yalnızca tuşlara basar, metin yazar ve PC\'de izin verdiğin uygulamaları açar.'**
   String get macroSafety;
+
+  /// No description provided for @macroTooLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu makro yedeklenemeyecek kadar uzun. Metinleri kısalt ya da makroyu ikiye böl.'**
+  String get macroTooLong;
 
   /// No description provided for @macros.
   ///
@@ -1326,7 +1374,7 @@ abstract class L10n {
   /// No description provided for @noticeInputBlocked.
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de yönetici yetkili bir pencere açık. Windows bu pencereye uzaktan girdiye izin vermiyor.'**
+  /// **'PC\'de yönetici yetkili bir pencere açık. Windows bu pencerenin uzaktan kullanılmasına izin vermiyor.'**
   String get noticeInputBlocked;
 
   /// No description provided for @noticeLocked.
@@ -1344,7 +1392,7 @@ abstract class L10n {
   /// No description provided for @onBattery.
   ///
   /// In tr, this message translates to:
-  /// **'Pilden çalışıyor'**
+  /// **'Pille çalışıyor'**
   String get onBattery;
 
   /// No description provided for @openSettings.
@@ -1386,7 +1434,7 @@ abstract class L10n {
   /// No description provided for @pairBadCodeText.
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de yazan 12 karakteri denetle. Kod her denemede yenilenir.'**
+  /// **'PC\'de yazan 12 karakteri kontrol et. Kod her denemede yenilenir.'**
   String get pairBadCodeText;
 
   /// No description provided for @pairBadCodeTitle.
@@ -1455,12 +1503,6 @@ abstract class L10n {
   /// **'{name} eşleşti'**
   String pairDoneTitle(String name);
 
-  /// No description provided for @pairFingerprintHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'PC\'de şu kod görünmeli:'**
-  String get pairFingerprintHint;
-
   /// No description provided for @pairExpiredText.
   ///
   /// In tr, this message translates to:
@@ -1472,6 +1514,12 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Kodun süresi doldu'**
   String get pairExpiredTitle;
+
+  /// No description provided for @pairFingerprintHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de şu kod görünmeli:'**
+  String get pairFingerprintHint;
 
   /// No description provided for @pairInsecureText.
   ///
@@ -1524,7 +1572,7 @@ abstract class L10n {
   /// No description provided for @pairRateText.
   ///
   /// In tr, this message translates to:
-  /// **'Bir dakika bekleyip yeniden dene.'**
+  /// **'Bir dakika bekle ve yeniden dene.'**
   String get pairRateText;
 
   /// No description provided for @pairRateTitle.
@@ -1662,7 +1710,7 @@ abstract class L10n {
   /// No description provided for @problemCaptureText.
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar ekranını paylaşamadı. Ekran kapalı, kilitli ya da bir yönetici penceresi açık olabilir.'**
+  /// **'Bilgisayar ekranını paylaşamadı. Ekran kapalı veya kilitli olabilir ya da bir yönetici penceresi açıktır.'**
   String get problemCaptureText;
 
   /// No description provided for @problemCaptureTitle.
@@ -1686,7 +1734,7 @@ abstract class L10n {
   /// No description provided for @problemEndedText.
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantı bilgisayardan sonlandırıldı.'**
+  /// **'Oturum bilgisayardan sonlandırıldı.'**
   String get problemEndedText;
 
   /// No description provided for @problemEndedTitle.
@@ -1698,7 +1746,7 @@ abstract class L10n {
   /// No description provided for @problemHostText.
   ///
   /// In tr, this message translates to:
-  /// **'PC\'deki uygulamayı yeniden başlatıp dene.'**
+  /// **'PC\'deki uygulamayı yeniden başlat ve tekrar dene.'**
   String get problemHostText;
 
   /// No description provided for @problemHostTitle.
@@ -1734,7 +1782,7 @@ abstract class L10n {
   /// No description provided for @problemNoPathText.
   ///
   /// In tr, this message translates to:
-  /// **'Telefon ve bilgisayar birbirine ulaşamıyor. Tailscale\'in ikisinde de açık olduğunu denetle.'**
+  /// **'Telefon ve bilgisayar birbirine ulaşamıyor. Tailscale\'in ikisinde de açık olduğunu kontrol et.'**
   String get problemNoPathText;
 
   /// No description provided for @problemNoPathTitle.
@@ -1917,17 +1965,77 @@ abstract class L10n {
   /// **'Sırasını değiştir'**
   String get reorder;
 
+  /// No description provided for @replace.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get replace;
+
   /// No description provided for @resetToDefault.
   ///
   /// In tr, this message translates to:
   /// **'Sıfırla'**
   String get resetToDefault;
 
+  /// No description provided for @restoredDeletion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir telefonda silinmiş, bu telefonda duruyor.'**
+  String get restoredDeletion;
+
+  /// No description provided for @restoredEmptyText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay bekleyen kayıt kalmadı.'**
+  String get restoredEmptyText;
+
+  /// No description provided for @restoredEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsi tamam'**
+  String get restoredEmptyTitle;
+
+  /// No description provided for @restoredIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunlar sunucudaki yedekten geldi, bu telefonda oluşturulmadı. Adımlara bak ve yalnızca tanıdıklarını ekle.'**
+  String get restoredIntro;
+
+  /// No description provided for @restoredNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekten gelen {count} kayıt onayını bekliyor'**
+  String restoredNotice(int count);
+
+  /// No description provided for @restoredNoticeText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen inceleyip onaylayana kadar hiçbiri çalışmaz.'**
+  String get restoredNoticeText;
+
+  /// No description provided for @restoredReplaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda farklı bir sürümü var. Sen karar verene kadar o kullanılır.'**
+  String get restoredReplaces;
+
+  /// No description provided for @restoredTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekten gelenler'**
+  String get restoredTitle;
+
   /// No description provided for @retry.
   ///
   /// In tr, this message translates to:
   /// **'Yeniden dene'**
   String get retry;
+
+  /// No description provided for @review.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncele'**
+  String get review;
 
   /// No description provided for @revokedText.
   ///
@@ -1974,7 +2082,7 @@ abstract class L10n {
   /// No description provided for @scanHelpTitle.
   ///
   /// In tr, this message translates to:
-  /// **'PC\'deki QR kodu göster'**
+  /// **'PC\'deki QR kodu okut'**
   String get scanHelpTitle;
 
   /// No description provided for @scrollSensitivity.
@@ -2052,7 +2160,7 @@ abstract class L10n {
   /// No description provided for @settingsControl.
   ///
   /// In tr, this message translates to:
-  /// **'Denetim'**
+  /// **'Kontrol'**
   String get settingsControl;
 
   /// No description provided for @settingsLook.
@@ -2094,7 +2202,7 @@ abstract class L10n {
   /// No description provided for @setupScanText.
   ///
   /// In tr, this message translates to:
-  /// **'Ekrandaki kodu okut ve PC\'de izin ver. Bu bir kez yapılır.'**
+  /// **'Ekrandaki kodu okut ve PC\'de izin ver. Bunu yalnızca bir kez yaparsın.'**
   String get setupScanText;
 
   /// No description provided for @setupScanTitle.
@@ -2208,7 +2316,7 @@ abstract class L10n {
   /// No description provided for @statisticsHelp.
   ///
   /// In tr, this message translates to:
-  /// **'Oturumda fps, gecikme, çözünürlük ve bağlantı türü'**
+  /// **'Oturum sırasında fps, gecikme, çözünürlük ve bağlantı türünü gösterir'**
   String get statisticsHelp;
 
   /// No description provided for @statusOffline.
@@ -2220,7 +2328,7 @@ abstract class L10n {
   /// No description provided for @statusOfflineSeen.
   ///
   /// In tr, this message translates to:
-  /// **'Çevrimdışı · son görülme {ago}'**
+  /// **'Çevrimdışı · {ago} görüldü'**
   String statusOfflineSeen(String ago);
 
   /// No description provided for @statusOnline.
@@ -2244,7 +2352,7 @@ abstract class L10n {
   /// No description provided for @statusUnknownSeen.
   ///
   /// In tr, this message translates to:
-  /// **'Durum bilinmiyor · son görülme {ago}'**
+  /// **'Durum bilinmiyor · {ago} görüldü'**
   String statusUnknownSeen(String ago);
 
   /// No description provided for @stepApp.
@@ -2262,7 +2370,7 @@ abstract class L10n {
   /// No description provided for @stepHost.
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar yanıtlıyor'**
+  /// **'Bilgisayarın yanıtı bekleniyor'**
   String get stepHost;
 
   /// No description provided for @stepKeys.
@@ -2286,7 +2394,7 @@ abstract class L10n {
   /// No description provided for @stepPicture.
   ///
   /// In tr, this message translates to:
-  /// **'Görüntü geliyor'**
+  /// **'Görüntü bekleniyor'**
   String get stepPicture;
 
   /// No description provided for @stepServer.
@@ -2460,7 +2568,7 @@ abstract class L10n {
   /// No description provided for @trackpadHint.
   ///
   /// In tr, this message translates to:
-  /// **'Tek parmak gezdirir, iki parmak kaydırır'**
+  /// **'Tek parmakla gezdir, iki parmakla kaydır'**
   String get trackpadHint;
 
   /// No description provided for @trackpadSurface.
@@ -2474,6 +2582,12 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Dosya adı kabul edilmedi'**
   String get transferBadName;
+
+  /// No description provided for @transferBusy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.'**
+  String get transferBusy;
 
   /// No description provided for @transferCancelled.
   ///
@@ -2535,12 +2649,6 @@ abstract class L10n {
   /// **'Bu dosya paylaşılmıyor'**
   String get transferForbidden;
 
-  /// No description provided for @transferBusy.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.'**
-  String get transferBusy;
-
   /// No description provided for @transferHashMismatch.
   ///
   /// In tr, this message translates to:
@@ -2571,10 +2679,16 @@ abstract class L10n {
   /// **'{name} ve {remaining} dosya daha'**
   String transferNotificationMore(String name, int remaining);
 
+  /// No description provided for @transferSizeUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyanın boyutu öğrenilemedi'**
+  String get transferSizeUnknown;
+
   /// No description provided for @transferTooLarge.
   ///
   /// In tr, this message translates to:
-  /// **'Dosya çok büyük'**
+  /// **'Dosya 4 GB sınırını aşıyor'**
   String get transferTooLarge;
 
   /// No description provided for @transferUnreadable.
@@ -2610,13 +2724,13 @@ abstract class L10n {
   /// No description provided for @typicalDelay.
   ///
   /// In tr, this message translates to:
-  /// **'Ortanca gecikme'**
+  /// **'Tipik gecikme'**
   String get typicalDelay;
 
   /// No description provided for @typicalFirstFrame.
   ///
   /// In tr, this message translates to:
-  /// **'Ortanca ilk kare'**
+  /// **'Tipik ilk kare süresi'**
   String get typicalFirstFrame;
 
   /// No description provided for @understood.
@@ -2658,8 +2772,14 @@ abstract class L10n {
   /// No description provided for @uptime.
   ///
   /// In tr, this message translates to:
-  /// **'{duration} açık'**
+  /// **'{duration} süredir açık'**
   String uptime(String duration);
+
+  /// No description provided for @useIt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullan'**
+  String get useIt;
 
   /// No description provided for @version.
   ///
@@ -2682,7 +2802,7 @@ abstract class L10n {
   /// No description provided for @voiceHint.
   ///
   /// In tr, this message translates to:
-  /// **'Konuştuğun metin burada görünür'**
+  /// **'Söylediklerin burada görünür'**
   String get voiceHint;
 
   /// No description provided for @voiceLanguage.

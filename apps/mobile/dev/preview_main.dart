@@ -48,6 +48,7 @@ Future<void> main() async {
     secrets: MemorySecretStore(),
     overrides: [
       authenticatorProvider.overrideWithValue(FakeAuthenticator()),
+      elapsedTimeProvider.overrideWithValue(() => preview._clock.elapsed + preview._timeSkipped),
       deviceFilesProvider.overrideWithValue(FakeDeviceFiles()),
       motionSourceProvider.overrideWithValue(FakeMotionSource()),
       speechInputProvider.overrideWithValue(FakeSpeechInput()),
@@ -72,6 +73,8 @@ class _Preview {
   final AppDatabase database;
   final List<FakeHost> hosts;
   final FakeSystemBridge system = FakeSystemBridge();
+  final Stopwatch _clock = Stopwatch()..start();
+  Duration _timeSkipped = Duration.zero;
   late final List<FakeHost> shown = [hosts.first];
   FakeSignaling? signaling;
   FakePeerLink? link;
@@ -152,8 +155,26 @@ class _Preview {
         case 'side':
           change((s) => s.copyWith(toolSide: ToolSide.values.byName(value)));
         case 'lock':
-          container.read(lockProvider.notifier).onLeave(DateTime(2026));
-          container.read(lockProvider.notifier).onReturn(DateTime.now());
+          final lock = container.read(lockProvider.notifier)..onLeave();
+          _timeSkipped += LockController.grace;
+          lock.onReturn();
+        case 'restored':
+          await SyncedRepository(database).applyRemote(
+            [
+              for (final (index, macro) in macroTemplates(l10nFor(AppLanguage.tr), 'x').indexed)
+                OpenedSyncItem(
+                  isOwn: false,
+                  content: SyncItem(
+                    hostId: hosts.first.id,
+                    kind: SyncKind.macro,
+                    id: 'restored$index',
+                    updatedAt: 1 + index,
+                    data: macro.toData(),
+                  ),
+                ),
+            ],
+            hostIds: {hosts.first.id},
+          );
         case 'screenlock':
           system.screenLock = value == 'on';
         case 'server':

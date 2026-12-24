@@ -8,6 +8,7 @@ import '../../data/macro.dart';
 import '../../widgets/common.dart';
 import 'macro_templates.dart';
 import 'macro_visuals.dart';
+import 'restored_page.dart';
 import 'step_texts.dart';
 
 /// All macros of a PC: order, edit, delete (FR-42).
@@ -33,12 +34,16 @@ class MacrosPage extends ConsumerWidget {
         child: macros.isEmpty
             ? ListView(
                 padding: const EdgeInsets.all(20),
-                children: [ReadableWidth(child: MacroTemplates(hostId: hostId))],
+                children: [
+                  ReadableWidth(child: RestoredNotice(hostId: hostId)),
+                  ReadableWidth(child: MacroTemplates(hostId: hostId)),
+                ],
               )
             : ReadableWidth(
                 child: ReorderableListView.builder(
                   padding: pagePadding(context, left: 12, top: 4, right: 12, bottom: 96),
                   buildDefaultDragHandles: false,
+                  header: RestoredNotice(hostId: hostId),
                   itemCount: macros.length,
                   onReorderItem: (from, to) {
                     final next = [...macros];

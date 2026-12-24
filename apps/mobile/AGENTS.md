@@ -22,7 +22,7 @@ matters in this folder. All commands run from `apps/mobile`.
 | Purpose | Command |
 | :--- | :--- |
 | Regenerate the database code | `dart run build_runner build`, `dart format lib`, then commit the `.g.dart` file |
-| After changing a table | raise `schemaVersion`, then `dart run drift_dev make-migrations`, fill in the step |
+| After changing a table | raise `schemaVersion`, then `dart run drift_dev make-migrations`, fill in the step, delete the generated `migration_test.dart` and extend `test/data/migration_test.dart` |
 | Regenerate the texts | `flutter gen-l10n` (also runs with every build) |
 | Every screen with made-up data | `flutter run -t dev/preview_main.dart` |
 | Real server and WebRTC without a PC | `flutter run -t dev/loopback_main.dart --dart-define=ARD_SERVER=http://10.0.2.2:8080` |
@@ -42,12 +42,19 @@ Both `dev` programs listen for commands, which makes them usable from a script:
   `RemoteSession`, everything else in Riverpod providers in `app/providers.dart`.
 - One PC has one session. Get it with `SessionManager.acquire` and release the lease; never
   create a `RemoteSession` in a screen.
+- The server may not change what runs on the PC. The tables `macros` and `shortcut_layouts`
+  hold only what the user made or approved here. Everything from the server goes through
+  `SyncedRepository.applyRemote`; what this phone hasn't signed waits in `restored_items`.
+- Before doing something in the user's name that they didn't just tap in the app (widget,
+  clipboard, timers), check that the app is resumed and unlocked, right before doing it.
+  Whatever measures the lock uses `elapsedTimeProvider`, never the wall clock.
 - Pointer input needs a screen session: the host ignores it in a data session.
 - Nothing may cover the remote picture for good. `test/features/session_test.dart` checks
   this for NFR-04 and has to stay green.
 - Texts typed for the PC, clipboard contents, file names and codes never reach a log.
   Classes that hold them have a `toString` that only gives lengths.
-- The app declares no deep link. Only `ShareActivity` is open to other apps, and it accepts
+- The app declares no deep link, Flutter's own handling is off in the manifest, and
+  `AppCoordinator` swallows pages pushed by Android. Only `ShareActivity` is open to other apps, and it accepts
   nothing but readable `content:` files.
 - `ml kit` (inside `mobile_scanner`) brings a library that reports usage to Google. The
   manifest removes its services; keep it that way when the plugin is updated.

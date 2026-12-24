@@ -30,6 +30,7 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
   TextInputConnection? _connection;
   TypingValue _value = TypingValue.empty;
   bool _wasVisible = false;
+  bool _isVisible = true;
 
   SessionDesk get _desk => widget.desk;
 
@@ -38,9 +39,7 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _desk.addListener(_onDesk);
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _releaseHeld();
-    });
+    _focus.addListener(_onFocus);
   }
 
   @override
@@ -59,6 +58,25 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
     _connection?.close();
     _focus.dispose();
     super.dispose();
+  }
+
+  /// The lock screen and other pages take the focus away. Android's keyboard doesn't care
+  /// and would go on typing on the PC, so its connection has to end as well.
+  void _onFocus() {
+    if (_focus.hasFocus) return;
+    _releaseHeld();
+    if (_connection == null) return;
+    _close();
+    _desk.isKeyboardOpen = false;
+  }
+
+  /// Takes the focus back when the page is visible again, for a hardware keyboard.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isVisible = TickerMode.valuesOf(context).enabled;
+    if (isVisible && !_isVisible) _focus.requestFocus();
+    _isVisible = isVisible;
   }
 
   void _onDesk() {
@@ -129,6 +147,8 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
 
   @override
   void updateEditingValue(TextEditingValue value) {
+    // An edit can still be on its way when the connection is closed.
+    if (_connection == null) return;
     final cursor = value.selection.isValid ? value.selection.extentOffset : value.text.length;
     final next = TypingValue(value.text, cursor);
     final typed = _desk.input.type(diffTyping(_value, next));
@@ -145,6 +165,7 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
 
   @override
   void performAction(TextInputAction action) {
+    if (_connection == null) return;
     // Some keyboards send this instead of a line break.
     _desk.input.press([RemoteKey.enter]);
   }

@@ -2,6 +2,7 @@ import 'package:ard_mobile/src/app/app.dart';
 import 'package:ard_mobile/src/data/macro.dart';
 import 'package:ard_mobile/src/data/shortcut_layout.dart';
 import 'package:ard_mobile/src/data/synced_repository.dart';
+import 'package:ard_mobile/src/features/macros/macro_tile.dart';
 import 'package:ard_mobile/src/services/pairing_service.dart';
 import 'package:ard_protocol/ard_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,7 +83,12 @@ void main() {
       await app.settle(20);
       await app.tap(find.text('Listeye dön'));
       await app.settle(10);
-      expect(find.text('Yedekteki makro'), findsOneWidget);
+      // The server could have made it up, so it is only offered (PRD section 8).
+      expect(find.text('Yedekteki makro'), findsNothing);
+      await app.tap(find.text('İncele'));
+      await app.tap(find.text('Ekle'));
+      await app.tap(find.text('Tamam'));
+      expect(find.widgetWithText(MacroTile, 'Yedekteki makro'), findsOneWidget);
     });
   });
 
@@ -182,7 +188,31 @@ void main() {
       await tester.pump();
       await tester.binding.handlePopRoute();
       await app.settle();
-      expect(find.text('Kaydetmeden çıkılsın mı?'), findsOneWidget);
+      expect(find.text('Değişiklikler kaydedilmedi'), findsOneWidget);
+      // "Vazgeç" would leave open what is being given up.
+      await app.tap(find.text('Düzenlemeye devam et'));
+      expect(find.text('Yarım'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await app.settle();
+      await app.tap(find.text('Kaydetmeden çık'));
+      expect(find.text('Yarım'), findsNothing);
+    });
+
+    testWidgets('a macro too long for the backup is not lost, but explained', (tester) async {
+      final app = await TestApp.start(tester, size: const Size(411, 2400));
+      // A quotation mark takes twice the space in the backup.
+      final steps = [for (var i = 0; i < 15; i++) MacroText('"' * 1000)];
+      await tester.runAsync(
+        () =>
+            SyncedRepository(app.database)
+                .saveMacro(Macro(id: 'm', hostId: app.host.id, name: 'Uzun', steps: steps)),
+      );
+      await app.open('/macros/HOST/m');
+      await app.tap(find.text('Metin yaz').last);
+      await tester.enterText(find.byType(TextField).last, '"' * 1000);
+      await app.tap(find.text('Tamam'));
+      await app.tap(find.text('Kaydet'));
+      expect(find.textContaining('yedeklenemeyecek kadar uzun'), findsOneWidget);
     });
 
     testWidgets('starter macros are added with one tap', (tester) async {
@@ -231,20 +261,22 @@ void main() {
         await records.saveMacro(
           Macro(id: 'a', hostId: app.host.id, name: 'Bilinen', steps: const [MacroDelay(1)]),
         );
-        await records.applyRemote([
-          SyncItem(
-            hostId: app.host.id,
-            kind: SyncKind.macro,
-            id: 'b',
-            updatedAt: 1,
-            data: const {
-              'name': 'Yeni',
-              'steps': [
-                {'t': 'future'},
-              ],
-            },
-          ),
-        ]);
+        final item = SyncItem(
+          hostId: app.host.id,
+          kind: SyncKind.macro,
+          id: 'b',
+          updatedAt: 1,
+          data: const {
+            'name': 'Yeni',
+            'steps': [
+              {'t': 'future'},
+            ],
+          },
+        );
+        await records.applyRemote(
+          [OpenedSyncItem(content: item, isOwn: false)],
+          hostIds: {app.host.id},
+        );
       },
     );
     expect(find.text('Bilinen'), findsOneWidget);

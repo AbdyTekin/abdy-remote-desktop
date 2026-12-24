@@ -412,6 +412,63 @@ void main() {
     expect(_sent(app), ['text Toplantı üçte', 'enter']);
   });
 
+  testWidgets('closing the air mouse of the panel keeps the screen on below', (tester) async {
+    final app = await openSession(tester);
+    expect(app.system.isScreenKeptOn, isTrue);
+    await app.open('/session/HOST?view=air');
+    Navigator.of(TestApp.navigator).pop();
+    await app.settle(20);
+    expect(app.system.isScreenKeptOn, isTrue);
+    app.container.read(routerProvider).go('/');
+    await app.settle(20);
+    expect(app.system.isScreenKeptOn, isFalse);
+  });
+
+  testWidgets('split screen with a keyboard leaves something usable', (tester) async {
+    for (final (size, keyboard) in const [
+      (Size(411, 440), 270.0),
+      (Size(360, 440), 300.0),
+      (Size(360, 400), 290.0),
+      (Size(360, 480), 340.0),
+      (Size(360, 240), 230.0),
+      (Size(440, 400), 330.0),
+      (Size(640, 300), 260.0),
+      (Size(914, 160), 150.0),
+      (Size(400, 72), 40.0),
+    ]) {
+      for (final mode in PointerMode.values) {
+        final app = await openSession(
+          tester,
+          size: size,
+          settings: plainSettings.copyWith(pointerMode: mode),
+        );
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await app.settle(5);
+        expect(tester.takeException(), isNull, reason: '$size $keyboard $mode');
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpWidget(const SizedBox());
+        await app.settle(5);
+      }
+    }
+  });
+
+  testWidgets('a screen reader can press tools and shortcut keys', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final app = await openSession(tester);
+    void press(Pattern label) => tester.semantics.tap(find.semantics.byLabel(label).first);
+    app.host.received.clear();
+    press(RegExp('^Esc'));
+    await app.settle(3);
+    expect(_sent(app), ['escape']);
+    press(RegExp('^Ctrl\$'));
+    await app.settle(3);
+    expect(find.semantics.byLabel('Ctrl, sonraki tuş için basılı'), findsOne);
+    press('Klavye');
+    await app.settle(5);
+    expect(tester.testTextInput.isVisible, isTrue);
+    semantics.dispose();
+  });
+
   group('clipboard', () {
     testWidgets('a text from the PC is copied and not sent back', (tester) async {
       final clipboard = FakeClipboard(tester);
