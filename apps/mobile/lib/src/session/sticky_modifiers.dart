@@ -29,9 +29,7 @@ class StickyModifiers extends ChangeNotifier {
     assert(key.isModifier, 'only modifiers can be sticky');
     final now = _clock();
     final isDouble =
-        _lastTapped == key &&
-        _lastTapAt != null &&
-        now.difference(_lastTapAt!) <= doubleTapWindow;
+        _lastTapped == key && _lastTapAt != null && now.difference(_lastTapAt!) <= doubleTapWindow;
     switch (stateOf(key)) {
       case ModifierState.off:
         _states[key] = ModifierState.once;

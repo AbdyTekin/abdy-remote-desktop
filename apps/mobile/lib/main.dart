@@ -1,16 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 
-void main() {
-  runApp(const MainApp());
-}
+import 'package:ard_rtc/ard_rtc.dart';
+import 'package:flutter/widgets.dart';
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+import 'src/app/bootstrap.dart';
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Not awaited: the first screen doesn't need it, and a session waits long enough.
+  unawaited(initializeWebRtc());
+  await bootstrap();
 }

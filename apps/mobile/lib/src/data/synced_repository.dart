@@ -17,6 +17,12 @@ class SyncedRepository {
 
   Stream<List<Macro>> watchMacros(String hostId) => _macros(hostId).watch().map(_decodeMacros);
 
+  /// A number that changes with every change of any macro.
+  Stream<int> watchMacroChanges() {
+    var version = 0;
+    return _db.tableUpdates(TableUpdateQuery.onTable(_db.macros)).map((_) => ++version);
+  }
+
   Future<List<Macro>> macros(String hostId) async => _decodeMacros(await _macros(hostId).get());
 
   SimpleSelectStatement<$MacrosTable, MacroRow> _macros(String hostId) => _db.select(_db.macros)
@@ -113,10 +119,9 @@ class SyncedRepository {
   /// Removes uploaded [items] from the queue, unless they were changed again meanwhile.
   Future<void> confirm(List<SyncItem> items) => _db.transaction(() async {
     for (final item in items) {
-      await (_db.delete(_db.syncQueue)..where(
-            (t) => _isQueued(t, item) & t.updatedAt.isSmallerOrEqualValue(item.updatedAt),
-          ))
-          .go();
+      await (_db.delete(
+        _db.syncQueue,
+      )..where((t) => _isQueued(t, item) & t.updatedAt.isSmallerOrEqualValue(item.updatedAt))).go();
     }
   });
 
@@ -154,10 +159,9 @@ class SyncedRepository {
             ))
             .getSingleOrNull();
     final stored = switch (kind) {
-      SyncKind.macro =>
-        (await (_db.select(
-          _db.macros,
-        )..where((t) => t.hostId.equals(hostId) & t.id.equals(id))).getSingleOrNull())?.updatedAt,
+      SyncKind.macro => (await (_db.select(
+        _db.macros,
+      )..where((t) => t.hostId.equals(hostId) & t.id.equals(id))).getSingleOrNull())?.updatedAt,
       SyncKind.shortcutLayout => (await _layout(hostId, id).getSingleOrNull())?.updatedAt,
     };
     if (queued == null) return stored;

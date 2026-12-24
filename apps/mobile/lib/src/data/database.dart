@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import 'converters.dart';
+import 'database.steps.dart';
 import 'tables.dart';
 
 part 'database.g.dart';
@@ -16,5 +17,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'ard'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.addColumn(schema.transfers, schema.transfers.savedUri);
+        await m.createIndex(schema.sessionLogsByHost);
+      },
+    ),
+  );
 }

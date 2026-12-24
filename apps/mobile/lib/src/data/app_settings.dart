@@ -42,10 +42,8 @@ class AppSettings {
       'false' => false,
       _ => fallback,
     };
-    double factor(String key) => (double.tryParse(values[key] ?? '') ?? 1).clamp(
-      minSensitivity,
-      maxSensitivity,
-    );
+    double factor(String key) =>
+        (double.tryParse(values[key] ?? '') ?? 1).clamp(minSensitivity, maxSensitivity);
     return AppSettings(
       language: pick(_language, AppLanguage.values, defaults.language),
       theme: pick(_theme, ThemeMode.values, defaults.theme),

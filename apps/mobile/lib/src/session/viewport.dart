@@ -58,7 +58,8 @@ class RemoteViewport {
   /// The part of the picture that can be seen.
   Rect get visible => picture.intersect(Offset.zero & view);
 
-  bool get isZoomed => pictureSize.width > view.width + 0.5 || pictureSize.height > view.height + 0.5;
+  bool get isZoomed =>
+      pictureSize.width > view.width + 0.5 || pictureSize.height > view.height + 0.5;
 
   static double _axis(double offset, double size, double view) =>
       size <= view ? (view - size) / 2 : offset.clamp(view - size, 0.0);

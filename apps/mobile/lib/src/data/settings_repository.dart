@@ -1,5 +1,3 @@
-import 'package:drift/drift.dart';
-
 import 'app_settings.dart';
 import 'database.dart';
 

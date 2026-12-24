@@ -27,6 +27,7 @@ dependencies:
   http: 1.7.0
   intl: any
   local_auth: 3.0.4
+  local_auth_android: any
   material_ui: 1.1.0
   mobile_scanner: 7.5.1
   sensors_plus: 7.1.1

@@ -29,13 +29,16 @@ class Hosts extends Table {
   IntColumn get lastInfoAt => integer().nullable()();
 
   /// Apps macros may open, kept so that the macro editor works offline.
-  TextColumn get apps => text().map(const AllowedAppsConverter()).withDefault(const Constant('[]'))();
+  TextColumn get apps =>
+      text().map(const AllowedAppsConverter()).withDefault(const Constant('[]'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Finished sessions (FR-63).
+/// Finished sessions (FR-63). The index was added in version 2: the history of one PC is
+/// always read newest first.
+@TableIndex(name: 'session_logs_by_host', columns: {#hostId, #startedAt})
 @DataClassName('SessionLogRow')
 class SessionLogs extends Table {
   TextColumn get id => text()();
@@ -96,6 +99,9 @@ class Transfers extends Table {
 
   /// Stable error code when [state] is failed.
   TextColumn get code => text().nullable()();
+
+  /// Where a received file is, so that it can be opened later. Added in version 2.
+  TextColumn get savedUri => text().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get finishedAt => integer().nullable()();
 

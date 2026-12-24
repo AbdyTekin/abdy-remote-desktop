@@ -53,8 +53,7 @@ class SessionLayout {
   bool get hasGutter => left != null || right != null;
 
   /// Share of the screen that shows the remote desktop.
-  double visibleShare(Size size) =>
-      picture.width * picture.height / (size.width * size.height);
+  double visibleShare(Size size) => picture.width * picture.height / (size.width * size.height);
 
   /// Number of 52 dp wide key columns that fit into a gutter.
   static int columnsFor(double width) => math.max(1, ((width - 4) / 52).floor()).clamp(1, 3);

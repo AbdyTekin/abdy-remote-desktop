@@ -58,10 +58,9 @@ class HistoryRepository {
     ];
   }
 
-  Future<void> markUploaded(String sessionId) =>
-      (_db.update(_db.sessionLogs)..where((t) => t.id.equals(sessionId))).write(
-        const SessionLogsCompanion(uploaded: Value(true)),
-      );
+  Future<void> markUploaded(String sessionId) => (_db.update(
+    _db.sessionLogs,
+  )..where((t) => t.id.equals(sessionId))).write(const SessionLogsCompanion(uploaded: Value(true)));
 
   Future<void> clearSessions() => _db.delete(_db.sessionLogs).go();
 
@@ -118,19 +117,17 @@ class HistoryRepository {
   /// Transfers can't be continued after the process has ended: the permission to read a
   /// shared file ended with it.
   Future<void> failInterrupted() =>
-      (_db.update(_db.transfers)
-            ..where((t) => t.state.isInValues([TransferState.queued, TransferState.running])))
-          .write(
-            TransfersCompanion(
-              state: const Value(TransferState.failed),
-              code: const Value('interrupted'),
-              finishedAt: Value(DateTime.now().millisecondsSinceEpoch),
-            ),
-          );
+      (_db.update(
+        _db.transfers,
+      )..where((t) => t.state.isInValues([TransferState.queued, TransferState.running]))).write(
+        TransfersCompanion(
+          state: const Value(TransferState.failed),
+          code: const Value('interrupted'),
+          finishedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
 
-  Future<void> clearTransfers() =>
-      (_db.delete(_db.transfers)..where(
-            (t) => t.state.isNotInValues([TransferState.queued, TransferState.running]),
-          ))
-          .go();
+  Future<void> clearTransfers() => (_db.delete(
+    _db.transfers,
+  )..where((t) => t.state.isNotInValues([TransferState.queued, TransferState.running]))).go();
 }

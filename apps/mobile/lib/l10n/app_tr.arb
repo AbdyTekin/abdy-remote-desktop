@@ -1,0 +1,769 @@
+{
+  "@@locale": "tr",
+  "about": "Hakkında",
+  "aboutApp": "Sürüm, gizlilik ve lisanslar",
+  "aboutText": "Windows bilgisayarını telefondan yönetmek için kişisel bir uzak masaüstü. Mobile Programming dersi projesidir.",
+  "addComputer": "Bilgisayar ekle",
+  "addShortcut": "Tuş ekle",
+  "addTemplates": "Hazır makroları ekle",
+  "agoDays": "{days} gün önce",
+  "@agoDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "{hours} sa önce",
+  "@agoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "agoMinutes": "{minutes} dk önce",
+  "@agoMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "agoNow": "az önce",
+  "airMouseHelp": "Telefonu kumanda gibi kullan",
+  "airMouseHold": "Basılı tut ve telefonu çevir",
+  "airMouseMoving": "İmleç hareket ediyor",
+  "airMouseNoSensor": "Bu telefonda jiroskop yok. Tuşlar ve kaydırma şeridi yine de çalışır.",
+  "airMouseSensitivity": "Air mouse hassasiyeti",
+  "airMouseTitle": "Air mouse",
+  "allComputers": "Tümü",
+  "appLock": "Uygulama kilidi",
+  "appLockHelp": "Açılışta ve arka planda 1 dakika kaldıktan sonra parmak izi, yüz ya da PIN ister",
+  "appName": "Abdy Remote",
+  "backAgainToEnd": "Oturumu bitirmek için bir kez daha geri git",
+  "battery": "Pil",
+  "batteryCharging": "Pil {percent}, şarjda",
+  "@batteryCharging": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryLevel": "Pil {percent}",
+  "@batteryLevel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryLow": "Pil azaldı",
+  "browseFiles": "PC dosyalarına göz at",
+  "browseFilesOff": "PC uygulamasında paylaşılan klasör yok",
+  "cameraDeniedText": "QR kodu okumak için kamera gerekli. İzni ayarlardan verebilir ya da kodu elle girebilirsin.",
+  "cameraDeniedTitle": "Kamera izni yok",
+  "cameraErrorText": "Kamera açılamadı. Başka bir uygulama kullanıyor olabilir.",
+  "cameraErrorTitle": "Kamera kullanılamıyor",
+  "cancelTransfer": "Aktarımı iptal et",
+  "charging": "Şarj oluyor",
+  "chooseKeys": "Tuş seç",
+  "clearList": "Listeyi temizle",
+  "clipboardEmpty": "Telefonun panosunda metin yok",
+  "clipboardOffOnPc": "Pano paylaşımı PC uygulamasında kapalı",
+  "clipboardOffer": "PC'de metin kopyalandı",
+  "clipboardSend": "Telefon panosunu PC'ye gönder",
+  "clipboardSent": "Pano gönderildi",
+  "clipboardSync": "Panoyu eşitle",
+  "clipboardSyncHelp": "Oturum sürerken kopyalanan metin iki cihazda da bulunur",
+  "clipboardTooLong": "Panodaki metin göndermek için çok uzun",
+  "close": "Kapat",
+  "closeTools": "Araçları gizle",
+  "colorBlue": "Mavi",
+  "colorGreen": "Yeşil",
+  "colorOrange": "Turuncu",
+  "colorSlate": "Gri",
+  "colorTeal": "Çam yeşili",
+  "colorViolet": "Mor",
+  "computer": "Bilgisayar",
+  "connect": "Bağlan",
+  "connectingTo": "Bağlanılıyor: {name}",
+  "@connectingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionLocal": "Yerel ağ",
+  "connectionUnknown": "Bağlantı türü bilinmiyor",
+  "continueWithoutLock": "Kilitsiz devam et",
+  "copy": "Kopyala",
+  "cpu": "İşlemci",
+  "cpuLevel": "İşlemci {percent}",
+  "@cpuLevel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseErrorText": "Telefonda boş yer kaldığından emin olup uygulamayı yeniden aç.",
+  "databaseErrorTitle": "Kayıtlar okunamadı",
+  "defaultQuality": "Varsayılan görüntü kalitesi",
+  "delaySeconds": "{value} sn",
+  "@delaySeconds": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Sil",
+  "deleteMacroText": "Makro bu telefondan ve sunucudaki yedekten silinir.",
+  "deleteMacroTitle": "“{name}” silinsin mi?",
+  "@deleteMacroTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceFingerprint": "Bu telefonun parmak izi",
+  "discard": "Vazgeç",
+  "discardText": "Yaptığın değişiklikler kaydedilmedi.",
+  "discardTitle": "Kaydetmeden çıkılsın mı?",
+  "disk": "Disk",
+  "diskFree": "{size} boş",
+  "@diskFree": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "diskFull": "Disk neredeyse dolu",
+  "done": "Tamam",
+  "download": "İndirme",
+  "downloadQueued": "İndiriliyor: {name}",
+  "@downloadQueued": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "durationDays": "{days} gün {hours} sa",
+  "@durationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} sa {minutes} dk",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} dk",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationSeconds": "{seconds} sn",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "edit": "Düzenle",
+  "editMacro": "Makroyu düzenle",
+  "editShortcuts": "Kısayol tuşları",
+  "editShortcutsHelp": "Sıralamak için sağdaki tutamaçtan sürükle. Düzen bu bilgisayara özeldir ve yedeklenir.",
+  "enterByHand": "Kodu elle gir",
+  "filesAndClipboard": "Dosya ve pano",
+  "filesQueued": "{count} dosya gönderiliyor: {name}",
+  "@filesQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "firstFrame": "ilk kare {time}",
+  "@firstFrame": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "folderEmptyText": "Bu klasörde gösterilecek dosya yok.",
+  "folderEmptyTitle": "Klasör boş",
+  "folderErrorText": "Klasör taşınmış, silinmiş ya da artık paylaşılmıyor olabilir.",
+  "folderErrorTitle": "Klasör açılamadı",
+  "folderTruncated": "Yalnızca ilk {count} öğe gösteriliyor.",
+  "@folderTruncated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "followPhone": "Telefonla aynı",
+  "gestureDrag": "Tek parmakla sürükle",
+  "gestureGuide": "Dokunma rehberi",
+  "gestureLongPress": "Basılı tut",
+  "gestureMovesCursor": "İmleci taşır",
+  "gesturePinch": "İki parmakla aç ya da kapat",
+  "gestureScrolls": "Kaydırır",
+  "gestureScrollsOrPans": "Kaydırır, yakınken görünümü taşır",
+  "gestureSelects": "Seçer ya da taşır",
+  "gestureTap": "Tek parmakla dokun",
+  "gestureTapDrag": "Dokun, hemen ardından basıp sürükle",
+  "gestureThreeTap": "Üç parmakla dokun",
+  "gestureTwoDrag": "İki parmakla sürükle",
+  "gestureTwoTap": "İki parmakla dokun",
+  "gestureZooms": "Yakınlaştırır",
+  "goToList": "Listeye dön",
+  "haptics": "Titreşim",
+  "history": "Geçmiş",
+  "historyEmptyText": "Bir bilgisayara bağlandığında süre, bağlantı türü ve gecikme burada görünür.",
+  "historyEmptyTitle": "Henüz oturum yok",
+  "iconBolt": "Şimşek",
+  "iconCode": "Kod",
+  "iconDesktop": "Masaüstü",
+  "iconFolder": "Klasör",
+  "iconKeyboard": "Klavye",
+  "iconLock": "Kilit",
+  "iconMail": "Posta",
+  "iconNext": "İleri",
+  "iconPlay": "Oynat",
+  "iconPrevious": "Geri",
+  "iconScreenshot": "Ekran görüntüsü",
+  "iconStar": "Yıldız",
+  "iconText": "Metin",
+  "iconVideo": "Kamera",
+  "iconVolume": "Ses",
+  "iconWeb": "Web",
+  "keyActive": "{key}, sonraki tuş için basılı",
+  "@keyActive": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "keyBackspace": "Geri sil",
+  "keyDelete": "Sil",
+  "keyDown": "Aşağı ok",
+  "keyLeft": "Sol ok",
+  "keyLocked": "{key}, kilitli",
+  "@keyLocked": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "keyRight": "Sağ ok",
+  "keyUp": "Yukarı ok",
+  "keysDigits": "Rakamlar",
+  "keysFunction": "Fonksiyon tuşları",
+  "keysLetters": "Harfler",
+  "keysSigns": "İşaretler",
+  "keysSpecial": "Özel tuşlar",
+  "language": "Dil",
+  "lastKnownValues": "Son bilinen değerler, {ago}",
+  "@lastKnownValues": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "leftClick": "Sol tık",
+  "licenses": "Açık kaynak lisansları",
+  "lock": "Kilitle",
+  "lockDone": "Bilgisayar kilitlendi",
+  "lockText": "Kilit ekranı uzaktan açılamaz. Bilgisayarı yeniden kullanmak için başına gitmen gerekir.",
+  "lockTitle": "Bilgisayar kilitlensin mi?",
+  "lockedOutText": "Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.",
+  "lockedText": "Bilgisayarların yalnızca sana açık.",
+  "lockedTitle": "Kilitli",
+  "macroAppFailed": "Uygulama açılamadı",
+  "macroAppNotAllowed": "Bu uygulama PC'deki izin listesinde yok",
+  "macroBusy": "Başka bir makro çalışıyor",
+  "macroFailed": "çalışmadı ({code})",
+  "@macroFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "macroNameHint": "Örneğin: Sonraki slayt",
+  "macroSafety": "Makrolar yalnızca tuşlara basar, metin yazar ve PC'de izin verdiğin uygulamaları açar.",
+  "macros": "Makrolar",
+  "macrosEmptyText": "Tek dokunuşla tuş dizisi çalıştır ya da uygulama aç. Hazır bir setle başlayabilirsin.",
+  "macrosEmptyTitle": "Henüz makro yok",
+  "meaningCopy": "Kopyala",
+  "meaningCut": "Kes",
+  "meaningPaste": "Yapıştır",
+  "meaningRefresh": "Yenile",
+  "meaningSave": "Kaydet",
+  "meaningShowDesktop": "Masaüstünü göster",
+  "meaningSwitchWindow": "Pencere değiştir",
+  "meaningTaskManager": "Görev Yöneticisi",
+  "meaningUndo": "Geri al",
+  "mediaMute": "Sesi kapat ya da aç",
+  "mediaNext": "Sonraki",
+  "mediaPlayPause": "Oynat ya da duraklat",
+  "mediaPrevious": "Önceki",
+  "mediaStop": "Durdur",
+  "mediaVolumeDown": "Sesi azalt",
+  "mediaVolumeUp": "Sesi artır",
+  "middleClick": "Orta tık",
+  "milliseconds": "{ms} ms",
+  "@milliseconds": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "modeButton": "İmleç modu: {mode}",
+  "@modeButton": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "modeChanged": "{mode} modu",
+  "@modeChanged": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "modeTouch": "Dokunma",
+  "modeTouchHelp": "Uzak ekrana parmağınla doğrudan dokunursun.",
+  "modeTrackpad": "Trackpad",
+  "modeTrackpadHelp": "Ekran bir dizüstünün trackpad'i gibi çalışır; imleç parmağının hareketini izler.",
+  "modifierKeys": "Basılı tutulan tuşlar",
+  "monitor": "Monitör",
+  "moreActionsFor": "Diğer işlemler: {name}",
+  "@moreActionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mute": "Sesi kapat",
+  "name": "Ad",
+  "naturalScroll": "Doğal kaydırma",
+  "naturalScrollHelp": "İçerik parmaklarınla aynı yöne gider",
+  "networkEthernet": "Kablolu ağ",
+  "networkNone": "Ağ yok",
+  "networkOther": "Diğer ağ",
+  "newMacro": "Yeni makro",
+  "noAllowedApps": "PC uygulamasındaki izin listesi boş. Önce oradan uygulama ekle.",
+  "noAppForFile": "Bu dosyayı açacak bir uygulama yok",
+  "noScreenLockText": "Uygulama kilidi telefonunun kendi kilidini kullanır. Telefonunda PIN, desen ya da parmak izi ayarlı değil; bu yüzden telefonu eline alan herkes bilgisayarına bağlanabilir.",
+  "noScreenLockTitle": "Telefonunda ekran kilidi yok",
+  "noSharesText": "PC'deki uygulamada “Paylaşılan klasörler” bölümünden bir klasör ekle.",
+  "noSharesTitle": "Paylaşılan klasör yok",
+  "noticeInputBlocked": "PC'de yönetici yetkili bir pencere açık. Windows bu pencereye uzaktan girdiye izin vermiyor.",
+  "noticeLocked": "Bilgisayar kilitlendi. Kilit ekranı uzaktan açılamaz.",
+  "noticeUnlocked": "Bilgisayarın kilidi açıldı",
+  "onBattery": "Pilden çalışıyor",
+  "openSettings": "Ayarları aç",
+  "openTools": "Araçları göster",
+  "pair": "Eşleştir",
+  "pairAgain": "Yeniden eşleştir",
+  "pairApproveText": "Bilgisayarında açılan pencerede bu telefona izin ver.",
+  "pairApproveTitle": "PC'de onayla",
+  "pairBadCodeText": "PC'de yazan 12 karakteri denetle. Kod her denemede yenilenir.",
+  "pairBadCodeTitle": "Kod doğru değil",
+  "pairBadLinkText": "Bu QR kod Abdy Remote'a ait değil. PC'deki uygulamada “Telefon eşleştir” ekranını aç.",
+  "pairBadLinkTitle": "Farklı bir QR kod",
+  "pairBadServerText": "Adres, PC uygulamasında kodun altında yazar.",
+  "pairBadServerTitle": "Sunucu adresi okunamadı",
+  "pairConnectingText": "Bu genellikle birkaç saniye sürer.",
+  "pairConnectingTitle": "Sunucuya bağlanılıyor",
+  "pairDeclinedText": "PC'de istek reddedildi. Yanlışlıkla olduysa yeni bir kodla yeniden dene.",
+  "pairDeclinedTitle": "İstek reddedildi",
+  "pairDoneText": "Bilgisayar artık listende. Bir dokunuşla bağlanabilirsin.",
+  "pairDoneTitle": "{name} eşleşti",
+  "@pairDoneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairExpiredText": "Kodlar 2 dakika geçerlidir. PC'de yeni bir kod oluştur.",
+  "pairExpiredTitle": "Kodun süresi doldu",
+  "pairInsecureText": "Şifresiz http yalnızca ev ağındaki adresler için kabul edilir. Adres https ile başlamalı.",
+  "pairInsecureTitle": "Güvenli olmayan adres",
+  "pairManualText": "PC'deki uygulamada “Telefon eşleştir” ekranını aç ve orada yazanları gir.",
+  "pairManualTitle": "Kodu elle gir",
+  "pairNotFoundText": "Kodun süresi dolmuş ya da PC'nin bağlantısı kopmuş olabilir. PC'de yeni bir kod oluştur.",
+  "pairNotFoundTitle": "Bu kodla bekleyen PC yok",
+  "pairNotTrustedText": "Yanıt veren cihaz kodu kanıtlayamadı. Eşleştirme güvenlik için durduruldu.",
+  "pairNotTrustedTitle": "Kimlik doğrulanamadı",
+  "pairRateText": "Bir dakika bekleyip yeniden dene.",
+  "pairRateTitle": "Çok fazla deneme",
+  "pairServerErrorText": "Sunucu isteği işleyemedi. Biraz sonra yeniden dene.",
+  "pairServerErrorTitle": "Sunucu hatası",
+  "pairTitle": "Bilgisayar ekle",
+  "pairingCode": "Eşleştirme kodu",
+  "pairingCodeHelp": "Büyük ya da küçük harf fark etmez",
+  "panel": "Panel",
+  "panelConnecting": "Bağlanılıyor",
+  "panelLive": "Canlı",
+  "panelNotConnected": "Bağlı değil",
+  "pcSound": "PC sesini telefonda çal",
+  "pcSoundUnavailable": "Bu oturumda kullanılamıyor",
+  "pickerFailed": "Dosya açılamadı",
+  "pointerMode": "İmleç modu",
+  "pointerSensitivity": "İmleç hassasiyeti",
+  "power": "Güç",
+  "powerFailed": "Bilgisayar isteği yerine getirmedi",
+  "primaryMonitor": "ana monitör",
+  "privacyText": "Görüntü, tuşlar ve dosyalar telefonla bilgisayar arasında doğrudan ve şifreli gider; sunucudan geçmez. Uygulama kullanım verisi toplamaz.",
+  "privacyTitle": "Gizlilik",
+  "problemBusyText": "Bilgisayara şu an başka bir telefon bağlı.",
+  "problemBusyTitle": "Bilgisayar meşgul",
+  "problemCaptureText": "Bilgisayar ekranını paylaşamadı. Ekran kapalı, kilitli ya da bir yönetici penceresi açık olabilir.",
+  "problemCaptureTitle": "Görüntü alınamadı",
+  "problemClockText": "Telefonun ya da bilgisayarın saati yanlış. İkisinde de otomatik saati aç.",
+  "problemClockTitle": "Saatler uyuşmuyor",
+  "problemEndedText": "Bağlantı bilgisayardan sonlandırıldı.",
+  "problemEndedTitle": "Oturum PC'de kapatıldı",
+  "problemHostText": "PC'deki uygulamayı yeniden başlatıp dene.",
+  "problemHostTitle": "Bilgisayarda bir hata oluştu",
+  "problemLostText": "Ağ kesildi ya da bilgisayar uykuya geçti.",
+  "problemLostTitle": "Bağlantı koptu",
+  "problemNoAnswerText": "Bilgisayar çevrimiçi görünüyor ama yanıt vermiyor. Biraz sonra yeniden dene.",
+  "problemNoAnswerTitle": "Yanıt gelmedi",
+  "problemNoPathText": "Telefon ve bilgisayar birbirine ulaşamıyor. Tailscale'in ikisinde de açık olduğunu denetle.",
+  "problemNoPathTitle": "Doğrudan yol bulunamadı",
+  "problemNotPairedText": "Eşleşme bilgisayardan kaldırılmış. Bağlanmak için yeniden eşleştir.",
+  "problemNotPairedTitle": "Eşleşme sona ermiş",
+  "problemOfflineText": "Bilgisayar kapalı, uykuda ya da internete bağlı değil.",
+  "problemOfflineTitle": "Bilgisayar çevrimdışı",
+  "problemReplacedText": "Aynı bilgisayara yeni bir oturum açıldı.",
+  "problemReplacedTitle": "Oturum başka yerde açıldı",
+  "problemShutdownText": "PC'deki uygulama kapatıldı ya da bilgisayar kapanıyor.",
+  "problemShutdownTitle": "PC uygulaması kapandı",
+  "quality": "Görüntü kalitesi",
+  "qualityBalanced": "Dengeli",
+  "qualityBalancedHelp": "1080p, 30 fps",
+  "qualitySharp": "Net",
+  "qualitySharpHelp": "tam çözünürlük, 20 fps",
+  "qualitySmooth": "Akıcı",
+  "qualitySmoothHelp": "720p, 60 fps'ye kadar",
+  "ram": "Bellek",
+  "reconnectingText": "Ağ değişti ya da kesildi",
+  "reconnectingTitle": "Yeniden bağlanılıyor",
+  "remoteScreen": "Uzak masaüstü",
+  "remove": "Kaldır",
+  "removeComputer": "Bilgisayarı kaldır",
+  "removeShortcut": "Kaldır: {key}",
+  "@removeShortcut": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "removeStep": "Adımı kaldır",
+  "removeText": "Eşleşme iki tarafta da silinir; bu bilgisayarın geçmişi ve makroları telefondan kaldırılır.",
+  "removeTitle": "{name} kaldırılsın mı?",
+  "@removeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removedOnlyHere": "Sunucuya ulaşılamadığı için yalnızca telefondan kaldırıldı. PC uygulamasından da kaldır.",
+  "rename": "Yeniden adlandır",
+  "renameHelp": "Yalnızca bu telefonda görünür. PC'deki ad: {name}",
+  "@renameHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reorder": "Sırasını değiştir",
+  "resetToDefault": "Sıfırla",
+  "retry": "Yeniden dene",
+  "revokedText": "Eşleşme bilgisayardan ya da sunucudan kaldırılmış.",
+  "rightClick": "Sağ tık",
+  "runMacro": "Çalıştır: {name}",
+  "@runMacro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "save": "Kaydet",
+  "scanAgain": "Yeniden tara",
+  "scanCode": "QR kodu tara",
+  "scanHelpText": "Bilgisayardaki uygulamada “Telefon eşleştir”e tıkla ve çıkan kodu çerçeveye getir.",
+  "scanHelpTitle": "PC'deki QR kodu göster",
+  "scrollSensitivity": "Kaydırma hassasiyeti",
+  "scrollStrip": "Kaydırma şeridi",
+  "send": "Gönder",
+  "sendFile": "Dosya gönder",
+  "sendWithEnter": "Gönder ve Enter",
+  "sensitivity": "Hassasiyet",
+  "serverAddress": "Sunucu adresi",
+  "serverAddressHelp": "PC uygulamasında kodun altında yazar",
+  "serverUnreachableText": "Telefonda Tailscale açık mı? Liste son bilinen hâliyle gösteriliyor.",
+  "serverUnreachableTitle": "Sunucuya ulaşılamıyor",
+  "sessionCount": "Oturum",
+  "settings": "Ayarlar",
+  "settingsControl": "Denetim",
+  "settingsLook": "Görünüm",
+  "settingsPicture": "Görüntü",
+  "settingsSecurity": "Güvenlik",
+  "settingsWidget": "Ana ekran widget'ı",
+  "setupHostText": "Dizüstünde Abdy Remote'u aç ve “Telefon eşleştir”e tıkla.",
+  "setupHostTitle": "PC uygulamasını aç",
+  "setupScanText": "Ekrandaki kodu okut ve PC'de izin ver. Bu bir kez yapılır.",
+  "setupScanTitle": "QR kodu tara",
+  "setupTailscaleText": "Telefonda ve bilgisayarda aynı hesapla açık olmalı. Böylece ikisi farklı ağlarda da birbirini bulur.",
+  "setupTailscaleTitle": "Tailscale'i aç",
+  "setupText": "Üç adımda telefonundan bilgisayarına ulaş.",
+  "setupTitle": "Bilgisayarını ekle",
+  "share": "Paylaş",
+  "shareNoComputer": "Önce bir bilgisayar eşleştirmen gerekiyor.",
+  "shareSummary": "{count} dosya · {size}",
+  "@shareSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTitle": "Hangi bilgisayara?",
+  "shareTitleOne": "{name} cihazına gönder",
+  "@shareTitleOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFolders": "Paylaşılan klasörler",
+  "shortcutExists": "Bu tuş zaten var",
+  "show": "Göster",
+  "sleep": "Uyku",
+  "sleepDone": "Bilgisayar uykuya geçiyor",
+  "sleepText": "Bağlantı kesilir. Bilgisayar uyanana kadar uzaktan ulaşılamaz.",
+  "sleepTitle": "Bilgisayar uyku moduna alınsın mı?",
+  "statistics": "İstatistikler",
+  "statisticsHelp": "Oturumda fps, gecikme, çözünürlük ve bağlantı türü",
+  "statusOffline": "Çevrimdışı",
+  "statusOfflineSeen": "Çevrimdışı · son görülme {ago}",
+  "@statusOfflineSeen": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOnline": "Çevrimiçi",
+  "statusRevoked": "Eşleşme kaldırıldı",
+  "statusUnknown": "Durum bilinmiyor",
+  "statusUnknownSeen": "Durum bilinmiyor · son görülme {ago}",
+  "@statusUnknownSeen": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "stepApp": "Uygulama aç",
+  "stepDelay": "Bekle",
+  "stepHost": "Bilgisayar yanıtlıyor",
+  "stepKeys": "Tuşlar",
+  "stepMedia": "Medya",
+  "stepPath": "Doğrudan yol aranıyor",
+  "stepPicture": "Görüntü geliyor",
+  "stepServer": "Sunucuya bağlanılıyor",
+  "stepText": "Metin yaz",
+  "stepTextHelp": "Parola yazma: makrolar sunucuya yedeklenir.",
+  "stepTextHint": "Yazılacak metin",
+  "steps": "Adımlar",
+  "stepsEmpty": "Aşağıdan bir adım ekle. Adımlar sırayla çalışır.",
+  "stickyKey": "Dokun: sonraki tuş için. Çift dokun: kilitle",
+  "swapSides": "Tuş ve araçların yerini değiştir",
+  "templateMute": "Sesi kapat",
+  "templateNextSlide": "Sonraki slayt",
+  "templatePreviousSlide": "Önceki slayt",
+  "templateScreenshot": "Ekran görüntüsü",
+  "templateShowDesktop": "Masaüstü",
+  "templateTaskView": "Açık pencereler",
+  "testMacro": "PC'de dene",
+  "textBoxHint": "Göndermeden önce yaz",
+  "textBoxMode": "Metin kutusuyla yaz",
+  "textBoxModeHelp": "Kapalıyken her harf anında gider",
+  "theme": "Tema",
+  "themeDark": "Koyu",
+  "themeLight": "Açık",
+  "toolAirMouse": "Air mouse",
+  "toolEnd": "Bitir",
+  "toolKeyboard": "Klavye",
+  "toolMore": "Diğer",
+  "toolVoice": "Sesle yaz",
+  "torch": "Fener",
+  "totalTime": "Toplam süre",
+  "trackpadHint": "Tek parmak gezdirir, iki parmak kaydırır",
+  "trackpadSurface": "Trackpad yüzeyi",
+  "transferBadName": "Dosya adı kabul edilmedi",
+  "transferCancelled": "İptal edildi",
+  "transferChanged": "Dosya gönderilirken değişti",
+  "transferConnecting": "Bilgisayara bağlanılıyor",
+  "transferDeclined": "Karşı taraf dosyayı kabul etmedi",
+  "transferDoneText": "{count} dosya aktarıldı",
+  "@transferDoneText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDoneTitle": "Aktarım tamamlandı",
+  "transferFailedCode": "Aktarılamadı ({code})",
+  "@transferFailedCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFailedText": "{total} dosyadan {failed} tanesi aktarılamadı",
+  "@transferFailedText": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFailedTitle": "Bazı dosyalar aktarılamadı",
+  "transferHashMismatch": "Dosya bozuk geldiği için silindi. Yeniden dene.",
+  "transferInterrupted": "Uygulama kapandığı için yarıda kaldı",
+  "transferNoSpace": "Yeterli boş yer yok",
+  "transferNotFound": "Dosya artık orada değil",
+  "transferNotificationMore": "{name} ve {remaining} dosya daha",
+  "@transferNotificationMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "transferTooLarge": "Dosya çok büyük",
+  "transferUnreadable": "Dosya okunamadı",
+  "transferWaiting": "Sırada",
+  "transfers": "Aktarımlar",
+  "transfersEmptyText": "Başka bir uygulamada Paylaş'a dokunup Abdy Remote'u seçerek de dosya gönderebilirsin.",
+  "transfersEmptyTitle": "Henüz aktarım yok",
+  "typicalDelay": "Ortanca gecikme",
+  "typicalFirstFrame": "Ortanca ilk kare",
+  "understood": "Anladım",
+  "unknownApp": "Bilinmeyen uygulama",
+  "unlock": "Kilidi aç",
+  "unlockReason": "Bilgisayarlarına ulaşmak için kimliğini doğrula",
+  "unmute": "Sesi aç",
+  "upload": "Yükleme",
+  "uptime": "{duration} açık",
+  "@uptime": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "version": "Sürüm {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDenied": "Mikrofon izni yok",
+  "voiceFailed": "Konuşma tanınamadı. Yeniden dene.",
+  "voiceHint": "Konuştuğun metin burada görünür",
+  "voiceLanguage": "Konuşma dili",
+  "voiceLanguageMissing": "Bu dil telefonda yüklü değil",
+  "voiceListening": "Dinliyor",
+  "voiceNetwork": "Konuşma tanıma için internet gerekiyor",
+  "voiceNoSpeech": "Bir şey duyulmadı",
+  "voiceStart": "Dinlemeyi başlat",
+  "voiceStop": "Dinlemeyi bitir",
+  "voiceTitle": "Sesle yaz",
+  "voiceUnavailable": "Bu telefonda konuşma tanıma hizmeti yok",
+  "volume": "Ses düzeyi",
+  "wake": "Uyandır",
+  "wakeAlreadyOn": "Bilgisayar zaten açık",
+  "wakeFailed": "Uyandırma isteği gönderilemedi",
+  "wakeSent": "Uyandırma isteği gönderildi. Bir dakika kadar sürebilir.",
+  "wakeUnavailableText": "Uyandırma yalnızca bilgisayar evdeki sunucuyla aynı kablolu ağdaysa ve ağ kartı destekliyorsa çalışır.",
+  "wakeUnavailableTitle": "Bu bilgisayar uyandırılamıyor",
+  "widgetComputer": "Gösterilecek bilgisayar",
+  "widgetOffline": "Çevrimdışı · {time}",
+  "@widgetOffline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetOnline": "Çevrimiçi · {time}",
+  "@widgetOnline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
+}
