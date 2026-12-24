@@ -10,3 +10,4 @@ workspace:
   - packages/ui
   - apps/mobile
   - apps/host
+  - apps/server

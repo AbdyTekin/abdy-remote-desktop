@@ -1,0 +1,8 @@
+# Everything is excluded, so a secret or a local file can't end up in an image by accident.
+*
+!pubspec.lock
+!packages/protocol/pubspec.yaml
+!packages/protocol/lib
+!apps/server/pubspec.yaml
+!apps/server/lib
+!apps/server/bin
