@@ -9,3 +9,4 @@ workspace:
   - packages/rtc
   - apps/mobile
   - apps/host
+  - apps/server
