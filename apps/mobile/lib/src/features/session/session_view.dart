@@ -15,6 +15,7 @@ import 'session_colors.dart';
 import 'session_desk.dart';
 import 'session_tools.dart';
 import 'shortcut_keys.dart';
+import 'stall_hint.dart';
 import 'statistics_overlay.dart';
 import 'text_box_bar.dart';
 
@@ -134,6 +135,12 @@ class _Landscape extends ConsumerWidget {
             bottom: keyboard,
             child: TextBoxBar(desk: desk),
           ),
+        Positioned(
+          left: visible.left,
+          width: visible.width,
+          bottom: size.height - visible.bottom + 10,
+          child: StallHint(session: desk.session),
+        ),
         if (settings.showStatistics)
           Positioned(
             left: visible.left + 8,
@@ -174,7 +181,8 @@ class _Portrait extends ConsumerWidget {
     final space = math.max(0.0, size.height - padding.top - bottom - controls);
     final fitted = size.width * content.height / content.width;
     // Touch mode needs the picture itself, so it gets all the space there is.
-    final minPad = isKeyboardOpen ? 96.0 : 200.0;
+    // In split screen both get their half.
+    final minPad = math.min(isKeyboardOpen ? 96.0 : 200.0, space / 2);
     final pictureHeight = isTouch
         ? space
         : math.min(fitted, math.max(space - minPad, math.min(80.0, space)));
@@ -199,6 +207,7 @@ class _Portrait extends ConsumerWidget {
                   desk: desk,
                   child: RemoteScreen(key: const ValueKey('picture'), desk: desk),
                 ),
+                Positioned(left: 0, right: 0, bottom: 10, child: StallHint(session: desk.session)),
                 if (settings.showStatistics)
                   Positioned(left: 8, top: 8, child: StatisticsOverlay(session: desk.session)),
               ],

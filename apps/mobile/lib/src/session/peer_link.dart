@@ -35,6 +35,9 @@ abstract interface class PeerLink {
   Future<void> sendFileChunk(FileChunk chunk);
   Future<LinkStats> readStats();
 
+  /// Total received so far, or null if unknown.
+  Future<int?> receivedBytes();
+
   /// Starts to look for a new path without waiting for the old one to fail.
   void reconnect();
   Future<void> close();
@@ -123,6 +126,9 @@ class RtcPeerLink implements PeerLink {
 
   @override
   Future<LinkStats> readStats() => _link.readStats();
+
+  @override
+  Future<int?> receivedBytes() => _link.receivedBytes();
 
   @override
   void reconnect() => _link.startReconnecting();

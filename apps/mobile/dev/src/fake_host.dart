@@ -292,6 +292,10 @@ class FakePeerLink implements PeerLink {
   double _volume = 0.42;
   bool _muted = false;
   int _tick = 0;
+  int _received = 0;
+
+  /// True to deliver nothing, like a network that has just gone away.
+  bool isSilent = false;
 
   @override
   LinkState state = LinkState.connecting;
@@ -373,6 +377,9 @@ class FakePeerLink implements PeerLink {
       ),
     );
   }
+
+  @override
+  Future<int?> receivedBytes() async => isSilent ? _received : _received += 1000;
 
   @override
   Future<void> handleSignal(Envelope envelope) async {}
@@ -497,7 +504,7 @@ class FakePeerLink implements PeerLink {
   @override
   Future<LinkStats> readStats() async => LinkStats(
     rttMs: 14 + _tick % 5,
-    fps: 29.6 + (_tick % 3) * 0.3,
+    fps: isSilent ? 0 : 29.6 + (_tick % 3) * 0.3,
     bitrate: 3400000 + (_tick % 7) * 180000,
     width: 1920,
     height: 1200,

@@ -25,6 +25,7 @@ const _quick = SessionTimeouts(
   path: Duration(milliseconds: 150),
   picture: Duration(milliseconds: 150),
   statistics: Duration(milliseconds: 20),
+  silence: Duration(milliseconds: 20),
 );
 
 void main() {
@@ -184,6 +185,25 @@ void main() {
       link.setState(LinkState.closed);
       await session.ended;
       expect(session.status.value.problem, SessionProblem.connectionLost);
+    });
+
+    test('silence is noticed before the connection counts as broken', () async {
+      final session = await live();
+      // A still screen keeps sending, so time alone means nothing.
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(session.isStalled.value, isFalse);
+
+      link.isSilent = true;
+      await waitFor(() => session.isStalled.value);
+      expect(session.status.value.isLive, isTrue);
+      link.isSilent = false;
+      await waitFor(() => !session.isStalled.value);
+
+      link.isSilent = true;
+      await waitFor(() => session.isStalled.value);
+      link.setState(LinkState.reconnecting);
+      await settle();
+      expect(session.isStalled.value, isFalse, reason: 'the overlay says it now');
     });
 
     test('moves are merged, numbered and sent absolute', () async {

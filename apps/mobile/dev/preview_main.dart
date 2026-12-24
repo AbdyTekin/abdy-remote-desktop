@@ -205,6 +205,8 @@ class _Preview {
           signaling?.announce();
         case 'link':
           link?.setState(LinkState.values.byName(value));
+        case 'silent':
+          link?.isSilent = value == 'on';
         case 'notice':
           link?.sendNotice(value);
         case 'share':
