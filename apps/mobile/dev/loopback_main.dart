@@ -300,6 +300,28 @@ class _LoopbackHost {
         container.read(routerProvider)
           ..go('/')
           ..push(query['to']!.replaceAll('HOST', identity.deviceId)).ignore();
+      case 'timing':
+        final context = rootNavigatorKey.currentContext!;
+        final container = ProviderScope.containerOf(context, listen: false);
+        final session = container.read(sessionManagerProvider).sessionOf(identity.deviceId);
+        final watch = Stopwatch()..start();
+        for (var i = 0; i < 20; i++) {
+          final signed = await Envelope.signed(
+            identity: identity,
+            type: 'test',
+            to: 'x',
+            payload: const {'a': 1},
+          );
+          await signed.verifySignature(identity.publicKey);
+        }
+        return jsonEncode({
+          'phase': session?.status.value.phase.name,
+          'firstFrameMs': session?.firstFrameMs,
+          'signAndVerifyMs': watch.elapsedMilliseconds / 20,
+          'fps': session?.stats.value.fps,
+          'rttMs': session?.stats.value.rttMs,
+          'size': '${session?.stats.value.width}x${session?.stats.value.height}',
+        });
       case 'break':
         await _client.stop();
         _client.start();

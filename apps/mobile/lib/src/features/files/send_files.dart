@@ -40,6 +40,7 @@ Future<void> queueFiles(
     ..showSnackBar(
       SnackBar(
         content: Text(l10n.filesQueued(files.length, name)),
+        persist: false,
         action: SnackBarAction(label: l10n.show, onPressed: () => router.push('/transfers')),
       ),
     );
