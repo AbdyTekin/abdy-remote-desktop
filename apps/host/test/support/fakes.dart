@@ -346,6 +346,7 @@ class SessionBench {
     receiveFolder: () => receiveFolder,
     monitorName: (monitor) => 'Ekran ${monitor.number}',
     onFilesSaved: (_) {},
+    isLocked: () => false,
     log: log,
   );
 }

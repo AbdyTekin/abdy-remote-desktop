@@ -113,6 +113,7 @@ class HostSession {
     await transport.ready;
     if (_closed) return;
     sendHostInfo();
+    if (_services.isLocked()) _notice('locked');
     await _telemetry.start();
     if (!isScreen) return;
     _cursor.start();

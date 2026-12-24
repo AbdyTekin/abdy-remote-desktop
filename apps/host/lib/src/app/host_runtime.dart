@@ -127,12 +127,14 @@ class HostRuntime {
       receiveFolder: () => receiveFolder,
       monitorName: (monitor) => texts.monitorName(monitor.number),
       onFilesSaved: (names) => unawaited(presenter.notifyFiles(names)),
+      isLocked: () => _isLocked,
       log: log,
     ),
   );
 
   final List<StreamSubscription<Object?>> _subscriptions = [];
   HostConfig? _applied;
+  bool _isLocked = false;
 
   NativeShell get shell => _platform.shell;
   Autostart get autostart => _platform.autostart;
@@ -291,8 +293,10 @@ class HostRuntime {
         _platform.onDisplaysChanged?.call();
         sessions.withSession((session) => unawaited(session.onDisplaysChanged()));
       case ShellEvent.locked:
+        _isLocked = true;
         sessions.withSession((session) => session.onLockChanged(locked: true));
       case ShellEvent.unlocked:
+        _isLocked = false;
         sessions.withSession((session) => session.onLockChanged(locked: false));
       case ShellEvent.resumed:
         // Sleep released the request, and the old connection is dead.

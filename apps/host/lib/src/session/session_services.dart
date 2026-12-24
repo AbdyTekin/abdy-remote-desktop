@@ -23,6 +23,7 @@ class SessionServices {
     required this.receiveFolder,
     required this.monitorName,
     required this.onFilesSaved,
+    required this.isLocked,
     required this.log,
   });
 
@@ -39,5 +40,8 @@ class SessionServices {
   /// Name shown on the phone, in the language of the host.
   final String Function(DisplayMonitor monitor) monitorName;
   final void Function(List<String> names) onFilesSaved;
+
+  /// True while Windows shows its lock screen, which can't be captured or controlled.
+  final bool Function() isLocked;
   final AppLog log;
 }

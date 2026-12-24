@@ -36,7 +36,7 @@ void main() {
       final suffix = '${language.name}-${appearance.name}';
       testWidgets(suffix, (tester) async {
         tester.view
-          ..physicalSize = const Size(1068, 703)
+          ..physicalSize = const Size(1068, 704)
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         final english = language == LanguageChoice.en;

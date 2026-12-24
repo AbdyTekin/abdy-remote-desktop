@@ -183,6 +183,16 @@ void main() {
     expect(transport.last<HostInfo>().clipboardEnabled, isFalse);
   });
 
+  test('tells the phone that the PC is locked, also when it connects later', () async {
+    final bench = await online(devices: [paired(phone)]);
+    bench.shell.eventSink.add(ShellEvent.locked);
+    final transport = await connect(bench);
+    await until(() => transport.control.whereType<ActionResult>().isNotEmpty);
+    expect(transport.last<ActionResult>().code, 'locked');
+    bench.shell.eventSink.add(ShellEvent.unlocked);
+    expect(transport.last<ActionResult>().code, 'unlocked');
+  });
+
   test('ends the session before quitting', () async {
     final bench = await online(devices: [paired(phone)]);
     final transport = await connect(bench);
