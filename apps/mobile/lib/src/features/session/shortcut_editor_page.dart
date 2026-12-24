@@ -8,6 +8,7 @@ import '../../data/shortcut_layout.dart';
 import '../../widgets/common.dart';
 import '../macros/key_picker.dart';
 import '../macros/macro_visuals.dart';
+import '../macros/restored_page.dart';
 
 /// Add, remove and reorder the shortcuts of a PC (FR-23). Every change is stored at once.
 class ShortcutEditorPage extends ConsumerWidget {
@@ -58,7 +59,13 @@ class ShortcutEditorPage extends ConsumerWidget {
             buildDefaultDragHandles: false,
             header: Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text(l10n.editShortcutsHelp),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  RestoredNotice(hostId: hostId),
+                  Text(l10n.editShortcutsHelp),
+                ],
+              ),
             ),
             itemCount: shortcuts.length,
             onReorderItem: (from, to) {

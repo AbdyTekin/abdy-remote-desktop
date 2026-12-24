@@ -2974,6 +2974,669 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
   }
 }
 
+class $RestoredItemsTable extends RestoredItems
+    with TableInfo<$RestoredItemsTable, RestoredItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RestoredItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _hostIdMeta = const VerificationMeta('hostId');
+  @override
+  late final GeneratedColumn<String> hostId = GeneratedColumn<String>(
+    'host_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncKind, String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<SyncKind>($RestoredItemsTable.$converterkind);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, Object?>, String> data =
+      GeneratedColumn<String>(
+        'data',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Map<String, Object?>>($RestoredItemsTable.$converterdata);
+  static const VerificationMeta _deletedMeta = const VerificationMeta('deleted');
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("deleted" IN (0, 1))'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [hostId, kind, itemId, updatedAt, data, deleted];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'restored_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RestoredItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('host_id')) {
+      context.handle(_hostIdMeta, hostId.isAcceptableOrUnknown(data['host_id']!, _hostIdMeta));
+    } else if (isInserting) {
+      context.missing(_hostIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(_itemIdMeta, itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta));
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(_deletedMeta, deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta));
+    } else if (isInserting) {
+      context.missing(_deletedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {hostId, kind, itemId};
+  @override
+  RestoredItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RestoredItemRow(
+      hostId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}host_id'],
+      )!,
+      kind: $RestoredItemsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      ),
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      data: $RestoredItemsTable.$converterdata.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}data'])!,
+      ),
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+    );
+  }
+
+  @override
+  $RestoredItemsTable createAlias(String alias) {
+    return $RestoredItemsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncKind, String, String> $converterkind =
+      const EnumNameConverter<SyncKind>(SyncKind.values);
+  static TypeConverter<Map<String, Object?>, String> $converterdata = const JsonMapConverter();
+}
+
+class RestoredItemRow extends DataClass implements Insertable<RestoredItemRow> {
+  final String hostId;
+  final SyncKind kind;
+  final String itemId;
+  final int updatedAt;
+  final Map<String, Object?> data;
+
+  /// The other side deleted the record.
+  final bool deleted;
+  const RestoredItemRow({
+    required this.hostId,
+    required this.kind,
+    required this.itemId,
+    required this.updatedAt,
+    required this.data,
+    required this.deleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['host_id'] = Variable<String>(hostId);
+    {
+      map['kind'] = Variable<String>($RestoredItemsTable.$converterkind.toSql(kind));
+    }
+    map['item_id'] = Variable<String>(itemId);
+    map['updated_at'] = Variable<int>(updatedAt);
+    {
+      map['data'] = Variable<String>($RestoredItemsTable.$converterdata.toSql(data));
+    }
+    map['deleted'] = Variable<bool>(deleted);
+    return map;
+  }
+
+  RestoredItemsCompanion toCompanion(bool nullToAbsent) {
+    return RestoredItemsCompanion(
+      hostId: Value(hostId),
+      kind: Value(kind),
+      itemId: Value(itemId),
+      updatedAt: Value(updatedAt),
+      data: Value(data),
+      deleted: Value(deleted),
+    );
+  }
+
+  factory RestoredItemRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RestoredItemRow(
+      hostId: serializer.fromJson<String>(json['hostId']),
+      kind: $RestoredItemsTable.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      data: serializer.fromJson<Map<String, Object?>>(json['data']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'hostId': serializer.toJson<String>(hostId),
+      'kind': serializer.toJson<String>($RestoredItemsTable.$converterkind.toJson(kind)),
+      'itemId': serializer.toJson<String>(itemId),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'data': serializer.toJson<Map<String, Object?>>(data),
+      'deleted': serializer.toJson<bool>(deleted),
+    };
+  }
+
+  RestoredItemRow copyWith({
+    String? hostId,
+    SyncKind? kind,
+    String? itemId,
+    int? updatedAt,
+    Map<String, Object?>? data,
+    bool? deleted,
+  }) => RestoredItemRow(
+    hostId: hostId ?? this.hostId,
+    kind: kind ?? this.kind,
+    itemId: itemId ?? this.itemId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    data: data ?? this.data,
+    deleted: deleted ?? this.deleted,
+  );
+  RestoredItemRow copyWithCompanion(RestoredItemsCompanion data) {
+    return RestoredItemRow(
+      hostId: data.hostId.present ? data.hostId.value : this.hostId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      data: data.data.present ? data.data.value : this.data,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RestoredItemRow(')
+          ..write('hostId: $hostId, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('data: $data, ')
+          ..write('deleted: $deleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(hostId, kind, itemId, updatedAt, data, deleted);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RestoredItemRow &&
+          other.hostId == this.hostId &&
+          other.kind == this.kind &&
+          other.itemId == this.itemId &&
+          other.updatedAt == this.updatedAt &&
+          other.data == this.data &&
+          other.deleted == this.deleted);
+}
+
+class RestoredItemsCompanion extends UpdateCompanion<RestoredItemRow> {
+  final Value<String> hostId;
+  final Value<SyncKind> kind;
+  final Value<String> itemId;
+  final Value<int> updatedAt;
+  final Value<Map<String, Object?>> data;
+  final Value<bool> deleted;
+  final Value<int> rowid;
+  const RestoredItemsCompanion({
+    this.hostId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.data = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RestoredItemsCompanion.insert({
+    required String hostId,
+    required SyncKind kind,
+    required String itemId,
+    required int updatedAt,
+    required Map<String, Object?> data,
+    required bool deleted,
+    this.rowid = const Value.absent(),
+  }) : hostId = Value(hostId),
+       kind = Value(kind),
+       itemId = Value(itemId),
+       updatedAt = Value(updatedAt),
+       data = Value(data),
+       deleted = Value(deleted);
+  static Insertable<RestoredItemRow> custom({
+    Expression<String>? hostId,
+    Expression<String>? kind,
+    Expression<String>? itemId,
+    Expression<int>? updatedAt,
+    Expression<String>? data,
+    Expression<bool>? deleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (hostId != null) 'host_id': hostId,
+      if (kind != null) 'kind': kind,
+      if (itemId != null) 'item_id': itemId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (data != null) 'data': data,
+      if (deleted != null) 'deleted': deleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RestoredItemsCompanion copyWith({
+    Value<String>? hostId,
+    Value<SyncKind>? kind,
+    Value<String>? itemId,
+    Value<int>? updatedAt,
+    Value<Map<String, Object?>>? data,
+    Value<bool>? deleted,
+    Value<int>? rowid,
+  }) {
+    return RestoredItemsCompanion(
+      hostId: hostId ?? this.hostId,
+      kind: kind ?? this.kind,
+      itemId: itemId ?? this.itemId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      data: data ?? this.data,
+      deleted: deleted ?? this.deleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (hostId.present) {
+      map['host_id'] = Variable<String>(hostId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>($RestoredItemsTable.$converterkind.toSql(kind.value));
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>($RestoredItemsTable.$converterdata.toSql(data.value));
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RestoredItemsCompanion(')
+          ..write('hostId: $hostId, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('data: $data, ')
+          ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncVersionsTable extends SyncVersions with TableInfo<$SyncVersionsTable, SyncVersionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _hostIdMeta = const VerificationMeta('hostId');
+  @override
+  late final GeneratedColumn<String> hostId = GeneratedColumn<String>(
+    'host_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncKind, String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<SyncKind>($SyncVersionsTable.$converterkind);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [hostId, kind, itemId, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_versions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncVersionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('host_id')) {
+      context.handle(_hostIdMeta, hostId.isAcceptableOrUnknown(data['host_id']!, _hostIdMeta));
+    } else if (isInserting) {
+      context.missing(_hostIdMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(_itemIdMeta, itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta));
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {hostId, kind, itemId};
+  @override
+  SyncVersionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncVersionRow(
+      hostId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}host_id'],
+      )!,
+      kind: $SyncVersionsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      ),
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncVersionsTable createAlias(String alias) {
+    return $SyncVersionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncKind, String, String> $converterkind =
+      const EnumNameConverter<SyncKind>(SyncKind.values);
+}
+
+class SyncVersionRow extends DataClass implements Insertable<SyncVersionRow> {
+  final String hostId;
+  final SyncKind kind;
+  final String itemId;
+  final int updatedAt;
+  const SyncVersionRow({
+    required this.hostId,
+    required this.kind,
+    required this.itemId,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['host_id'] = Variable<String>(hostId);
+    {
+      map['kind'] = Variable<String>($SyncVersionsTable.$converterkind.toSql(kind));
+    }
+    map['item_id'] = Variable<String>(itemId);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  SyncVersionsCompanion toCompanion(bool nullToAbsent) {
+    return SyncVersionsCompanion(
+      hostId: Value(hostId),
+      kind: Value(kind),
+      itemId: Value(itemId),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SyncVersionRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncVersionRow(
+      hostId: serializer.fromJson<String>(json['hostId']),
+      kind: $SyncVersionsTable.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'hostId': serializer.toJson<String>(hostId),
+      'kind': serializer.toJson<String>($SyncVersionsTable.$converterkind.toJson(kind)),
+      'itemId': serializer.toJson<String>(itemId),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  SyncVersionRow copyWith({String? hostId, SyncKind? kind, String? itemId, int? updatedAt}) =>
+      SyncVersionRow(
+        hostId: hostId ?? this.hostId,
+        kind: kind ?? this.kind,
+        itemId: itemId ?? this.itemId,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  SyncVersionRow copyWithCompanion(SyncVersionsCompanion data) {
+    return SyncVersionRow(
+      hostId: data.hostId.present ? data.hostId.value : this.hostId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncVersionRow(')
+          ..write('hostId: $hostId, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(hostId, kind, itemId, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncVersionRow &&
+          other.hostId == this.hostId &&
+          other.kind == this.kind &&
+          other.itemId == this.itemId &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SyncVersionsCompanion extends UpdateCompanion<SyncVersionRow> {
+  final Value<String> hostId;
+  final Value<SyncKind> kind;
+  final Value<String> itemId;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const SyncVersionsCompanion({
+    this.hostId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncVersionsCompanion.insert({
+    required String hostId,
+    required SyncKind kind,
+    required String itemId,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : hostId = Value(hostId),
+       kind = Value(kind),
+       itemId = Value(itemId),
+       updatedAt = Value(updatedAt);
+  static Insertable<SyncVersionRow> custom({
+    Expression<String>? hostId,
+    Expression<String>? kind,
+    Expression<String>? itemId,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (hostId != null) 'host_id': hostId,
+      if (kind != null) 'kind': kind,
+      if (itemId != null) 'item_id': itemId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncVersionsCompanion copyWith({
+    Value<String>? hostId,
+    Value<SyncKind>? kind,
+    Value<String>? itemId,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SyncVersionsCompanion(
+      hostId: hostId ?? this.hostId,
+      kind: kind ?? this.kind,
+      itemId: itemId ?? this.itemId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (hostId.present) {
+      map['host_id'] = Variable<String>(hostId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>($SyncVersionsTable.$converterkind.toSql(kind.value));
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncVersionsCompanion(')
+          ..write('hostId: $hostId, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2984,6 +3647,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransfersTable transfers = $TransfersTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $SyncQueueTable syncQueue = $SyncQueueTable(this);
+  late final $RestoredItemsTable restoredItems = $RestoredItemsTable(this);
+  late final $SyncVersionsTable syncVersions = $SyncVersionsTable(this);
   late final Index sessionLogsByHost = Index(
     'session_logs_by_host',
     'CREATE INDEX session_logs_by_host ON session_logs (host_id, started_at)',
@@ -3000,6 +3665,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transfers,
     settings,
     syncQueue,
+    restoredItems,
+    syncVersions,
     sessionLogsByHost,
   ];
 }
@@ -4449,6 +5116,358 @@ typedef $$SyncQueueTableProcessedTableManager =
       SyncQueueRow,
       PrefetchHooks Function()
     >;
+typedef $$RestoredItemsTableCreateCompanionBuilder = RestoredItemsCompanion Function({
+  required String hostId,
+  required SyncKind kind,
+  required String itemId,
+  required int updatedAt,
+  required Map<String, Object?> data,
+  required bool deleted,
+  Value<int> rowid,
+});
+typedef $$RestoredItemsTableUpdateCompanionBuilder = RestoredItemsCompanion Function({
+  Value<String> hostId,
+  Value<SyncKind> kind,
+  Value<String> itemId,
+  Value<int> updatedAt,
+  Value<Map<String, Object?>> data,
+  Value<bool> deleted,
+  Value<int> rowid,
+});
+
+class $$RestoredItemsTableFilterComposer extends Composer<_$AppDatabase, $RestoredItemsTable> {
+  $$RestoredItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get hostId =>
+      $composableBuilder(column: $table.hostId, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<SyncKind, SyncKind, String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Map<String, Object?>, Map<String, Object>, String> get data =>
+      $composableBuilder(
+        column: $table.data,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => ColumnFilters(column));
+}
+
+class $$RestoredItemsTableOrderingComposer extends Composer<_$AppDatabase, $RestoredItemsTable> {
+  $$RestoredItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get hostId =>
+      $composableBuilder(column: $table.hostId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => ColumnOrderings(column));
+}
+
+class $$RestoredItemsTableAnnotationComposer extends Composer<_$AppDatabase, $RestoredItemsTable> {
+  $$RestoredItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get hostId =>
+      $composableBuilder(column: $table.hostId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SyncKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, Object?>, String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+}
+
+class $$RestoredItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RestoredItemsTable,
+          RestoredItemRow,
+          $$RestoredItemsTableFilterComposer,
+          $$RestoredItemsTableOrderingComposer,
+          $$RestoredItemsTableAnnotationComposer,
+          $$RestoredItemsTableCreateCompanionBuilder,
+          $$RestoredItemsTableUpdateCompanionBuilder,
+          (RestoredItemRow, BaseReferences<_$AppDatabase, $RestoredItemsTable, RestoredItemRow>),
+          RestoredItemRow,
+          PrefetchHooks Function()
+        > {
+  $$RestoredItemsTableTableManager(_$AppDatabase db, $RestoredItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$RestoredItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RestoredItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RestoredItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> hostId = const Value.absent(),
+                Value<SyncKind> kind = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<Map<String, Object?>> data = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RestoredItemsCompanion(
+                hostId: hostId,
+                kind: kind,
+                itemId: itemId,
+                updatedAt: updatedAt,
+                data: data,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String hostId,
+                required SyncKind kind,
+                required String itemId,
+                required int updatedAt,
+                required Map<String, Object?> data,
+                required bool deleted,
+                Value<int> rowid = const Value.absent(),
+              }) => RestoredItemsCompanion.insert(
+                hostId: hostId,
+                kind: kind,
+                itemId: itemId,
+                updatedAt: updatedAt,
+                data: data,
+                deleted: deleted,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RestoredItemsTable, RestoredItemRow>(table),
+                  BaseReferences<_$AppDatabase, $RestoredItemsTable, RestoredItemRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RestoredItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RestoredItemsTable,
+      RestoredItemRow,
+      $$RestoredItemsTableFilterComposer,
+      $$RestoredItemsTableOrderingComposer,
+      $$RestoredItemsTableAnnotationComposer,
+      $$RestoredItemsTableCreateCompanionBuilder,
+      $$RestoredItemsTableUpdateCompanionBuilder,
+      (RestoredItemRow, BaseReferences<_$AppDatabase, $RestoredItemsTable, RestoredItemRow>),
+      RestoredItemRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncVersionsTableCreateCompanionBuilder = SyncVersionsCompanion Function({
+  required String hostId,
+  required SyncKind kind,
+  required String itemId,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $$SyncVersionsTableUpdateCompanionBuilder = SyncVersionsCompanion Function({
+  Value<String> hostId,
+  Value<SyncKind> kind,
+  Value<String> itemId,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $$SyncVersionsTableFilterComposer extends Composer<_$AppDatabase, $SyncVersionsTable> {
+  $$SyncVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get hostId =>
+      $composableBuilder(column: $table.hostId, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<SyncKind, SyncKind, String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$SyncVersionsTableOrderingComposer extends Composer<_$AppDatabase, $SyncVersionsTable> {
+  $$SyncVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get hostId =>
+      $composableBuilder(column: $table.hostId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SyncVersionsTableAnnotationComposer extends Composer<_$AppDatabase, $SyncVersionsTable> {
+  $$SyncVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get hostId =>
+      $composableBuilder(column: $table.hostId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SyncKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SyncVersionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncVersionsTable,
+          SyncVersionRow,
+          $$SyncVersionsTableFilterComposer,
+          $$SyncVersionsTableOrderingComposer,
+          $$SyncVersionsTableAnnotationComposer,
+          $$SyncVersionsTableCreateCompanionBuilder,
+          $$SyncVersionsTableUpdateCompanionBuilder,
+          (SyncVersionRow, BaseReferences<_$AppDatabase, $SyncVersionsTable, SyncVersionRow>),
+          SyncVersionRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncVersionsTableTableManager(_$AppDatabase db, $SyncVersionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SyncVersionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SyncVersionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncVersionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> hostId = const Value.absent(),
+                Value<SyncKind> kind = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncVersionsCompanion(
+                hostId: hostId,
+                kind: kind,
+                itemId: itemId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String hostId,
+                required SyncKind kind,
+                required String itemId,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncVersionsCompanion.insert(
+                hostId: hostId,
+                kind: kind,
+                itemId: itemId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncVersionsTable, SyncVersionRow>(table),
+                  BaseReferences<_$AppDatabase, $SyncVersionsTable, SyncVersionRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncVersionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncVersionsTable,
+      SyncVersionRow,
+      $$SyncVersionsTableFilterComposer,
+      $$SyncVersionsTableOrderingComposer,
+      $$SyncVersionsTableAnnotationComposer,
+      $$SyncVersionsTableCreateCompanionBuilder,
+      $$SyncVersionsTableUpdateCompanionBuilder,
+      (SyncVersionRow, BaseReferences<_$AppDatabase, $SyncVersionsTable, SyncVersionRow>),
+      SyncVersionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4462,4 +5481,8 @@ class $AppDatabaseManager {
   $$TransfersTableTableManager get transfers => $$TransfersTableTableManager(_db, _db.transfers);
   $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
   $$SyncQueueTableTableManager get syncQueue => $$SyncQueueTableTableManager(_db, _db.syncQueue);
+  $$RestoredItemsTableTableManager get restoredItems =>
+      $$RestoredItemsTableTableManager(_db, _db.restoredItems);
+  $$SyncVersionsTableTableManager get syncVersions =>
+      $$SyncVersionsTableTableManager(_db, _db.syncVersions);
 }

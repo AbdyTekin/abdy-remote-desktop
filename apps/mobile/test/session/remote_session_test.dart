@@ -426,6 +426,22 @@ void main() {
       screen.release();
     });
 
+    test('after a lost connection the next user gets a new session', () async {
+      final panel = manager.acquire(host.id, SessionMode.data);
+      final lost = await panel.usable();
+      await link.close();
+      await waitFor(() => lost.status.value.isEnded);
+      await expectLater(panel.usable(), throwsA(isA<SessionException>()));
+
+      final macro = manager.acquire(host.id, SessionMode.data);
+      final next = await macro.usable();
+      expect(next, isNot(same(lost)));
+      expect(next.status.value.isUsable, isTrue);
+      expect(await panel.usable(), same(next));
+      macro.release();
+      panel.release();
+    });
+
     test('retry starts again after a failure', () async {
       host.rejectWith = SessionRejectReason.busy;
       final lease = manager.acquire(host.id, SessionMode.screen);

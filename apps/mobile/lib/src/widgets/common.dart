@@ -235,6 +235,7 @@ Future<bool> confirm(
   required String title,
   required String text,
   required String action,
+  String? cancel,
   bool isDestructive = true,
 }) async {
   final scheme = Theme.of(context).colorScheme;
@@ -246,7 +247,7 @@ Future<bool> confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          child: Text(cancel ?? MaterialLocalizations.of(context).cancelButtonLabel),
         ),
         FilledButton(
           style: isDestructive

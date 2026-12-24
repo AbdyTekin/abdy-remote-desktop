@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:ard_protocol/ard_protocol.dart' show ProtocolException;
+import 'package:ard_protocol/ard_protocol.dart';
 
 import '../data/history_repository.dart';
 import '../data/host_repository.dart';
@@ -13,8 +14,12 @@ import 'server_directory.dart';
 ///
 /// Runs whenever a server comes online and shortly after a local change. Everything that
 /// can't be sent stays in the database, so being offline needs no special handling.
+///
+/// Records are signed on their way out and checked on their way in, because the server is
+/// only trusted to store them, not to write them.
 class SyncService {
   SyncService({
+    required DeviceIdentity identity,
     required ServerDirectory directory,
     required HostRepository hosts,
     required SyncedRepository records,
@@ -22,7 +27,8 @@ class SyncService {
     required SettingsRepository settings,
     required ServerApi Function(Uri server) apiFor,
     this.delay = const Duration(seconds: 2),
-  }) : _directory = directory,
+  }) : _identity = identity,
+       _directory = directory,
        _hosts = hosts,
        _records = records,
        _history = history,
@@ -31,6 +37,10 @@ class SyncService {
 
   static const int _pageSize = 100;
 
+  /// The server refuses bodies over 1 MiB. Leaves room for the JSON around the records.
+  static const int _maxUploadBytes = 900 * 1024;
+
+  final DeviceIdentity _identity;
   final ServerDirectory _directory;
   final HostRepository _hosts;
   final SyncedRepository _records;
@@ -84,10 +94,16 @@ class SyncService {
     ];
     if (hostIds.isEmpty) return;
     final api = _apiFor(Uri.parse(server));
+    // One after the other, but each on its own: a record the server refuses must not keep
+    // this phone from getting the others.
+    await _attempt(() => _push(api, hostIds));
+    await _attempt(() => _pull(api, server, hostIds.toSet()));
+    await _attempt(() => _uploadSessions(api, hostIds));
+  }
+
+  static Future<void> _attempt(Future<void> Function() step) async {
     try {
-      await _push(api, hostIds);
-      await _pull(api, server);
-      await _uploadSessions(api, hostIds);
+      await step();
     } on ApiException {
       return; // Tried again with the next connection or change.
     } on ProtocolException {
@@ -99,20 +115,44 @@ class SyncService {
     while (true) {
       final items = await _records.pending(hostIds, limit: _pageSize);
       if (items.isEmpty) return;
+      final signed = [
+        for (final item in items)
+          // Saved before the limit was checked. It stays on the phone without a backup.
+          if (fitsIntoSyncItem(item.data)) await signSyncItem(item, _identity),
+      ];
       // Refused items are older than the server's version, which the following pull brings.
       // The position it returns is not used: it would skip changes made by other phones.
-      await api.pushChanges(items);
+      for (final batch in _batches(signed)) {
+        await api.pushChanges(batch);
+      }
       await _records.confirm(items);
       if (items.length < _pageSize) return;
     }
   }
 
-  Future<void> _pull(ServerApi api, String server) async {
+  static Iterable<List<SyncItem>> _batches(List<SyncItem> items) sync* {
+    var batch = <SyncItem>[];
+    var size = 0;
+    for (final item in items) {
+      final length = utf8.encode(jsonEncode(item.toJson())).length + 1;
+      if (batch.isNotEmpty && size + length > _maxUploadBytes) {
+        yield batch;
+        batch = [];
+        size = 0;
+      }
+      batch.add(item);
+      size += length;
+    }
+    if (batch.isNotEmpty) yield batch;
+  }
+
+  Future<void> _pull(ServerApi api, String server, Set<String> hostIds) async {
     final key = _cursorKey(server);
     var cursor = int.tryParse(await _settings.read(key) ?? '') ?? 0;
     while (true) {
       final page = await api.pullChanges(cursor);
-      await _records.applyRemote(page.items);
+      final opened = [for (final item in page.items) await openSyncItem(item, _identity.publicKey)];
+      await _records.applyRemote(opened, hostIds: hostIds);
       // Written after the records: a crash in between only repeats harmless work.
       await _settings.write(key, '${page.cursor}');
       if (!page.hasMore || page.cursor == cursor) return;

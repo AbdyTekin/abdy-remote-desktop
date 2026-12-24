@@ -206,16 +206,25 @@ class SessionLease {
   /// Waits until messages can be sent. Throws a [SessionException].
   Future<RemoteSession> usable() async {
     while (true) {
-      final session = _entry.current.value ?? await _next();
+      final session = await _latest();
       try {
         await session.usable;
-        return session;
+        if (!session.status.value.isEnded) return session;
       } on SessionException {
         // A session that was replaced on this phone isn't a failure; its successor counts.
         if (identical(_entry.current.value, session) && !_entry.isStarting) rethrow;
-        if (identical(_entry.current.value, session)) await _next();
       }
     }
+  }
+
+  /// The running session. One that was usable earlier may have ended since; [SessionManager]
+  /// has then begun to replace it, and only the new one is of any use.
+  Future<RemoteSession> _latest() async {
+    final session = _entry.current.value;
+    if (session == null || _entry.isStarting) return _next();
+    final status = session.status.value;
+    if (status.isEnded) throw SessionException(status.problem ?? SessionProblem.connectionLost);
+    return session;
   }
 
   Future<RemoteSession> _next() {

@@ -140,6 +140,7 @@ String transferProblemText(L10n l10n, String code) {
     'hash_mismatch' => l10n.transferHashMismatch,
     'no_space' => l10n.transferNoSpace,
     'too_large' => l10n.transferTooLarge,
+    'size_unknown' => l10n.transferSizeUnknown,
     'bad_name' => l10n.transferBadName,
     'connection_lost' || 'timeout' => l10n.problemLostTitle,
     'declined' => l10n.transferDeclined,

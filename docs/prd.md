@@ -127,7 +127,7 @@ Kamera (FR-01) ve biyometri (FR-05) de bu başlığın parçasıdır.
 | :--- | :--- | :--- | :--- |
 | FR-60 | P0 | Telefonda SQLite | Cihazlar, oturumlar, ayarlar; sunucu kapalıyken liste açılır. |
 | FR-61 | P0 | Uzak sunucu depolama | Cihaz, eşleşme, durum ve oturum kayıtları PostgreSQL'de. |
-| FR-62 | P1 | Senkronizasyon | Kısayol ve makrolar sunucuya yedeklenir; yeni telefonda geri gelir. |
+| FR-62 | P1 | Senkronizasyon | Kısayol ve makrolar sunucuya yedeklenir; yeni telefonda geri gelir. Yeni telefon bunları bir kez gösterip onay ister, hepsi tek dokunuşla eklenebilir. |
 | FR-63 | P1 | Oturum geçmişi | Süre, bağlantı türü ve ortalama gecikmeyle listelenir. |
 
 ## 6. Fonksiyonel olmayan gereksinimler
@@ -210,7 +210,7 @@ Bilinmeyen `v` reddedilir; bilinmeyen `type` yok sayılıp kaydedilir.
 
 | SQLite (telefon) | PostgreSQL (sunucu) |
 | :--- | :--- |
-| `hosts`, `session_logs`, `shortcut_layouts`, `macros`, `transfers`, `settings`, `sync_queue` | `devices`, `pairings`, `presence`, `session_logs`, `sync_items` |
+| `hosts`, `session_logs`, `shortcut_layouts`, `macros`, `transfers`, `settings`, `sync_queue`, `restored_items`, `sync_versions` | `devices`, `pairings`, `presence`, `session_logs`, `sync_items` |
 
 Özel anahtarlar SQLite'ta değil, Android Keystore destekli güvenli depodadır.
 
@@ -223,8 +223,9 @@ Bu uygulama bir bilgisayarın tam denetimini verir; güvenlik özellik değil ö
 | İnternetten saldırı | Sunucu yalnızca tailnet'e açık (Tailscale Serve). Funnel ve port yönlendirme yok. |
 | Tailnet'teki başka cihaz | Her istek eşleşmiş cihazın Ed25519 anahtarıyla imzalı. |
 | Ele geçirilmiş sunucu araya girer | SDP ve içindeki DTLS parmak izi uçtan uca imzalı; karşı tarafın açık anahtarı QR ile yüz yüze alınır. |
+| Ele geçirilmiş sunucu yedekteki makroları ya da kısayolları değiştirir, siler, yenisini ekler veya eski bir sürümü geri getirir | Telefon her kaydı cihaz anahtarıyla imzalar; imza bilgisayarı, türü, kimliği, zamanı, silinme durumunu ve içeriği kapsar. Yalnızca kendi imzası olan ve bildiği son sürümden eski olmayan kayıt doğrudan uygulanır. Diğerleri "yedekten geldi" diye ayrı durur; kullanıcı adımlarını görüp onaylamadan çalışmaz, telefondaki kaydı değiştirmez ve silmez. |
 | Eşleştirme kodunun çalınması | 120 sn ömür, tek kullanım, host'ta onay penceresi. |
-| Çalınan telefon | Biyometrik kilit, host'tan ve sunucudan tek tıkla iptal. |
+| Çalınan telefon | Biyometrik kilit, host'tan ve sunucudan tek tıkla iptal. Kilitliyken tuş ve pano gönderilmez; widget'tan istenen makro kilit açılana kadar bekler. Kilit süresi saat değiştirilerek uzatılamaz. |
 | Bağlı telefonun kendi yetkisini artırması | Oturum sürerken host'ta eşleştirme başlatılamaz ve onaylanamaz; izinler (uygulamalar, klasörler, pano) değiştirilemez. Bağlı telefon host penceresindeki düğmelere de basabildiği için önce oturum bitirilir. |
 | Gizli izleme | Oturum süresince host'ta görünür gösterge; kapatılamaz. |
 | Dosya yoluyla yazma | Hedef klasör sabit, dosya adı temizlenir, `..` ve mutlak yol reddedilir, var olan dosyanın üstüne yazılmaz. |

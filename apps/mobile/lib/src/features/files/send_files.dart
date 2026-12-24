@@ -7,8 +7,10 @@ import '../../app/texts.dart';
 import '../../data/database.dart';
 import '../../data/host_repository.dart';
 import '../../platform/device_files.dart';
+import '../../services/transfer_manager.dart';
 import '../../widgets/common.dart';
 import '../../widgets/laptop_art.dart';
+import 'transfers_page.dart';
 
 /// Lets the user choose files and queues them for [hostId] (FR-51).
 Future<void> pickAndSend(BuildContext context, WidgetRef ref, String hostId) async {
@@ -31,15 +33,33 @@ Future<void> queueFiles(
   List<PickedFile> files,
 ) async {
   final l10n = context.l10n;
+  final problems = {for (final file in files) ?TransferManager.sizeProblem(file.size)};
+  final accepted = [
+    for (final file in files)
+      if (TransferManager.sizeProblem(file.size) == null) file,
+  ];
+  if (problems.isNotEmpty) {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.filesRefusedTitle(files.length - accepted.length)),
+        content: Text([for (final code in problems) transferProblemText(l10n, code)].join('\n\n')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.understood)),
+        ],
+      ),
+    );
+    if (!context.mounted || accepted.isEmpty) return;
+  }
   final router = GoRouter.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final name = ref.read(hostProvider(hostId))?.displayName ?? '';
-  await ref.read(transferManagerProvider).send(hostId, files);
+  await ref.read(transferManagerProvider).send(hostId, accepted);
   messenger
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
-        content: Text(l10n.filesQueued(files.length, name)),
+        content: Text(l10n.filesQueued(accepted.length, name)),
         persist: false,
         action: SnackBarAction(label: l10n.show, onPressed: () => router.push('/transfers')),
       ),

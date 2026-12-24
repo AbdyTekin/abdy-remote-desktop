@@ -11,7 +11,7 @@ import '../../app/texts.dart';
 import '../../app/theme.dart';
 import '../../data/app_settings.dart';
 import '../../data/host_repository.dart';
-import '../../platform/system_bridge.dart';
+import '../../platform/screen_hold.dart';
 import '../../session/gesture_engine.dart';
 import '../../session/remote_session.dart';
 import '../../session/session_manager.dart';
@@ -65,7 +65,7 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
   late final SessionLease _lease = ref
       .read(sessionManagerProvider)
       .acquire(widget.hostId, SessionMode.screen);
-  late final SystemBridge _system = ref.read(systemBridgeProvider);
+  late final ScreenHold _screen = ref.read(screenHoldProvider);
   late bool _isAirMouse = widget.startWithAirMouse;
   SessionDesk? _desk;
   RemoteSession? _followed;
@@ -86,7 +86,7 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
     WidgetsBinding.instance.addObserver(this);
     _lease.current.addListener(_onSession);
     FullScreen.enter();
-    unawaited(_system.keepScreenOn(enabled: true));
+    _screen.acquire();
     _onSession();
   }
 
@@ -99,7 +99,7 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
     _lease.release();
     _desk?.dispose();
     FullScreen.leave();
-    unawaited(_system.keepScreenOn(enabled: false));
+    _screen.release();
     super.dispose();
   }
 

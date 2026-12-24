@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,7 @@ import '../features/lock/lock_controller.dart';
 import '../features/macros/macro_tile.dart';
 import '../platform/system_bridge.dart';
 import '../widgets/common.dart';
+import 'lifecycle.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'texts.dart';
@@ -34,7 +36,10 @@ class _AppCoordinatorState extends ConsumerState<AppCoordinator> with WidgetsBin
   /// Android doesn't freeze an app that was away for less than this.
   static const Duration _healthyAbsence = Duration(seconds: 8);
 
-  DateTime? _leftAt;
+  Duration? _leftAt;
+
+  /// Taken out of Android's inbox, but not carried out yet.
+  final Queue<ExternalRequest> _requests = Queue();
   Timer? _widgetTimer;
   String? _lastWidget;
 
@@ -66,12 +71,13 @@ class _AppCoordinatorState extends ConsumerState<AppCoordinator> with WidgetsBin
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) _leftAt = DateTime.now();
+    final now = ref.read(elapsedTimeProvider)();
+    if (state == AppLifecycleState.paused) _leftAt = now;
     if (state != AppLifecycleState.resumed) return;
     final left = _leftAt;
     _leftAt = null;
     final directory = ref.read(serverDirectoryProvider);
-    if (left != null && DateTime.now().difference(left) >= _healthyAbsence) {
+    if (left != null && now - left >= _healthyAbsence) {
       unawaited(directory.reconnect());
     } else {
       // Glancing at a notification is no reason to drop a working connection.
@@ -80,41 +86,61 @@ class _AppCoordinatorState extends ConsumerState<AppCoordinator> with WidgetsBin
     unawaited(_handleRequests());
   }
 
+  /// Swallows every page that Android asks for. The app has no links from outside, and a page
+  /// opened by another app would replace a running session, even below the lock.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async => true;
+
   void _onNetworkChanged() {
     unawaited(ref.read(serverDirectoryProvider).reconnect());
     ref.read(sessionManagerProvider).onNetworkChanged();
   }
 
-  /// Requests stay in Android's inbox until the app is unlocked (FR-05).
+  /// Whether something may be done in the user's name: the app is in front of them and
+  /// unlocked (FR-05). This observer hears of a return before the lock does, so the lock is
+  /// told first.
+  bool _mayAct() {
+    if (!mounted || !isAppResumed) return false;
+    ref.read(lockProvider.notifier).onReturn();
+    return ref.read(lockProvider) == LockPhase.unlocked;
+  }
+
+  /// Requests wait until the app is in front and unlocked. That is checked again for each
+  /// one, because the one before may have taken long enough for the app to lock.
   Future<void> _handleRequests() async {
-    if (!mounted || ref.read(lockProvider) != LockPhase.unlocked) return;
-    final requests = await _system.takeRequests();
-    if (!mounted || requests.isEmpty) return;
+    if (!_mayAct()) return;
+    _requests.addAll(await _system.takeRequests());
+    if (_requests.isEmpty) return;
     // Right after the start the first page may not be there yet.
     await WidgetsBinding.instance.endOfFrame;
-    for (final request in requests) {
+    while (_requests.isNotEmpty && _mayAct()) {
       final context = rootNavigatorKey.currentContext;
       if (context == null || !context.mounted) return;
-      switch (request) {
-        case ShareFilesRequest(:final uris):
-          final files = await ref.read(deviceFilesProvider).describe(uris);
-          if (!context.mounted) return;
-          if (files.isEmpty) {
-            showMessage(context, context.l10n.pickerFailed);
-          } else {
-            await ShareSheet.show(context, files);
-          }
-        case OpenHostRequest(:final hostId):
-          final host = await ref.read(hostRepositoryProvider).byId(hostId);
-          if (host == null || !context.mounted) continue;
-          _showPanel(context, hostId);
-        case RunMacroRequest(:final hostId, :final macroId):
-          final macros = await ref.read(syncedRepositoryProvider).macros(hostId);
-          final macro = macros.where((macro) => macro.id == macroId).firstOrNull;
-          if (macro == null || !context.mounted) continue;
-          _showPanel(context, hostId);
-          await runMacro(context, ref, macro);
-      }
+      await _handle(context, _requests.removeFirst());
+    }
+  }
+
+  Future<void> _handle(BuildContext context, ExternalRequest request) async {
+    switch (request) {
+      case ShareFilesRequest(:final uris):
+        final files = await ref.read(deviceFilesProvider).describe(uris);
+        if (!context.mounted) return;
+        if (files.isEmpty) {
+          showMessage(context, context.l10n.pickerFailed);
+        } else {
+          await ShareSheet.show(context, files);
+        }
+      case OpenHostRequest(:final hostId):
+        final host = await ref.read(hostRepositoryProvider).byId(hostId);
+        if (host != null && context.mounted) _showPanel(context, hostId);
+      case RunMacroRequest(:final hostId, :final macroId):
+        final macros = await ref.read(syncedRepositoryProvider).macros(hostId);
+        final macro = macros.where((macro) => macro.id == macroId).firstOrNull;
+        if (macro == null || !context.mounted) return;
+        // The database may have answered after the app was left.
+        if (!_mayAct()) return _requests.addFirst(request);
+        _showPanel(context, hostId);
+        await runMacro(context, ref, macro);
     }
   }
 

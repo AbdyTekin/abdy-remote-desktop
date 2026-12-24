@@ -4,6 +4,7 @@ import 'package:ard_ui/ard_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/lifecycle.dart';
 import '../../app/providers.dart';
 import '../../app/texts.dart';
 import '../../widgets/common.dart';
@@ -39,10 +40,14 @@ class _LockGateState extends ConsumerState<LockGate> with WidgetsBindingObserver
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final lock = ref.read(lockProvider.notifier);
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      lock.onLeave(DateTime.now());
-    } else if (state == AppLifecycleState.resumed) {
-      lock.onReturn(DateTime.now());
+    switch (state) {
+      case AppLifecycleState.hidden || AppLifecycleState.paused:
+        lock.onLeave();
+      // In split screen the app becomes visible long before it is resumed, if ever.
+      case AppLifecycleState.inactive || AppLifecycleState.resumed:
+        lock.onReturn();
+      case AppLifecycleState.detached:
+        break;
     }
   }
 
@@ -77,12 +82,32 @@ class LockScreen extends ConsumerStatefulWidget {
   ConsumerState<LockScreen> createState() => _LockScreenState();
 }
 
-class _LockScreenState extends ConsumerState<LockScreen> {
+class _LockScreenState extends ConsumerState<LockScreen> with WidgetsBindingObserver {
+  bool _hasAsked = false;
+
   @override
   void initState() {
     super.initState();
-    // Asks by itself once; after a cancel the user decides when to try again.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
+    WidgetsBinding.instance
+      ..addObserver(this)
+      ..addPostFrameCallback((_) => _askOnce());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _askOnce();
+
+  /// Asks by itself once, as soon as the app is in front; after a cancel the user decides
+  /// when to try again.
+  void _askOnce() {
+    if (_hasAsked || !isAppResumed) return;
+    _hasAsked = true;
+    _unlock();
   }
 
   void _unlock() {

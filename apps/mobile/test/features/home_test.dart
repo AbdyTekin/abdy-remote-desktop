@@ -30,7 +30,7 @@ void main() {
       app.host.isOnline = false;
       app.signaling.announce();
       await app.settle();
-      expect(find.textContaining('son görülme 42 dk önce'), findsOneWidget);
+      expect(find.textContaining('42 dk önce görüldü'), findsOneWidget);
     });
 
     testWidgets('opens without server and network, and says so after a moment', (tester) async {

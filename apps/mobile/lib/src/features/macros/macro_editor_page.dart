@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/texts.dart';
 import '../../app/theme.dart';
 import '../../data/macro.dart';
+import '../../data/restored_record.dart';
 import '../../widgets/common.dart';
 import 'key_picker.dart';
 import 'macro_tile.dart';
@@ -97,6 +98,7 @@ class _MacroEditorPageState extends ConsumerState<MacroEditorPage> {
               title: l10n.discardTitle,
               text: l10n.discardText,
               action: l10n.discard,
+              cancel: l10n.keepEditing,
             );
             if (leave && context.mounted) context.pop();
           },
@@ -285,7 +287,12 @@ class _MacroEditorPageState extends ConsumerState<MacroEditorPage> {
   );
 
   Future<void> _save(int position) async {
-    await ref.read(syncedRepositoryProvider).saveMacro(_build(position));
+    try {
+      await ref.read(syncedRepositoryProvider).saveMacro(_build(position));
+    } on RecordTooLargeException {
+      if (mounted) showMessage(context, context.l10n.macroTooLong);
+      return;
+    }
     if (mounted) context.pop();
   }
 

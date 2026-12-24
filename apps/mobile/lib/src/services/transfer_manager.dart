@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:ard_protocol/ard_protocol.dart' show SessionMode, newId;
+import 'package:ard_protocol/ard_protocol.dart' show SessionMode, kMaxFileSize, newId;
 import 'package:flutter/foundation.dart';
 
 import '../data/history_repository.dart';
@@ -90,6 +90,13 @@ class TransferManager {
   int _failed = 0;
   DateTime? _lastNotice;
   bool _serviceStarted = false;
+
+  /// Why a file of this [size] can't be transferred, or null if it can.
+  static String? sizeProblem(int size) => size < 0
+      ? 'size_unknown'
+      : size > kMaxFileSize
+      ? 'too_large'
+      : null;
 
   Future<void> send(String hostId, List<PickedFile> files) async {
     for (final file in files) {
@@ -192,6 +199,8 @@ class TransferManager {
   }
 
   Future<void> _runJob(_Job job) async {
+    // The PC would refuse such an offer without being able to say why.
+    if (sizeProblem(job.transfer.size) case final code?) throw TransferException(code);
     final lease = _sessions.acquire(job.transfer.hostId, SessionMode.data);
     try {
       final RemoteSession session;

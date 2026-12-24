@@ -197,7 +197,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage> {
                   ),
             trailing: Icon(
               entry.isFolder ? Icons.chevron_right : Icons.download_outlined,
-              semanticLabel: entry.isFolder ? null : l10n.download,
+              semanticLabel: entry.isFolder ? null : l10n.downloadFile,
             ),
             onTap: () => entry.isFolder ? _open([..._path, entry.name]) : _download(entry),
           );

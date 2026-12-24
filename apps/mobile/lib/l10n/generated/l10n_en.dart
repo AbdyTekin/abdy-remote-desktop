@@ -20,6 +20,9 @@ class L10nEn extends L10n {
       'A personal remote desktop for controlling a Windows computer from a phone. Made for a Mobile Programming course.';
 
   @override
+  String get add => 'Add';
+
+  @override
   String get addComputer => 'Add computer';
 
   @override
@@ -83,6 +86,11 @@ class L10nEn extends L10n {
 
   @override
   String get appName => 'Abdy Remote';
+
+  @override
+  String approveAll(int count) {
+    return 'Add all $count';
+  }
 
   @override
   String get backAgainToEnd => 'Go back once more to end the session';
@@ -243,13 +251,13 @@ class L10nEn extends L10n {
   String get deviceFingerprint => 'Fingerprint of this phone';
 
   @override
-  String get discard => 'Discard';
+  String get discard => 'Leave without saving';
 
   @override
-  String get discardText => 'Your changes haven\'t been saved.';
+  String get discardText => 'If you leave now, your changes are lost.';
 
   @override
-  String get discardTitle => 'Leave without saving?';
+  String get discardTitle => 'Changes not saved';
 
   @override
   String get disk => 'Disk';
@@ -267,6 +275,9 @@ class L10nEn extends L10n {
 
   @override
   String get download => 'Download';
+
+  @override
+  String get downloadFile => 'Download';
 
   @override
   String downloadQueued(String name) {
@@ -324,6 +335,17 @@ class L10nEn extends L10n {
   }
 
   @override
+  String filesRefusedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files can\'t be sent',
+      one: '1 file can\'t be sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String firstFrame(String time) {
     return 'first frame $time';
   }
@@ -338,10 +360,10 @@ class L10nEn extends L10n {
   String get folderErrorText => 'The folder may have been moved, deleted or unshared.';
 
   @override
-  String get folderForbidden => 'This folder isn\'t shared.';
+  String get folderErrorTitle => 'The folder couldn\'t be opened';
 
   @override
-  String get folderErrorTitle => 'The folder couldn\'t be opened';
+  String get folderForbidden => 'This folder isn\'t shared.';
 
   @override
   String folderTruncated(int count) {
@@ -458,6 +480,15 @@ class L10nEn extends L10n {
   String get iconWeb => 'Web';
 
   @override
+  String get keep => 'Keep';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get keepMine => 'Keep mine';
+
+  @override
   String keyActive(String key) {
     return '$key, held for the next key';
   }
@@ -559,6 +590,10 @@ class L10nEn extends L10n {
   @override
   String get macroSafety =>
       'Macros only press keys, type text and open apps you have allowed on the PC.';
+
+  @override
+  String get macroTooLong =>
+      'This macro is too long for the backup. Shorten the texts or split it in two.';
 
   @override
   String get macros => 'Macros';
@@ -777,13 +812,13 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get pairFingerprintHint => 'The PC should show this code:';
-
-  @override
   String get pairExpiredText => 'Codes are valid for 2 minutes. Create a new one on the PC.';
 
   @override
   String get pairExpiredTitle => 'The code has expired';
+
+  @override
+  String get pairFingerprintHint => 'The PC should show this code:';
 
   @override
   String get pairInsecureText =>
@@ -1027,10 +1062,50 @@ class L10nEn extends L10n {
   String get reorder => 'Reorder';
 
   @override
+  String get replace => 'Replace';
+
+  @override
   String get resetToDefault => 'Reset';
 
   @override
+  String get restoredDeletion => 'It was deleted on another phone and is still on this one.';
+
+  @override
+  String get restoredEmptyText => 'Nothing is waiting for your approval.';
+
+  @override
+  String get restoredEmptyTitle => 'All done';
+
+  @override
+  String get restoredIntro =>
+      'These came from the backup on the server and weren\'t made on this phone. Look at the steps and add only what you recognize.';
+
+  @override
+  String restoredNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items from the backup need your approval',
+      one: '1 item from the backup needs your approval',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoredNoticeText => 'None of them does anything until you have looked at it.';
+
+  @override
+  String get restoredReplaces =>
+      'This phone has a different version. It stays in use until you decide.';
+
+  @override
+  String get restoredTitle => 'From the backup';
+
+  @override
   String get retry => 'Try again';
+
+  @override
+  String get review => 'Review';
 
   @override
   String get revokedText => 'The pairing was removed on the computer or on the server.';
@@ -1212,7 +1287,7 @@ class L10nEn extends L10n {
   String get stepDelay => 'Wait';
 
   @override
-  String get stepHost => 'The computer answers';
+  String get stepHost => 'Waiting for the computer';
 
   @override
   String get stepKeys => 'Keys';
@@ -1224,7 +1299,7 @@ class L10nEn extends L10n {
   String get stepPath => 'Finding a direct path';
 
   @override
-  String get stepPicture => 'The picture is coming';
+  String get stepPicture => 'Waiting for the picture';
 
   @override
   String get stepServer => 'Reaching the server';
@@ -1311,13 +1386,16 @@ class L10nEn extends L10n {
   String get totalTime => 'Total time';
 
   @override
-  String get trackpadHint => 'One finger moves, two fingers scroll';
+  String get trackpadHint => 'Move with one finger, scroll with two';
 
   @override
   String get trackpadSurface => 'Trackpad surface';
 
   @override
   String get transferBadName => 'The file name wasn\'t accepted';
+
+  @override
+  String get transferBusy => 'The computer is sending other files. Try again in a moment.';
 
   @override
   String get transferCancelled => 'Cancelled';
@@ -1362,9 +1440,6 @@ class L10nEn extends L10n {
   String get transferForbidden => 'This file isn\'t shared';
 
   @override
-  String get transferBusy => 'The computer is sending other files. Try again in a moment.';
-
-  @override
   String get transferHashMismatch => 'The file arrived damaged and was deleted. Try again.';
 
   @override
@@ -1382,7 +1457,10 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get transferTooLarge => 'The file is too large';
+  String get transferSizeUnknown => 'The size of the file is unknown';
+
+  @override
+  String get transferTooLarge => 'The file is over the limit of 4 GB';
 
   @override
   String get transferUnreadable => 'The file couldn\'t be read';
@@ -1401,10 +1479,10 @@ class L10nEn extends L10n {
   String get transfersEmptyTitle => 'No transfers yet';
 
   @override
-  String get typicalDelay => 'Median delay';
+  String get typicalDelay => 'Typical delay';
 
   @override
-  String get typicalFirstFrame => 'Median first frame';
+  String get typicalFirstFrame => 'Typical first frame';
 
   @override
   String get understood => 'Got it';
@@ -1428,6 +1506,9 @@ class L10nEn extends L10n {
   String uptime(String duration) {
     return 'On for $duration';
   }
+
+  @override
+  String get useIt => 'Use';
 
   @override
   String version(String version) {

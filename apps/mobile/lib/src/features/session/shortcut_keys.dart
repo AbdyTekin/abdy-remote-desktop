@@ -91,6 +91,7 @@ class ShortcutKey extends StatelessWidget {
           ModifierState.off => keySemantics(l10n, shortcut.keys),
         },
         excludeSemantics: true,
+        onTap: _onTap,
         child: Material(
           color: isActive ? SessionColors.accent : SessionColors.raised,
           borderRadius: BorderRadius.circular(Corners.key),

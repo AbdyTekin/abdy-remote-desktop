@@ -64,6 +64,7 @@ class ToolButton extends StatelessWidget {
       toggled: tool == SessionTool.keyboard ? isActive : null,
       label: tool == SessionTool.mode ? l10n.modeButton(label) : label,
       excludeSemantics: true,
+      onTap: () => onTap(tool),
       child: Material(
         color: isActive ? SessionColors.accent : Colors.transparent,
         borderRadius: BorderRadius.circular(Corners.key),

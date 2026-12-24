@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:ard_protocol/ard_protocol.dart';
 import 'package:http/http.dart' as http;
@@ -39,6 +40,9 @@ class HttpServerApi implements ServerApi {
 
   static const Duration _timeout = Duration(seconds: 12);
 
+  /// A full page of the longest records the server accepts.
+  static const int maxAnswerBytes = 500 * (SyncItem.maxDataLength + 1024);
+
   final Uri server;
   final DeviceIdentity identity;
   final http.Client _client;
@@ -75,6 +79,16 @@ class HttpServerApi implements ServerApi {
   @override
   Future<void> removePairing(String peerId) => _call('DELETE', '/v1/pairings/$peerId');
 
+  /// Stops reading as soon as the answer is too long, instead of filling the memory first.
+  static Future<Uint8List> _read(Stream<List<int>> stream) async {
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in stream) {
+      bytes.add(chunk);
+      if (bytes.length > maxAnswerBytes) throw const ApiException('bad_answer');
+    }
+    return bytes.takeBytes();
+  }
+
   Future<JsonReader> _call(
     String method,
     String path, {
@@ -92,22 +106,26 @@ class HttpServerApi implements ServerApi {
         ..headers['content-type'] = 'application/json'
         ..bodyBytes = bytes;
     }
-    final http.Response response;
+    final int status;
+    final Uint8List answer;
     try {
-      response = await http.Response.fromStream(await _client.send(request).timeout(_timeout))
-          .timeout(_timeout);
+      final response = await _client.send(request).timeout(_timeout);
+      status = response.statusCode;
+      answer = await _read(response.stream).timeout(_timeout);
+    } on ApiException {
+      rethrow;
     } on Exception {
       throw const ApiException('unreachable');
     }
     final JsonReader json;
     try {
-      json = JsonReader.parse(utf8.decode(response.bodyBytes, allowMalformed: true));
+      json = JsonReader.parse(utf8.decode(answer, allowMalformed: true));
     } on ProtocolException {
       // Something else answered, for example a hotel's login page.
       throw const ApiException('bad_answer');
     }
-    if (response.statusCode >= 400) {
-      throw ApiException(json.stringOrNull('error', max: 64) ?? 'http_${response.statusCode}');
+    if (status >= 400) {
+      throw ApiException(json.stringOrNull('error', max: 64) ?? 'http_$status');
     }
     return json;
   }

@@ -7,6 +7,7 @@ import '../../app/texts.dart';
 import '../../data/database.dart';
 import '../../widgets/common.dart';
 import '../macros/macro_tile.dart';
+import '../macros/restored_page.dart';
 
 /// The first macros of a PC, one tap away from the home screen.
 class QuickActions extends ConsumerWidget {
@@ -17,10 +18,12 @@ class QuickActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final macros = ref.watch(macrosProvider(host.id)).value ?? const [];
-    if (macros.isEmpty) return const SizedBox.shrink();
+    final notice = RestoredNotice(hostId: host.id);
+    if (macros.isEmpty) return notice;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        notice,
         SectionTitle(
           context.l10n.macros,
           action: TextButton(

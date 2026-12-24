@@ -5,12 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/lifecycle.dart';
 import '../../app/providers.dart';
 import '../../app/texts.dart';
 import '../../platform/system_bridge.dart';
 import '../../session/clipboard_sync.dart';
 import '../../session/remote_session.dart';
 import '../../widgets/common.dart';
+import '../lock/lock_controller.dart';
 
 /// Sends what is on the phone's clipboard because the user asked for it.
 Future<void> sendPhoneClipboard(BuildContext context, WidgetRef ref, RemoteSession session) async {
@@ -87,15 +89,19 @@ class _ClipboardLinkState extends ConsumerState<ClipboardLink> with WidgetsBindi
     if (state == AppLifecycleState.resumed) unawaited(_onResumed());
   }
 
+  /// The session goes on below the lock screen, but nothing may leave the phone from there.
+  bool get _maySend =>
+      mounted && _isAutomatic && isAppResumed && ref.read(lockProvider) == LockPhase.unlocked;
+
   Future<void> _onResumed() async {
     // The window gets the focus, and with it the right to read, a moment after resuming.
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (!mounted || !_isAutomatic) return;
+    if (!_maySend) return;
     final stamp = await _system.clipboardStamp();
     if (stamp == null || stamp == _lastStamp) return;
     _lastStamp = stamp;
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-    if (mounted && _sync.shouldSend(text)) widget.session.send(ClipboardText(text!));
+    if (_maySend && _sync.shouldSend(text)) widget.session.send(ClipboardText(text!));
   }
 
   Future<void> _onRemote(String text) async {
@@ -130,5 +136,11 @@ class _ClipboardLinkState extends ConsumerState<ClipboardLink> with WidgetsBindi
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    // What was copied before the app locked follows once the user has unlocked it.
+    ref.listen(lockProvider, (_, phase) {
+      if (phase == LockPhase.unlocked) unawaited(_onResumed());
+    });
+    return widget.child;
+  }
 }
