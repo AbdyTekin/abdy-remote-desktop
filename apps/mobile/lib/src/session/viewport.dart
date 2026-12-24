@@ -12,7 +12,10 @@ class RemoteViewport {
     this.zoom = 1,
     this.offset = Offset.zero,
     this.baseScale,
+    this.region = fullRegion,
   });
+
+  static const Rect fullRegion = Rect.fromLTRB(0, 0, 1, 1);
 
   static const double maxZoom = 4;
 
@@ -22,7 +25,7 @@ class RemoteViewport {
   /// Size of the remote monitor in its own pixels.
   final Size content;
 
-  /// 1 shows the whole picture (or fills [baseScale]), up to [maxZoom].
+  /// 1 shows the whole region (or fills [baseScale]), up to [maxZoom].
   final double zoom;
 
   /// Top left of the picture when it is larger than the view. Ignored on an axis where the
@@ -33,12 +36,22 @@ class RemoteViewport {
   /// view gets lower, and shrinking the picture with it would make text unreadable.
   final double? baseScale;
 
+  /// Part of the monitor the user has focused on, as fractions. Nothing outside of it can be
+  /// seen or reached (FR-26).
+  final Rect region;
+
+  bool get isFocused => region != fullRegion;
+
+  /// Size of [region] in remote pixels.
+  Size get shownContent => Size(content.width * region.width, content.height * region.height);
+
   bool get isEmpty => view.isEmpty || content.isEmpty;
 
   /// Logical pixels per remote pixel at zoom 1.
   double get fitScale {
     if (isEmpty) return 1;
-    return baseScale ?? math.min(view.width / content.width, view.height / content.height);
+    return baseScale ??
+        math.min(view.width / shownContent.width, view.height / shownContent.height);
   }
 
   double get scale => fitScale * zoom;
@@ -48,18 +61,35 @@ class RemoteViewport {
   /// The whole picture in view coordinates; parts of it may lie outside the view.
   Rect get picture {
     final size = pictureSize;
+    final part = shownContent * scale;
+    // The region is what gets centred and clamped; the rest of the picture hangs around it.
+    final hidden = Offset(region.left * size.width, region.top * size.height);
     return Offset(
-          _axis(offset.dx, size.width, view.width),
-          _axis(offset.dy, size.height, view.height),
-        ) &
+              _axis(offset.dx + hidden.dx, part.width, view.width),
+              _axis(offset.dy + hidden.dy, part.height, view.height),
+            ) -
+            hidden &
         size;
   }
 
-  /// The part of the picture that can be seen.
-  Rect get visible => picture.intersect(Offset.zero & view);
+  /// [region] in view coordinates.
+  Rect get shown {
+    final rect = picture;
+    return Rect.fromLTRB(
+      rect.left + region.left * rect.width,
+      rect.top + region.top * rect.height,
+      rect.left + region.right * rect.width,
+      rect.top + region.bottom * rect.height,
+    );
+  }
 
-  bool get isZoomed =>
-      pictureSize.width > view.width + 0.5 || pictureSize.height > view.height + 0.5;
+  /// The part of the picture that can be seen.
+  Rect get visible => shown.intersect(Offset.zero & view);
+
+  bool get isZoomed {
+    final part = shownContent * scale;
+    return part.width > view.width + 0.5 || part.height > view.height + 0.5;
+  }
 
   static double _axis(double offset, double size, double view) =>
       size <= view ? (view - size) / 2 : offset.clamp(view - size, 0.0);
@@ -68,8 +98,8 @@ class RemoteViewport {
     final rect = picture;
     if (rect.isEmpty) return const Offset(0.5, 0.5);
     return Offset(
-      ((position.dx - rect.left) / rect.width).clamp(0.0, 1.0),
-      ((position.dy - rect.top) / rect.height).clamp(0.0, 1.0),
+      ((position.dx - rect.left) / rect.width).clamp(region.left, region.right),
+      ((position.dy - rect.top) / rect.height).clamp(region.top, region.bottom),
     );
   }
 
@@ -85,6 +115,10 @@ class RemoteViewport {
     zoom: zoom,
     offset: offset,
   );
+
+  /// Shows only [region] from now on, as large as the view allows.
+  RemoteViewport focusedOn(Rect region) =>
+      RemoteViewport(view: view, content: content, region: region);
 
   /// Zooms by [factor] and keeps the remote point under [focal] where it is.
   RemoteViewport zoomedBy(double factor, Offset focal) {
@@ -126,6 +160,7 @@ class RemoteViewport {
       zoom: zoom ?? this.zoom,
       offset: offset ?? this.offset,
       baseScale: view == null ? this.baseScale : baseScale,
+      region: region,
     );
     // Stores the clamped position; otherwise dragging past an edge would have to be undone
     // before the picture moves again.
@@ -135,6 +170,7 @@ class RemoteViewport {
       zoom: next.zoom,
       offset: next.isEmpty ? next.offset : next.picture.topLeft,
       baseScale: next.baseScale,
+      region: region,
     );
   }
 
@@ -145,8 +181,9 @@ class RemoteViewport {
       other.content == content &&
       other.zoom == zoom &&
       other.offset == offset &&
-      other.baseScale == baseScale;
+      other.baseScale == baseScale &&
+      other.region == region;
 
   @override
-  int get hashCode => Object.hash(view, content, zoom, offset, baseScale);
+  int get hashCode => Object.hash(view, content, zoom, offset, baseScale, region);
 }

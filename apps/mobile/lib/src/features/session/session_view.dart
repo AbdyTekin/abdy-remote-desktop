@@ -10,6 +10,8 @@ import '../../data/app_settings.dart';
 import '../../session/gesture_engine.dart';
 import '../../session/session_layout.dart';
 import 'floating_dock.dart';
+import 'own_keyboard.dart';
+import 'region_selector.dart';
 import 'remote_screen.dart';
 import 'session_colors.dart';
 import 'session_desk.dart';
@@ -52,9 +54,10 @@ class _Landscape extends ConsumerWidget {
     final cutout = MediaQuery.viewPaddingOf(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final useTextBox = settings.textBoxTyping && desk.isKeyboardOpen;
+    final shown = desk.shownSize();
     final layout = SessionLayout.compute(
       size: size,
-      content: desk.contentSize(),
+      content: shown,
       leftInset: cutout.left,
       rightInset: cutout.right,
     );
@@ -77,9 +80,10 @@ class _Landscape extends ConsumerWidget {
     desk.viewport.layout(
       view: visible.size,
       content: desk.contentSize(),
-      baseScale: bottom > 0 ? picture.width / desk.contentSize().width : null,
+      baseScale: bottom > 0 ? picture.width / shown.width : null,
       keepVisible: bottom > 0 ? desk.session.cursor.focus : null,
     );
+    final padding = MediaQuery.viewPaddingOf(context);
     // Room for one row of tools, even if the keyboard covers part of it.
     final controlsHeight = math.max(size.height - keyboard, math.min(size.height, 64.0));
     return Stack(
@@ -118,6 +122,21 @@ class _Landscape extends ConsumerWidget {
               .change((settings) => settings.copyWith(toolSide: side)),
           onTool: onTool,
         ),
+        if (desk.isChoosingRegion)
+          Positioned.fromRect(
+            rect: visible,
+            child: RegionSelector(desk: desk),
+          ),
+        // Lies over the picture, which stays where it is and shines through.
+        if (desk.showsOwnKeyboard)
+          Positioned(
+            key: const ValueKey('ownKeyboard'),
+            left: layout.left?.right ?? cutout.left,
+            right: size.width - (layout.right?.left ?? size.width - cutout.right),
+            bottom: padding.bottom,
+            height: math.min(size.height * 0.54, 240),
+            child: OwnKeyboard(desk: desk, opacity: settings.keyboardOpacity),
+          ),
         if (showBar)
           Positioned(
             left: cutout.left,
@@ -166,34 +185,53 @@ class _Portrait extends ConsumerWidget {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final isTouch = desk.mode == PointerMode.touch;
     final useTextBox = settings.textBoxTyping && desk.isKeyboardOpen;
-    final content = desk.contentSize();
+    final shown = desk.shownSize();
     final isKeyboardOpen = keyboard > 0;
+    final isOwnKeyboard = desk.showsOwnKeyboard;
 
     const barHeight = 52.0;
     const toolsHeight = 60.0;
-    final controls =
-        barHeight + (isKeyboardOpen ? 0 : toolsHeight) + 12 + (useTextBox ? 64.0 : 0.0);
+    final ownKeyboardHeight = (size.height * 0.34).clamp(150.0, 270.0);
+    // In touch mode the picture has all the room, so the keyboard lies over its lower part.
+    // Otherwise it takes the place of the tools and of a part of the trackpad.
+    final coversPicture = isOwnKeyboard && isTouch;
+    final viewTools = !isKeyboardOpen && size.height > 520 ? ViewTools.height : 0.0;
+    final lowest = isKeyboardOpen
+        ? 4.0
+        : isOwnKeyboard && !isTouch
+        ? ownKeyboardHeight
+        : toolsHeight + 4;
+    final controls = barHeight + lowest + 8 + viewTools + (useTextBox ? 64.0 : 0.0);
     // In split screen the keyboard can be taller than what is left of the app. The controls
     // then slide below it instead of not fitting on the page.
     final bottom = (isKeyboardOpen ? keyboard : padding.bottom)
         .clamp(0.0, math.max(0.0, size.height - padding.top - controls))
         .toDouble();
     final space = math.max(0.0, size.height - padding.top - bottom - controls);
-    final fitted = size.width * content.height / content.width;
+    final fitted = size.width * shown.height / shown.width;
     // Touch mode needs the picture itself, so it gets all the space there is.
     // In split screen both get their half.
-    final minPad = math.min(isKeyboardOpen ? 96.0 : 200.0, space / 2);
+    final minPad = math.min(isKeyboardOpen || isOwnKeyboard ? 64.0 : 200.0, space / 2);
     final pictureHeight = isTouch
         ? space
         : math.min(fitted, math.max(space - minPad, math.min(80.0, space)));
 
     desk.viewport.layout(
       view: Size(size.width, pictureHeight),
-      content: content,
-      baseScale: pictureHeight < fitted ? size.width / content.width : null,
+      content: desk.contentSize(),
+      // Zoomed in only when the picture has to be cut anyway.
+      baseScale: pictureHeight < fitted && !desk.isFocused && !desk.isChoosingRegion
+          ? size.width / shown.width
+          : null,
       keepVisible: isKeyboardOpen ? desk.session.cursor.focus : null,
     );
-    return Padding(
+    final keys = ShortcutKeys(key: const ValueKey('keys'), desk: desk, axis: Axis.horizontal);
+    final ownKeyboard = SizedBox(
+      key: const ValueKey('ownKeyboard'),
+      height: ownKeyboardHeight,
+      child: OwnKeyboard(desk: desk, opacity: settings.keyboardOpacity),
+    );
+    final page = Padding(
       padding: EdgeInsets.only(top: padding.top, bottom: bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -210,25 +248,35 @@ class _Portrait extends ConsumerWidget {
                 Positioned(left: 0, right: 0, bottom: 10, child: StallHint(session: desk.session)),
                 if (settings.showStatistics)
                   Positioned(left: 8, top: 8, child: StatisticsOverlay(session: desk.session)),
+                if (desk.isChoosingRegion) RegionSelector(desk: desk),
               ],
             ),
           ),
+          // Whatever the see-through keyboard covers would only be noise behind its keys.
+          if (coversPicture)
+            SizedBox(height: viewTools)
+          else if (viewTools > 0)
+            ViewTools(desk: desk, onTool: onTool),
           if (!isTouch)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                padding: EdgeInsets.fromLTRB(12, viewTools > 0 ? 0 : 8, 12, 0),
                 child: _Trackpad(
                   key: const ValueKey('trackpad'),
                   desk: desk,
-                  isSmall: isKeyboardOpen,
+                  isSmall: isKeyboardOpen || isOwnKeyboard,
                 ),
               ),
             ),
           const SizedBox(height: 8),
-          ShortcutKeys(key: const ValueKey('keys'), desk: desk, axis: Axis.horizontal),
+          if (coversPicture) const SizedBox(height: barHeight) else keys,
           if (useTextBox) TextBoxBar(desk: desk),
           if (isKeyboardOpen)
             const SizedBox(height: 4)
+          else if (coversPicture)
+            const SizedBox(height: toolsHeight + 4)
+          else if (isOwnKeyboard)
+            ownKeyboard
           else
             SizedBox(
               height: toolsHeight + 4,
@@ -237,20 +285,28 @@ class _Portrait extends ConsumerWidget {
                 child: Row(
                   children: [
                     for (final tool in SessionTool.values)
-                      Expanded(
-                        child: ToolButton(
-                          tool: tool,
-                          mode: desk.mode,
-                          onTap: onTool,
-                          isActive: tool == SessionTool.keyboard && desk.isKeyboardOpen,
+                      if (tool != SessionTool.region && tool != SessionTool.monitor)
+                        Expanded(
+                          child: ToolButton(tool: tool, desk: desk, onTap: onTool),
                         ),
-                      ),
                   ],
                 ),
               ),
             ),
         ],
       ),
+    );
+    if (!coversPicture) return page;
+    return Stack(
+      children: [
+        Positioned.fill(child: page),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: bottom,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [keys, ownKeyboard]),
+        ),
+      ],
     );
   }
 }

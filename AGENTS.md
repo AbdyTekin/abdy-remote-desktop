@@ -61,8 +61,7 @@ If code and docs disagree, stop and ask which one is right. Don't silently fix e
 
 ### Keeping this file useful
 
-- If the next agent needs to know something, put it here, in the docs or in a code
-  comment. Personal preferences and machine details stay in your own tool's config.
+- What the next agent needs to know goes here, in the docs or in a code comment.
 - `CLAUDE.md` must keep importing this file with `@AGENTS.md` and hold nothing else.
 - Keep this file under 200 lines and 24,000 bytes, the smallest limit among the agents.
 - When a package needs its own rules, add `AGENTS.md` in its folder plus a `CLAUDE.md`
@@ -131,6 +130,8 @@ Material widgets come from `package:material_ui/material_ui.dart`, not from
   backgrounds. Measure with `picture_check` before changing codec or encoder limits.
 - `webrtc_overrides.h` turns off TCP candidates in the plugin, which would open ports and
   make the Windows firewall ask. After a plugin update, check that no TCP port listens.
+- Macros press keys only after the opened app is in front. `dart run dev/windows_check.dart
+  zen.exe` shows which windows the launcher sees.
 - `ActionResult` with ref `host` is a notice, not an answer: `input_blocked`, `locked`,
   `unlocked`.
 
@@ -148,7 +149,8 @@ This app gives full control of a computer. Don't weaken these without being aske
   one click ends the session.
 - **Pairing is short-lived and confirmed.** 120 seconds, single use, approved on the host.
 - **No free-form shell execution.** Macros are key sequences or apps on the host's allow
-  list.
+  list. The only argument an app ever gets is an http(s) address checked by `parseWebLink`,
+  and only if its owner marked it as a browser. The host builds Claude's link itself.
 - **File writes are confined.** Fixed target folder, sanitized names, no `..` or absolute
   paths, no overwriting.
 - **Never log input.** No keystrokes, clipboard contents, file contents, keys or tokens

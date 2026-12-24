@@ -102,12 +102,15 @@ ajandan farklı bir ajan tarafından incelenmiştir. İnceleme bulguları bölü
 ### 3.8 Gerçekleşme durumu
 
 Durumlar: **Denendi**, gerçek Windows bilgisayar, sunucu ve Android 16 emülatörüyle birlikte çalıştırıldı.
-**Yazıldı**, otomatik testleri geçiyor ama gerçek donanımda sınanmadı. **Yok**, bu sürümde bulunmuyor.
+**Telefonda**, bunlara ek olarak öğrencinin kendi
+telefonunda ve ev sunucusuyla kullanıldı, sorun görülmedi. **Yazıldı**, otomatik testleri geçiyor ama gerçek
+donanımda sınanmadı. **Yok**, bu sürümde bulunmuyor.
 
 | Durum | Gereksinimler |
 | :--- | :--- |
-| Denendi | FR-01 (kodla), FR-02, FR-03, FR-04, FR-05 (PIN ile), FR-06, FR-07, FR-10, FR-12, FR-20, FR-21 (tek parmak), FR-22, FR-23, FR-40, FR-42, FR-43, FR-51, FR-52, FR-60, FR-61, FR-62, FR-63 |
-| Yazıldı | FR-01 (canlı kamera), FR-09, FR-11, FR-13, FR-14, FR-21 (çok parmak), FR-24, FR-25, FR-30, FR-31, FR-41, FR-44, FR-50 |
+| Telefonda | FR-01 (QR ile), FR-10, FR-21, FR-22, FR-30, FR-31, FR-51 |
+| Denendi | FR-02, FR-03, FR-04, FR-05 (PIN ile), FR-06, FR-07, FR-12, FR-20, FR-23, FR-40, FR-42, FR-43, FR-52, FR-60, FR-61, FR-62, FR-63 |
+| Yazıldı | FR-09, FR-11, FR-13 (tek monitör vardı), FR-14, FR-24, FR-25, FR-26, FR-41, FR-44, FR-50 |
 | Kısmen | FR-08: sunucu uyandırma paketini gönderebiliyor, ancak kurulumdaki Docker ağı yayın paketlerini ev ağına geçirmediği için özellik kapalı ve düğme nedenini söylüyor |
 | Yok | FR-53 (görsel panosu, P2) |
 {: .serbest }
@@ -293,7 +296,19 @@ Gerçek sunucu, gerçek Windows bilgisayar ve Android 16 emülatöründeki sür�
 {: .serbest }
 
 Ev sunucusu (TrueNAS) ayrıca Tailscale üzerinden dizüstünden denendi: giriş, eşleştirme ve bağlantı mesajları
-gidip geldi, sunucu 0,3 saniyede yanıt verdi. Gerçek telefon ve iki farklı ağ bu ölçümlerde yoktur.
+gidip geldi, sunucu 0,3 saniyede yanıt verdi.
+
+Uygulama son olarak öğrencinin kendi Android telefonunda denendi: QR ile eşleştirme, Türkçe yazma, iki parmakla
+kaydırma, air mouse, sesle yazma ve fotoğraf gönderme çalıştı. Bu denemede süre ölçülmedi; tablodaki sayılar
+emülatörden gelir. Denemenin sonucunda dört istek çıktı ve bu sürüme eklendi:
+
+| İstek | Yapılan |
+| :--- | :--- |
+| Android klavyesi görüntüyü yukarı itiyor | Görüntünün üzerine gelen saydam klavye (FR-22) |
+| Uygulama açıp ayarlamak telefondan uzun sürüyor | Tek dokunuşla site açma ve Claude'da hazır metinle oturum (FR-42) |
+| Ekranın yalnızca bir bölümüyle çalışmak | Bölgeye odaklanma (FR-26) |
+| Monitör değiştirme bulunamadı | Menüden araçlara taşınan "Ekran 1/2" düğmesi (FR-13) |
+{: .serbest }
 
 ### 8.3 Bağımsız inceleme
 
@@ -314,7 +329,7 @@ niyetli bir sunucu, sonsuz küçük parçaya bölünmüş tek bir mesajla telefo
 
 | ID | Risk | Olasılık / etki | Önlem | B planı | Sonuç |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | Windows ve sunucu tarafı Tailscale üzerinden çalışıyor; gerçek telefonla sonuç bekleniyor |
+| R-01 | Android'de WebRTC, Tailscale ağını kullanamayabilir | Orta / yüksek | Dizüstünün Tailscale adresi de aday olarak gönderilir | TrueNAS'ta yalnızca özel ağa açık TURN; o da olmazsa sunucu üzerinden aktarım | Gerçekleşmedi: gerçek telefon ev sunucusu ve Tailscale ile bağlandı |
 | R-02 | Windows'ta video kodlama CPU'yu zorlayabilir | Orta / orta | Kalite modları, çözünürlük ve kare sınırı | Donanım kodlayıcısı ya da daha düşük çözünürlük | Gerçekleşmedi: 1080p'de CPU %6,4 |
 | R-03 | Tek kişiyle kapsam fazla | Yüksek / yüksek | Önce çalışan dikey dilim, sonra ek özellikler | P2'ler, ardından FR-63, FR-41, FR-31, FR-62 çıkarılır | Yalnızca FR-53 yapılmadı |
 | R-04 | Dizüstü uykuya geçer ya da kilitlenir | Yüksek / orta | Prizdeyken uyanık tutma, durumu telefonda gösterme | Güç ayarlarını elle değiştirmek | Uyanık tutma eklendi; uzaktan kilit açılamıyor |

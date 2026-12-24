@@ -1,4 +1,5 @@
 import 'package:ard_mobile/src/app/app.dart';
+import 'package:ard_mobile/src/app/providers.dart';
 import 'package:ard_mobile/src/data/macro.dart';
 import 'package:ard_mobile/src/data/shortcut_layout.dart';
 import 'package:ard_mobile/src/data/synced_repository.dart';
@@ -168,6 +169,43 @@ void main() {
       ))!.single;
       expect(stored.name, 'Masaüstü');
       expect(stored.steps, hasLength(3));
+    });
+
+    testWidgets('a site in a Zen space is one form and one tap', (tester) async {
+      final app = await TestApp.start(tester);
+      // The allow list comes from the PC.
+      await app.open('/panel/HOST');
+      Navigator.of(TestApp.navigator).pop();
+      await app.settle();
+      await app.open('/macros/HOST');
+      await app.tap(find.byType(FloatingActionButton));
+      await app.tap(find.text('Site aç'));
+      await tester.enterText(find.byType(TextField), 'file:///C:/x.exe');
+      await app.tap(find.text('Tamam'));
+      expect(find.textContaining('http veya https'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'www.github.com/notifications');
+      await app.tap(find.text('Tamam'));
+      final macro = (await app.container.read(macrosProvider(app.host.id).future)).single;
+      expect(macro.name, 'github.com');
+      expect((macro.steps.single as MacroOpenLink).url, 'https://www.github.com/notifications');
+    });
+
+    testWidgets('a Claude session with a prepared text', (tester) async {
+      final app = await TestApp.start(tester);
+      // The allow list comes from the PC.
+      await app.open('/panel/HOST');
+      Navigator.of(TestApp.navigator).pop();
+      await app.settle();
+      await app.open('/macros/HOST');
+      await app.tap(find.byType(FloatingActionButton));
+      await app.tap(find.text("Claude'da yeni oturum"));
+      await tester.enterText(find.byType(TextField), 'Bugünkü işleri özetle');
+      await app.settle();
+      await app.tap(find.text('Yazıp gönder'));
+      await app.tap(find.text('Tamam'));
+      final macro = (await app.container.read(macrosProvider(app.host.id).future)).single;
+      final step = macro.steps.single as MacroClaudeChat;
+      expect((step.appId, step.prompt, step.send), ('claude', 'Bugünkü işleri özetle', true));
     });
 
     testWidgets('apps come from the PC, also while it is offline', (tester) async {

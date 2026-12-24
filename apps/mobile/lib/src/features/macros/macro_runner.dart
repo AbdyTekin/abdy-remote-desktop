@@ -54,12 +54,17 @@ class MacroRunner extends Notifier<Map<String, MacroRunPhase>> {
 
   static Duration _timeoutOf(Macro macro) {
     final pauses = macro.steps.whereType<MacroDelay>().fold(0, (sum, s) => sum + s.milliseconds);
-    return Duration(seconds: 20, milliseconds: pauses);
+    // The PC waits up to 15 seconds for the window of each app.
+    final windows = macro.steps
+        .where((s) => s is MacroOpenApp || s is MacroOpenLink || s is MacroClaudeChat)
+        .length;
+    return Duration(seconds: 20 + 18 * windows, milliseconds: pauses);
   }
 
   static String _textFor(String code, L10n l10n) => switch (code) {
     'app_not_allowed' => l10n.macroAppNotAllowed,
     'app_failed' || 'launch_failed' => l10n.macroAppFailed,
+    'app_not_in_front' => l10n.macroAppNotInFront,
     'input_blocked' => l10n.noticeInputBlocked,
     'busy' => l10n.macroBusy,
     'cancelled' => l10n.macroCancelled,

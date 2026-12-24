@@ -21,6 +21,9 @@ class RemoteCursor extends ChangeNotifier {
   bool _visible = true;
   Offset? _caret;
 
+  /// The phone never moves the pointer out of this part of the monitor (FR-26).
+  Rect bounds = const Rect.fromLTRB(0, 0, 1, 1);
+
   /// Fraction of the streamed monitor.
   Offset get position => _position;
   CursorShape get shape => _shape;
@@ -39,9 +42,17 @@ class RemoteCursor extends ChangeNotifier {
     _lastLocalMove = _clock();
     _caret = null;
     _visible = true;
-    _position = Offset(fraction.dx.clamp(0.0, 1.0), fraction.dy.clamp(0.0, 1.0));
+    _position = _clamp(fraction);
     notifyListeners();
   }
+
+  Offset _clamp(Offset fraction) => Offset(
+    fraction.dx.clamp(bounds.left, bounds.right),
+    fraction.dy.clamp(bounds.top, bounds.bottom),
+  );
+
+  /// False after the mouse at the desk has left [bounds].
+  bool get isInBounds => _clamp(_position) == _position;
 
   void moveBy(Offset delta) => moveTo(_position + delta);
 

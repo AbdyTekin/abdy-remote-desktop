@@ -42,6 +42,9 @@ class _FloatingDockState extends State<FloatingDock> {
   double _y = 0.5;
   Offset? _dragCentre;
 
+  /// All tools fit on the screen at once when the gutter has room for two beside each other.
+  static const double _twoColumns = 114;
+
   Rect? get _gutter => widget.side == ToolSide.left ? widget.layout.left : widget.layout.right;
 
   bool get _isOpen => widget.desk.isDockOpen;
@@ -74,7 +77,11 @@ class _FloatingDockState extends State<FloatingDock> {
   Widget build(BuildContext context) {
     final gutter = _gutter;
     final height = widget.size.height;
-    final width = gutter == null ? 60.0 : (gutter.width - 8).clamp(FloatingDock.handleSize, 84.0);
+    final width = gutter == null
+        ? 60.0
+        : gutter.width >= _twoColumns
+        ? _twoColumns
+        : (gutter.width - 8).clamp(FloatingDock.handleSize, 84.0);
     final isLeft = widget.side == ToolSide.left;
     final edge = gutter == null
         ? (isLeft ? 0.0 : widget.size.width - (_isOpen ? width : FloatingDock.handleSize))
@@ -111,6 +118,8 @@ class _FloatingDockState extends State<FloatingDock> {
                       onTool: widget.onTool,
                       handle: _handle(isOverPicture: gutter == null),
                       isOverPicture: gutter == null,
+                      columns: width >= _twoColumns ? 2 : 1,
+                      isLow: height < 200,
                     ),
                   ),
                 ),
@@ -168,41 +177,56 @@ class _OpenDock extends StatelessWidget {
     required this.onTool,
     required this.handle,
     required this.isOverPicture,
+    required this.columns,
+    required this.isLow,
   });
 
   final SessionDesk desk;
   final ToolHandler onTool;
   final Widget handle;
   final bool isOverPicture;
+  final int columns;
+
+  /// True in split screen, where not even two rows fit.
+  final bool isLow;
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: SessionColors.surface.withValues(alpha: isOverPicture ? 0.92 : 1),
-      borderRadius: BorderRadius.circular(18),
-    ),
-    padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        handle,
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final tool in SessionTool.values)
-                  ToolButton(
-                    tool: tool,
-                    mode: desk.mode,
-                    onTap: onTool,
-                    isActive: tool == SessionTool.keyboard && desk.isKeyboardOpen,
-                  ),
-              ],
+  Widget build(BuildContext context) {
+    // Ending the session must never need scrolling, if there is any room for it.
+    final tools = toolsOf(desk);
+    if (!isLow) tools.remove(SessionTool.end);
+    return Container(
+      decoration: BoxDecoration(
+        color: SessionColors.surface.withValues(alpha: isOverPicture ? 0.92 : 1),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          handle,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < tools.length; i += columns)
+                    Row(
+                      children: [
+                        for (final tool in tools.skip(i).take(columns))
+                          Expanded(
+                            child: ToolButton(tool: tool, desk: desk, onTap: onTool),
+                          ),
+                        if (tools.length - i < columns) const Spacer(),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+          if (!isLow) ToolButton(tool: SessionTool.end, desk: desk, onTap: onTool),
+        ],
+      ),
+    );
+  }
 }

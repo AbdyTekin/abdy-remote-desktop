@@ -80,7 +80,7 @@ class _RemoteKeyboardState extends State<RemoteKeyboard>
   }
 
   void _onDesk() {
-    if (_desk.isKeyboardOpen) {
+    if (_desk.isKeyboardOpen && !_desk.usesOwnKeyboard) {
       _open();
     } else {
       _close();

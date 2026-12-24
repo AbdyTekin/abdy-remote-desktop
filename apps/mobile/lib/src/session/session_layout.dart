@@ -34,15 +34,20 @@ class SessionLayout {
     final rect = Offset(left, top) & picture;
     Rect? gutter(double from, double to) =>
         to - from >= minRail - 0.01 ? Rect.fromLTRB(from, 0, to, size.height) : null;
+    // A narrow region leaves a lot of room. The controls stay at the edges, near the thumbs.
+    final end = size.width - rightInset;
     return SessionLayout._(
       picture: rect,
-      left: gutter(leftInset, rect.left),
-      right: gutter(rect.right, size.width - rightInset),
+      left: gutter(leftInset, math.min(rect.left, leftInset + maxRail)),
+      right: gutter(math.max(rect.right, end - maxRail), end),
     );
   }
 
   /// A 48 dp touch target with 4 dp on both sides.
   static const double minRail = 56;
+
+  /// Three columns of keys.
+  static const double maxRail = 168;
 
   final Rect picture;
 

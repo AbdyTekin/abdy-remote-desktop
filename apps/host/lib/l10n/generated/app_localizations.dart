@@ -642,8 +642,26 @@ abstract class L10n {
   /// No description provided for @appsBody.
   ///
   /// In tr, this message translates to:
-  /// **'Telefondaki makrolar yalnızca bu listedeki uygulamaları açabilir. Parametre veya komut gönderemez.'**
+  /// **'Telefondaki makrolar yalnızca bu listedeki uygulamaları açabilir. Komut veya parametre gönderemez; yalnızca \"Site açabilir\" işaretli olanlara web adresi verebilir.'**
   String get appsBody;
+
+  /// No description provided for @opensLinks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Site açabilir'**
+  String get opensLinks;
+
+  /// No description provided for @opensLinksBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makrolar bu uygulamada http ve https adresleri açabilir'**
+  String get opensLinksBody;
+
+  /// No description provided for @claudeAppBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makrolar Code sekmesinde yeni oturum başlatabilir'**
+  String get claudeAppBody;
 
   /// No description provided for @appsEmpty.
   ///

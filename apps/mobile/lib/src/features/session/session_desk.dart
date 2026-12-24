@@ -23,6 +23,9 @@ class ViewportController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows only [region] of the monitor, or all of it again.
+  void focus(Rect region) => update(_value.focusedOn(region));
+
   /// Takes over a new size while the page is being laid out. Doesn't notify: whoever draws
   /// the viewport is built right after this, in the same frame.
   void layout({required Size view, required Size content, double? baseScale, Offset? keepVisible}) {
@@ -46,7 +49,7 @@ class SessionDesk extends ChangeNotifier {
       onViewport: viewport.update,
       haptic: _feel,
     );
-    session.cursor.addListener(_followCaret);
+    _follow(session);
     applySettings(settings);
   }
 
@@ -58,14 +61,41 @@ class SessionDesk extends ChangeNotifier {
 
   bool _isKeyboardOpen = false;
   bool _isDockOpen = true;
+  bool _isChoosingRegion = false;
+  Rect _regionBefore = RemoteViewport.fullRegion;
+  String? _monitorId;
 
   RemoteSession get session => input.session;
 
   /// A new session after a reconnect keeps the zoom and the controls.
   set session(RemoteSession session) {
-    input.session.cursor.removeListener(_followCaret);
+    _unfollow(input.session);
     input.session = session;
-    session.cursor.addListener(_followCaret);
+    _follow(session);
+  }
+
+  void _follow(RemoteSession session) {
+    session.cursor
+      ..bounds = region
+      ..addListener(_followCaret);
+    session.hostInfo.addListener(_onHostInfo);
+    _onHostInfo();
+  }
+
+  void _unfollow(RemoteSession session) {
+    session.cursor.removeListener(_followCaret);
+    session.hostInfo.removeListener(_onHostInfo);
+  }
+
+  /// A region belongs to its monitor; on another one it would show an arbitrary piece.
+  void _onHostInfo() {
+    final monitor = _activeMonitor(session.hostInfo.value)?.id;
+    if (monitor == null || monitor == _monitorId) return;
+    if (_monitorId != null) {
+      _isChoosingRegion = false;
+      region = RemoteViewport.fullRegion;
+    }
+    _monitorId = monitor;
   }
 
   /// The PC reports the new place of the caret a moment after the key was sent.
@@ -77,6 +107,58 @@ class SessionDesk extends ChangeNotifier {
   PointerMode get mode => engine.mode;
   bool get isKeyboardOpen => _isKeyboardOpen;
   bool get isDockOpen => _isDockOpen;
+
+  /// True while the see-through keyboard of the app is on the screen.
+  bool get showsOwnKeyboard => _isKeyboardOpen && _settings.usesOwnKeyboard;
+  bool get usesOwnKeyboard => _settings.usesOwnKeyboard;
+
+  /// The part of the monitor the user has focused on (FR-26).
+  Rect get region => viewport.value.region;
+  bool get isFocused => viewport.value.isFocused;
+
+  set region(Rect value) {
+    if (region == value) return;
+    viewport.focus(value);
+    session.cursor.bounds = value;
+    // The pointer would otherwise wait outside, where it can't be seen.
+    if (!session.cursor.isInBounds) session.moveCursorTo(value.center);
+    notifyListeners();
+  }
+
+  bool get isChoosingRegion => _isChoosingRegion;
+
+  /// Region to start the choice with.
+  Rect get regionBefore => _regionBefore;
+
+  /// Shows the whole monitor, so that a region can be drawn on it.
+  void chooseRegion() {
+    _regionBefore = region;
+    _isKeyboardOpen = false;
+    _isChoosingRegion = true;
+    region = RemoteViewport.fullRegion;
+    viewport.focus(RemoteViewport.fullRegion);
+    notifyListeners();
+  }
+
+  /// Ends the choice with [chosen], or with what there was before.
+  void finishRegion([Rect? chosen]) {
+    _isChoosingRegion = false;
+    region = chosen ?? _regionBefore;
+    notifyListeners();
+  }
+
+  List<MonitorInfo> get monitors => session.hostInfo.value?.monitors ?? const [];
+
+  /// Position of the streamed monitor in [monitors].
+  int get monitorIndex {
+    final active = _activeMonitor(session.hostInfo.value);
+    return active == null ? 0 : monitors.indexOf(active);
+  }
+
+  void showNextMonitor() {
+    if (monitors.length < 2) return;
+    session.send(SelectMonitor(monitors[(monitorIndex + 1) % monitors.length].id));
+  }
 
   set isKeyboardOpen(bool value) {
     if (_isKeyboardOpen == value) return;
@@ -139,6 +221,12 @@ class SessionDesk extends ChangeNotifier {
     return session.video?.size.value ?? const Size(1600, 1000);
   }
 
+  /// The same for what is shown of it.
+  Size shownSize() {
+    final content = contentSize();
+    return Size(content.width * region.width, content.height * region.height);
+  }
+
   static MonitorInfo? _activeMonitor(HostInfo? info) {
     if (info == null || info.monitors.isEmpty) return null;
     return info.monitors.where((m) => m.id == info.activeMonitorId).firstOrNull ??
@@ -147,7 +235,7 @@ class SessionDesk extends ChangeNotifier {
 
   @override
   void dispose() {
-    session.cursor.removeListener(_followCaret);
+    _unfollow(session);
     viewport.dispose();
     modifiers.dispose();
     super.dispose();

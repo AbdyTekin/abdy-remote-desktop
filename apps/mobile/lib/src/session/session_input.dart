@@ -134,7 +134,7 @@ class SessionInput {
     // Tiny steps are collected; a message for a hundredth of a notch only costs traffic.
     if (_scrollRest.distance < 0.04) return;
     // Content that moves right shows what is further left, hence the minus sign.
-    session.send(Scroll(dx: (-_scrollRest.dx).clamp(-50, 50), dy: _scrollRest.dy.clamp(-50, 50)));
+    session.scroll(-_scrollRest.dx, _scrollRest.dy);
     _scrollRest = Offset.zero;
   }
 

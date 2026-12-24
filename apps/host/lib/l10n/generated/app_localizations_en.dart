@@ -331,7 +331,16 @@ class L10nEn extends L10n {
 
   @override
   String get appsBody =>
-      'Macros on the phone can only open the apps in this list. They can\'t pass parameters or commands.';
+      'Macros on the phone can only open the apps in this list. They can\'t pass commands or parameters; only apps marked \"Opens sites\" can be given a web address.';
+
+  @override
+  String get opensLinks => 'Opens sites';
+
+  @override
+  String get opensLinksBody => 'Macros can open http and https addresses in this app';
+
+  @override
+  String get claudeAppBody => 'Macros can start a new session in the Code tab';
 
   @override
   String get appsEmpty => 'No allowed apps. Macros can\'t open anything.';

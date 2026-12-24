@@ -152,6 +152,8 @@ void main() {
           MacroDelay(200),
           MacroOpenApp('notepad'),
           MacroMedia(MediaAction.next),
+          MacroOpenLink(appId: 'zen', url: 'https://example.com/ğ?q=1#a'),
+          MacroClaudeChat(appId: 'claude', prompt: 'merhaba', send: true),
         ],
       ),
       SetQuality(QualityMode.smooth),
@@ -160,7 +162,10 @@ void main() {
       HostInfo(
         name: 'PC',
         monitors: [MonitorInfo(id: '1', name: 'Ana', width: 2560, height: 1600, primary: true)],
-        apps: [AllowedApp(id: 'notepad', name: 'Not Defteri')],
+        apps: [
+          AllowedApp(id: 'notepad', name: 'Not Defteri'),
+          AllowedApp(id: 'zen', name: 'Zen', kind: AppKind.browser),
+        ],
         activeMonitorId: '1',
         fileBrowsing: true,
       ),
@@ -183,7 +188,7 @@ void main() {
         roundTrip(
           message.toJson(),
           (json) => ControlMessage.decode(jsonEncode(json)).toJson(),
-          optional: {'monitor'},
+          optional: {'monitor', 'kind'},
         );
         expect(ControlMessage.decode(message.encode()).runtimeType, message.runtimeType);
       }
@@ -208,6 +213,8 @@ void main() {
         '{"t":"volume","level":2}',
         '{"t":"macro","ref":"r","steps":[{"t":"shell","cmd":"x"}]}',
         '{"t":"macro","ref":"r","steps":[{"t":"delay","ms":600000}]}',
+        '{"t":"macro","ref":"r","steps":[{"t":"link","app":"zen","url":"file:///C:/a.exe"}]}',
+        '{"t":"macro","ref":"r","steps":[{"t":"claude","app":"c","s":"x","send":1}]}',
         '{"t":"text","s":""}',
         '[]',
       ]) {
@@ -219,6 +226,33 @@ void main() {
         throwsCode('bad_field'),
       );
     });
+  });
+
+  test('only plain web addresses are links', () {
+    for (final good in ['https://example.com', 'http://192.168.1.10:8080/a?b=%20c#d']) {
+      expect('${parseWebLink(good)}', good);
+    }
+    for (final bad in [
+      '',
+      'example.com',
+      '-new-window',
+      'javascript:alert(1)',
+      'file:///C:/Windows/System32/cmd.exe',
+      'claude://code/new',
+      'https://',
+      'https://user:secret@example.com',
+      'https://example.com/a b',
+      'https://example.com/" --profile x',
+      'https://example.com\n',
+      'https://example.com/${'a' * maxWebLinkLength}',
+    ]) {
+      expect(parseWebLink(bad), isNull, reason: bad);
+    }
+  });
+
+  test('an app of a kind this version does not know is still an app', () {
+    expect(AllowedApp.fromJson(const {'id': 'a', 'name': 'A', 'kind': 'x'}).kind, AppKind.program);
+    expect(AllowedApp.fromJson(const {'id': 'a', 'name': 'A'}).kind, AppKind.program);
   });
 
   group('stats channel', () {

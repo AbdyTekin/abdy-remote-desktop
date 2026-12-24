@@ -1,4 +1,4 @@
-import 'package:ard_protocol/ard_protocol.dart' show MouseButton, Scroll;
+import 'package:ard_protocol/ard_protocol.dart' show MouseButton;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +21,7 @@ class RemoteScreen extends StatelessWidget {
     return Semantics(
       label: context.l10n.remoteScreen,
       child: ClipRect(
+        clipper: _ShownClipper(desk.viewport),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -43,6 +44,19 @@ class RemoteScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Hides what lies outside the region the user has focused on.
+class _ShownClipper extends CustomClipper<Rect> {
+  _ShownClipper(this.viewport) : super(reclip: viewport);
+
+  final ViewportController viewport;
+
+  @override
+  Rect getClip(Size size) => viewport.value.isFocused ? viewport.value.visible : Offset.zero & size;
+
+  @override
+  bool shouldReclip(_ShownClipper oldClipper) => oldClipper.viewport != viewport;
 }
 
 class _PictureLayout extends SingleChildLayoutDelegate {
@@ -172,11 +186,9 @@ class _GestureSurfaceState extends State<GestureSurface> with SingleTickerProvid
   void _onSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     const pixelsPerNotch = 64;
-    _desk.session.send(
-      Scroll(
-        dx: (event.scrollDelta.dx / pixelsPerNotch).clamp(-50, 50),
-        dy: (-event.scrollDelta.dy / pixelsPerNotch).clamp(-50, 50),
-      ),
+    _desk.session.scroll(
+      event.scrollDelta.dx / pixelsPerNotch,
+      -event.scrollDelta.dy / pixelsPerNotch,
     );
   }
 

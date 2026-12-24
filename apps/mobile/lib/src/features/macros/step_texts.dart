@@ -11,6 +11,8 @@ IconData stepIcon(MacroStep step) => switch (step) {
   MacroDelay() => Icons.hourglass_empty,
   MacroOpenApp() => Icons.open_in_new,
   MacroMedia() => Icons.music_note_outlined,
+  MacroOpenLink() => Icons.language,
+  MacroClaudeChat() => Icons.code,
 };
 
 String stepKind(L10n l10n, MacroStep step) => switch (step) {
@@ -19,6 +21,8 @@ String stepKind(L10n l10n, MacroStep step) => switch (step) {
   MacroDelay() => l10n.stepDelay,
   MacroOpenApp() => l10n.stepApp,
   MacroMedia() => l10n.stepMedia,
+  MacroOpenLink() => l10n.stepLink,
+  MacroClaudeChat() => l10n.stepClaude,
 };
 
 /// One line that says what a step does.
@@ -31,10 +35,22 @@ String stepSummary(L10n l10n, MacroStep step, List<AllowedApp> apps) => switch (
       decimalDigits: 1,
     ).format(milliseconds / 1000),
   ),
-  MacroOpenApp(:final appId) =>
-    apps.where((app) => app.id == appId).firstOrNull?.name ?? l10n.unknownApp,
+  MacroOpenApp(:final appId) => _appName(l10n, appId, apps),
+  // The whole address, because a macro from the server has to be judged by it.
+  MacroOpenLink(:final appId, :final url) => '${_appName(l10n, appId, apps)}: ${visibleText(url)}',
+  MacroClaudeChat(prompt: '') => l10n.claudeEmpty,
+  MacroClaudeChat(:final prompt, :final send) => '“${visibleText(prompt)}”${send ? ' ↵' : ''}',
   MacroMedia(:final action) => mediaLabel(l10n, action),
 };
+
+String _appName(L10n l10n, String id, List<AllowedApp> apps) =>
+    apps.where((app) => app.id == id).firstOrNull?.name ?? l10n.unknownApp;
+
+/// Short name of a site, for example "github.com".
+String siteName(String url) {
+  final host = parseWebLink(url)?.host ?? url;
+  return host.startsWith('www.') ? host.substring(4) : host;
+}
 
 final RegExp _invisible = RegExp(
   r'[\x00-\x1f\x7f-\x9f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]',

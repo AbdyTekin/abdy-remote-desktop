@@ -16,6 +16,7 @@ import '../../session/gesture_engine.dart';
 import '../../session/remote_session.dart';
 import '../../session/session_manager.dart';
 import '../../session/session_status.dart';
+import '../../session/viewport.dart';
 import '../../widgets/common.dart';
 import '../airmouse/air_mouse_view.dart';
 import '../clipboard/clipboard_actions.dart';
@@ -182,6 +183,10 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
       setState(() => _isAirMouse = false);
       return;
     }
+    if (desk != null && desk.isChoosingRegion) {
+      desk.finishRegion();
+      return;
+    }
     if (desk != null && desk.isKeyboardOpen) {
       desk.isKeyboardOpen = false;
       return;
@@ -224,12 +229,18 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
     final desk = _desk!;
     switch (tool) {
       case SessionTool.keyboard:
+        if (desk.isChoosingRegion) desk.finishRegion();
         desk.isKeyboardOpen = !desk.isKeyboardOpen;
       case SessionTool.mode:
         final next = desk.mode == PointerMode.trackpad ? PointerMode.touch : PointerMode.trackpad;
         ref.read(settingsProvider.notifier).change((s) => s.copyWith(pointerMode: next));
         announce(context, context.l10n.modeChanged(modeName(context.l10n, next)));
+      case SessionTool.region:
+        desk.isFocused ? desk.region = RemoteViewport.fullRegion : desk.chooseRegion();
+      case SessionTool.monitor:
+        desk.showNextMonitor();
       case SessionTool.airMouse:
+        if (desk.isChoosingRegion) desk.finishRegion();
         desk.isKeyboardOpen = false;
         setState(() => _isAirMouse = true);
       case SessionTool.voice:

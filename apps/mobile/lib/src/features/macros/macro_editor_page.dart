@@ -12,6 +12,7 @@ import '../../widgets/common.dart';
 import 'key_picker.dart';
 import 'macro_tile.dart';
 import 'macro_visuals.dart';
+import 'step_dialogs.dart';
 import 'step_texts.dart';
 
 /// Creates or changes one macro (FR-42).
@@ -218,6 +219,8 @@ class _MacroEditorPageState extends ConsumerState<MacroEditorPage> {
         MacroKeys([]),
         MacroText(''),
         MacroOpenApp(''),
+        MacroOpenLink(appId: '', url: ''),
+        MacroClaudeChat(appId: ''),
         MacroMedia(MediaAction.playPause),
         MacroDelay(500),
       ])
@@ -263,6 +266,32 @@ class _MacroEditorPageState extends ConsumerState<MacroEditorPage> {
           for (final app in apps) (app.id, app.name),
         ], appId);
         return chosen == null ? null : MacroOpenApp(chosen);
+      case MacroOpenLink():
+        final browsers = [
+          for (final app in apps)
+            if (app.kind == AppKind.browser) app,
+        ];
+        if (browsers.isEmpty) {
+          showMessage(context, context.l10n.noBrowser);
+          return null;
+        }
+        final site = await showDialog<SiteChoice>(
+          context: context,
+          builder: (_) => SiteStepDialog(browsers: browsers, initial: step),
+        );
+        return site?.step;
+      case MacroClaudeChat(:final prompt, :final send):
+        final claude = apps.where((app) => app.kind == AppKind.claude).firstOrNull;
+        if (claude == null) {
+          showMessage(context, context.l10n.noClaude);
+          return null;
+        }
+        return showDialog<MacroClaudeChat>(
+          context: context,
+          builder: (_) => ClaudeStepDialog(
+            initial: MacroClaudeChat(appId: claude.id, prompt: prompt, send: send),
+          ),
+        );
     }
   }
 

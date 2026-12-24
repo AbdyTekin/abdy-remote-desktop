@@ -63,8 +63,12 @@ class _AirMouseViewState extends ConsumerState<AirMouseView> {
     final delta = _filter.add(x: sample.x, z: sample.z, micros: sample.micros);
     if (delta == Offset.zero) return;
     final content = widget.desk.contentSize();
-    // The filter works in widths; the same turn has to feel equal in both directions.
-    widget.desk.session.moveCursorBy(Offset(delta.dx, delta.dy * content.width / content.height));
+    // The filter works in widths of what is shown; the same turn has to feel equal in both
+    // directions.
+    final width = widget.desk.region.width;
+    widget.desk.session.moveCursorBy(
+      Offset(delta.dx * width, delta.dy * width * content.width / content.height),
+    );
   }
 
   void _hold(bool held) {
@@ -78,7 +82,7 @@ class _AirMouseViewState extends ConsumerState<AirMouseView> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final settings = ref.watch(settingsProvider);
-    final content = widget.desk.contentSize();
+    final content = widget.desk.shownSize();
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -86,7 +90,10 @@ class _AirMouseViewState extends ConsumerState<AirMouseView> {
           0.0,
           constraints.maxHeight * 0.36,
         );
-        widget.desk.viewport.layout(view: Size(width, pictureHeight), content: content);
+        widget.desk.viewport.layout(
+          view: Size(width, pictureHeight),
+          content: widget.desk.contentSize(),
+        );
         return SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

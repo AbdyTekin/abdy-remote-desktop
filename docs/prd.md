@@ -79,7 +79,7 @@ CRD'yi her gün kullanıyorum ve dört noktada takılıyorum. Kanıtlar: [analiz
 | FR-10 | P0 | Ekran yayını | Ana monitör, imleç dâhil, NFR-03 hızında görünür. |
 | FR-11 | P1 | Yakınlaştırma ve kaydırma | İki parmakla 1x-4x; yazarken görünüm imleci izler. |
 | FR-12 | P1 | Kalite modları | Akıcı, Dengeli, Net. İstatistik katmanı fps, gecikme ve bağlantı türünü gösterir. |
-| FR-13 | P2 | Çoklu monitör | Oturum içinde monitör seçilir. |
+| FR-13 | P2 | Çoklu monitör | Oturum içinde monitör seçilir. Birden çok monitör varsa araçlarda "Ekran 1/2" düğmesi çıkar ve tek dokunuşla sonrakine geçer. |
 | FR-14 | P2 | Sistem sesi | Host sesi telefondan duyulur, kapatılabilir. |
 
 ### 5.3 Kontrol deneyimi
@@ -88,10 +88,11 @@ CRD'yi her gün kullanıyorum ve dört noktada takılıyorum. Kanıtlar: [analiz
 | :--- | :--- | :--- | :--- |
 | FR-20 | P1 | Floating controls (yüzen denetim) | Kenara yapışır, sürüklenir. 16:10 ekranda uzak görüntünün hiçbir pikselini kalıcı olarak kapatmaz; yan boşlukları kullanır. |
 | FR-21 | P0 | Trackpad ve dokunma modu | Tek dokunma sol tık, iki parmak dokunma sağ tık, iki parmak sürükleme kaydırma, çift dokun-sürükle seçim. Aktif modun adı yazılır. |
-| FR-22 | P0 | Doğrudan yazma | Klavyedeki her karakter anında gider; Türkçe karakterler (ğ, ü, ş, ı, İ, ö, ç) doğru çıkar. Metin kutusu modu isteğe bağlıdır. |
+| FR-22 | P0 | Doğrudan yazma | Klavyedeki her karakter anında gider; Türkçe karakterler (ğ, ü, ş, ı, İ, ö, ç) doğru çıkar. Uygulamanın kendi klavyesi saydamdır: yatayda görüntünün üzerinde, dikeyde ekranın altında açılır ve görüntüyü yerinden oynatmaz. Android klavyesi ve metin kutusu modu isteğe bağlıdır. |
 | FR-23 | P1 | Kısayol çubuğu | Ctrl, Alt, Shift, Win yapışkan tuşlar; kullanıcı çubuğu düzenler, düzen SQLite'ta saklanır. |
 | FR-24 | P1 | Dokunsal geri bildirim | Tık, sağ tık ve mod değişiminde titreşim; kapatılabilir. |
 | FR-25 | P2 | Donanım klavye ve mouse | Telefona bağlı klavye/mouse olayları iletilir. |
+| FR-26 | P1 | Bölgeye odaklanma | Kullanıcı ekranın bir bölümünü çizer; yalnızca o bölüm görünür. Odak kaldırılana kadar kaydırma, yakınlaştırma ve imleç bölgenin dışına çıkamaz. Klavye kısayolları bundan etkilenmez. |
 
 ### 5.4 Telefon sensörleri
 
@@ -108,7 +109,7 @@ Kamera (FR-01) ve biyometri (FR-05) de bu başlığın parçasıdır.
 | :--- | :--- | :--- | :--- |
 | FR-40 | P1 | Telemetri | CPU, RAM, pil ve ağ, ekran yayını açmadan 5 sn aralıkla görünür. |
 | FR-41 | P1 | Medya ve ses | Oynat/duraklat, ileri, geri, ses. |
-| FR-42 | P1 | Makrolar | Tuş dizisi veya izin listesindeki uygulamayı açma. Serbest kabuk komutu yok. |
+| FR-42 | P1 | Makrolar | Tuş dizisi, izin listesindeki uygulamayı açma ya da öne getirme, izin verilen tarayıcıda web adresi açma, Claude'un Code sekmesinde hazır metinle yeni oturum. Uygulamanın penceresi öne gelmeden sonraki tuşlar gönderilmez. Serbest kabuk komutu yok. |
 | FR-43 | P2 | Ana ekran widget'ı | Seçili PC'nin durumu ve iki makro düğmesi. |
 | FR-44 | P2 | Güç eylemleri | Uyku ve kilitle; kilitle seçilince uzaktan açılamayacağı uyarısı çıkar. |
 
@@ -229,7 +230,7 @@ Bu uygulama bir bilgisayarın tam denetimini verir; güvenlik özellik değil ö
 | Bağlı telefonun kendi yetkisini artırması | Oturum sürerken host'ta eşleştirme başlatılamaz ve onaylanamaz; izinler (uygulamalar, klasörler, pano) değiştirilemez. Bağlı telefon host penceresindeki düğmelere de basabildiği için önce oturum bitirilir. |
 | Gizli izleme | Oturum süresince host'ta görünür gösterge; kapatılamaz. |
 | Dosya yoluyla yazma | Hedef klasör sabit, dosya adı temizlenir, `..` ve mutlak yol reddedilir, var olan dosyanın üstüne yazılmaz. |
-| Makro kötüye kullanımı | Yalnızca host'ta tanımlı izin listesi. |
+| Makro kötüye kullanımı | Yalnızca host'ta tanımlı izin listesi. Program yolu ve parametre telefondan gelmez. Tek istisna web adresidir: yalnızca host'ta "Site açabilir" işaretli uygulamaya, yalnızca http ve https olarak ve denetlendikten sonra verilir. Claude bağlantısını host kurar; telefon yalnızca metni verir. |
 | Sırların sızması | Anahtar, `.env` ve tailnet adı depoya girmez; loglara tuş ve pano içeriği yazılmaz. |
 
 ## 9. Teknoloji

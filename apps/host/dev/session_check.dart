@@ -17,6 +17,7 @@ import 'package:ard_host/src/session/session_controller.dart';
 import 'package:ard_host/src/session/session_services.dart';
 import 'package:ard_host/src/session/session_transport.dart';
 import 'package:ard_host/src/system/app_launcher.dart';
+import 'package:ard_host/src/system/app_windows.dart';
 import 'package:ard_host/src/system/cursor_source.dart';
 import 'package:ard_host/src/system/native_shell.dart';
 import 'package:ard_host/src/system/power_control.dart';
@@ -84,7 +85,7 @@ Future<void> _run(Directory folder) async {
       monitors: monitors,
       cursor: Win32CursorSource(),
       injector: injector,
-      launcher: const ProcessAppLauncher(),
+      launcher: ProcessAppLauncher(const Win32AppWindows()),
       power: _NoPower(),
       receiveFolder: () => received.path,
       monitorName: (monitor) => 'Ekran ${monitor.number}',

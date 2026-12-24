@@ -11,6 +11,7 @@ import '../core/identity_store.dart';
 import '../input/send_input_injector.dart';
 import '../session/rtc_session_transport.dart';
 import '../system/app_launcher.dart';
+import '../system/app_windows.dart';
 import '../system/autostart.dart';
 import '../system/cursor_source.dart';
 import '../system/native_shell.dart';
@@ -52,7 +53,7 @@ Future<HostRuntime> createRuntime() async {
       monitors: monitors,
       cursor: Win32CursorSource(),
       injector: injector,
-      launcher: const ProcessAppLauncher(),
+      launcher: ProcessAppLauncher(const Win32AppWindows()),
       power: WindowsPowerControl(shell),
       autostart: const RegistryAutostart(),
       createTransport: RtcSessionTransport.create,
