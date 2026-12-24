@@ -126,6 +126,49 @@ void main() {
     expect(() => guard.check('a', ts), throwsCode('replayed_message'));
   });
 
+  group('when the clock is set back', () {
+    late DateTime time;
+    late ReplayGuard guard;
+    int at(int seconds) => now.add(Duration(seconds: seconds)).millisecondsSinceEpoch;
+
+    setUp(() {
+      time = now;
+      guard = ReplayGuard(notBefore: now, clock: () => time);
+    });
+
+    test('to before the start, new messages are accepted', () {
+      time = now.subtract(const Duration(hours: 3));
+      guard.check('a', time.millisecondsSinceEpoch);
+      expect(guard.notBefore!.isAfter(time), isFalse);
+    });
+
+    test('to before the start, earlier messages are still refused', () {
+      time = now.subtract(const Duration(hours: 3));
+      expect(
+        () => guard.check('old', time.millisecondsSinceEpoch - 60000),
+        throwsCode('stale_message'),
+      );
+    });
+
+    test('a message that had expired can not be delivered again', () {
+      guard.check('a', at(0));
+      time = now.add(const Duration(seconds: 200));
+      guard.check('b', at(200));
+      time = now.add(const Duration(seconds: 100));
+      expect(() => guard.check('a', at(0)), throwsCode('replayed_message'));
+      time = now.subtract(const Duration(seconds: 60));
+      expect(() => guard.check('a', at(0)), throwsCode('replayed_message'));
+    });
+
+    test('forgets old messages in the end', () {
+      for (var i = 0; i < 10000; i++) {
+        time = now.add(Duration(seconds: i));
+        guard.check('$i', at(i));
+      }
+      expect(guard.rememberedCount, lessThan(5000));
+    });
+  });
+
   test('messages from before a restart are refused', () async {
     final envelope = await offer(at: now.subtract(const Duration(seconds: 5)));
     await expectLater(verifier(notBefore: now).verify(envelope), throwsCode('stale_message'));

@@ -126,28 +126,52 @@ class Envelope {
 
 /// Remembers recent message IDs so a captured message can't be delivered twice.
 class ReplayGuard {
-  ReplayGuard({this.window = kMaxClockSkew, this.notBefore, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  ReplayGuard({this.window = kMaxClockSkew, DateTime? notBefore, DateTime Function()? clock})
+    : _notBefore = notBefore,
+      _clock = clock ?? DateTime.now;
+
+  /// IDs that are kept even when they have expired. They still count after the clock was
+  /// set back, which makes an old time fresh again.
+  static const int _minRemembered = 4096;
 
   final Duration window;
+  final DateTime Function() _clock;
+  DateTime? _notBefore;
+
+  /// Time since the start of this guard, which no change of the clock affects.
+  final Stopwatch _running = Stopwatch()..start();
+
+  /// Expiry by ID, in order of arrival.
+  final Map<String, int> _seen = {};
 
   /// Messages older than this are refused. A host sets it to its start time, because
-  /// the list of seen IDs doesn't survive a restart.
-  final DateTime? notBefore;
-  final DateTime Function() _clock;
-  final Map<String, int> _seen = {};
+  /// the list of seen IDs doesn't survive a restart. It moves along when the clock is set
+  /// back to a time before the start; otherwise every message would look too old.
+  DateTime? get notBefore => _notBefore;
+
+  int get rememberedCount => _seen.length;
 
   void check(String id, int ts) {
     final now = _clock().millisecondsSinceEpoch;
     if ((now - ts).abs() > window.inMilliseconds) throw const ProtocolException('stale_message');
-    final earliest = notBefore;
+    _followClock(now);
+    final earliest = _notBefore;
     if (earliest != null && ts < earliest.millisecondsSinceEpoch) {
       throw const ProtocolException('stale_message');
     }
-    _seen.removeWhere((_, expiry) => expiry < now);
     if (_seen.containsKey(id)) throw const ProtocolException('replayed_message');
     // The ID must outlive the message's own validity, which may lie in the future.
     _seen[id] = ts + window.inMilliseconds;
+    while (_seen.length > _minRemembered && _seen.values.first < now) {
+      _seen.remove(_seen.keys.first);
+    }
+  }
+
+  void _followClock(int now) {
+    final earliest = _notBefore;
+    if (earliest == null || now >= earliest.millisecondsSinceEpoch) return;
+    // The start, expressed in the new time.
+    _notBefore = DateTime.fromMillisecondsSinceEpoch(now - _running.elapsedMilliseconds);
   }
 }
 
