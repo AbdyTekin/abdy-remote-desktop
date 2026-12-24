@@ -776,10 +776,10 @@ class L10nEn extends L10n {
   String get noAppForFile => 'There is no app that can open this file';
 
   @override
-  String get noBrowser => 'Add a browser on the Permissions page of the PC app';
+  String get noBrowser => 'Add a browser on the Permissions page of the PC app, then connect once';
 
   @override
-  String get noClaude => 'Add Claude on the Permissions page of the PC app';
+  String get noClaude => 'Add Claude on the Permissions page of the PC app, then connect once';
 
   @override
   String get noKeys => 'None';

@@ -757,10 +757,12 @@ class L10nTr extends L10n {
   String get noAppForFile => 'Bu dosyayı açacak bir uygulama yok';
 
   @override
-  String get noBrowser => 'PC uygulamasında İzinler sayfasından bir tarayıcı ekle';
+  String get noBrowser =>
+      'PC uygulamasında İzinler sayfasından bir tarayıcı ekle, sonra bir kez bağlan';
 
   @override
-  String get noClaude => 'PC uygulamasında İzinler sayfasından Claude\'u ekle';
+  String get noClaude =>
+      'PC uygulamasında İzinler sayfasından Claude\'u ekle, sonra bir kez bağlan';
 
   @override
   String get noKeys => 'Yok';

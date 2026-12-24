@@ -1446,13 +1446,13 @@ abstract class L10n {
   /// No description provided for @noBrowser.
   ///
   /// In tr, this message translates to:
-  /// **'PC uygulamasında İzinler sayfasından bir tarayıcı ekle'**
+  /// **'PC uygulamasında İzinler sayfasından bir tarayıcı ekle, sonra bir kez bağlan'**
   String get noBrowser;
 
   /// No description provided for @noClaude.
   ///
   /// In tr, this message translates to:
-  /// **'PC uygulamasında İzinler sayfasından Claude\'u ekle'**
+  /// **'PC uygulamasında İzinler sayfasından Claude\'u ekle, sonra bir kez bağlan'**
   String get noClaude;
 
   /// No description provided for @noKeys.
