@@ -79,7 +79,8 @@ ekran bu telefonda en fazla %72 yer kaplayabildiği için sonuç kuramsal sını
 
 | Sorun | Çözüm |
 | :--- | :--- |
-| Ağ değişince oturum "Yeniden bağlanılıyor"da kalıyor, 60 sn sonra kapanıyordu | ICE yenilemesi bağlantıyı kesmediyse `RtcLink` aramayı bitiriyor |
+| Ağ değişince oturum "Yeniden bağlanılıyor"da takılıyordu; koda göre 60 sn sonra kapanacaktı | ICE yenilemesi bağlantıyı kesmediyse `RtcLink` aramayı bitiriyor |
 | Klavyenin silme tuşu telefondaki metni PC'dekinden ayırıyordu | Tuş olarak gelen düzenlemeler telefonda da uygulanıyor |
 | Okuma izni olmayan dosya paylaşılınca uygulama kapanıyordu | Yalnızca izinli dosyalar aktarılıyor, diğerleri açıklanıyor |
 | Widget yüklenemiyordu | Başlatıcıların desteklemediği görünüm kaldırıldı |
+| Klavye kullanılınca Android bütün uygulamayı ince yeşil çerçeveyle çeviriyordu | Varsayılan odak çerçevesi kapatıldı |

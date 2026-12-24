@@ -21,7 +21,7 @@ matters in this folder. All commands run from `apps/mobile`.
 
 | Purpose | Command |
 | :--- | :--- |
-| Regenerate the database code | `dart run build_runner build`, then commit the `.g.dart` file |
+| Regenerate the database code | `dart run build_runner build`, `dart format lib`, then commit the `.g.dart` file |
 | After changing a table | raise `schemaVersion`, then `dart run drift_dev make-migrations`, fill in the step |
 | Regenerate the texts | `flutter gen-l10n` (also runs with every build) |
 | Every screen with made-up data | `flutter run -t dev/preview_main.dart` |
@@ -56,8 +56,8 @@ Both `dev` programs listen for commands, which makes them usable from a script:
 
 - Flutter's automatic NDK installation fails with the new Android CLI. Install it once with
   `sdkmanager "ndk;28.2.13676358"` or let Gradle do it during the first build.
-- Debug builds sign in uncompiled Dart, about 100 times slower. A connection takes 8 s
-  there and about 1.4 s in a profile or release build. Measure only the latter.
+- Debug builds are far too slow to judge connecting: about 8 s on the emulator, against
+  1.4 s in a profile build. Measure only profile or release builds.
 - The emulator crashes when the keyboard opens unless it runs with
   `-gpu host -feature -Vulkan`.
 - Gboard sends Backspace as a key event and not as a text change. `RemoteKeyboard` has to

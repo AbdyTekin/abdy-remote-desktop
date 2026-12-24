@@ -47,7 +47,7 @@ jobs:
           cache: true
       - run: flutter pub get
       # The generated database code is committed; it must match the tables.
-      - run: dart run build_runner build && git diff --exit-code -- lib
+      - run: dart run build_runner build && dart format lib && git diff --exit-code -- lib
         working-directory: apps/mobile
       - run: flutter test
         working-directory: apps/mobile
