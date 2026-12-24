@@ -449,6 +449,9 @@
   "wakeSent": "Wake-up request sent. It can take a minute.",
   "wakeUnavailableText": "Waking up only works if the computer is on the same wired network as the server at home and its network card supports it.",
   "wakeUnavailableTitle": "This computer can't be woken up",
+  "widgetAdd": "Add to home screen",
+  "widgetAddByHand": "Long press an empty spot on the home screen and choose Abdy Remote from the widgets",
+  "widgetAddHelp": "Status of the computer and your first two macros",
   "widgetComputer": "Computer to show",
   "widgetOffline": "Offline · {time}",
   "widgetOnline": "Online · {time}"

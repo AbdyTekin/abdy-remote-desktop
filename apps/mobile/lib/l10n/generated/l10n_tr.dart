@@ -1472,6 +1472,16 @@ class L10nTr extends L10n {
   String get wakeUnavailableTitle => 'Bu bilgisayar uyandırılamıyor';
 
   @override
+  String get widgetAdd => 'Ana ekrana ekle';
+
+  @override
+  String get widgetAddByHand =>
+      'Ana ekranda boş bir yere basılı tut ve widget listesinden Abdy Remote\'u seç';
+
+  @override
+  String get widgetAddHelp => 'Bilgisayarın durumu ve ilk iki makron';
+
+  @override
   String get widgetComputer => 'Gösterilecek bilgisayar';
 
   @override

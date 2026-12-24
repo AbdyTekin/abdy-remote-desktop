@@ -1493,6 +1493,16 @@ class L10nEn extends L10n {
   String get wakeUnavailableTitle => 'This computer can\'t be woken up';
 
   @override
+  String get widgetAdd => 'Add to home screen';
+
+  @override
+  String get widgetAddByHand =>
+      'Long press an empty spot on the home screen and choose Abdy Remote from the widgets';
+
+  @override
+  String get widgetAddHelp => 'Status of the computer and your first two macros';
+
+  @override
   String get widgetComputer => 'Computer to show';
 
   @override

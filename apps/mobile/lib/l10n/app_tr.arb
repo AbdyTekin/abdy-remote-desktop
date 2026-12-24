@@ -754,6 +754,9 @@
   "wakeSent": "Uyandırma isteği gönderildi. Bir dakika kadar sürebilir.",
   "wakeUnavailableText": "Uyandırma yalnızca bilgisayar evdeki sunucuyla aynı kablolu ağdaysa ve ağ kartı destekliyorsa çalışır.",
   "wakeUnavailableTitle": "Bu bilgisayar uyandırılamıyor",
+  "widgetAdd": "Ana ekrana ekle",
+  "widgetAddByHand": "Ana ekranda boş bir yere basılı tut ve widget listesinden Abdy Remote'u seç",
+  "widgetAddHelp": "Bilgisayarın durumu ve ilk iki makron",
   "widgetComputer": "Gösterilecek bilgisayar",
   "widgetOffline": "Çevrimdışı · {time}",
   "@widgetOffline": {

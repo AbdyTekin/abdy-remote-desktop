@@ -52,6 +52,9 @@ abstract interface class SystemBridge {
   Future<List<ExternalRequest>> takeRequests();
   Future<void> updateWidget(String? content);
 
+  /// Asks the launcher to place the widget. False when it can't do that.
+  Future<bool> pinWidget();
+
   /// Shows the progress notification. With [start] it also starts the service that keeps
   /// the app alive, which Android only allows while the app is visible.
   Future<void> showTransfer({
@@ -146,6 +149,9 @@ class AndroidSystemBridge implements SystemBridge {
       _ => null,
     };
   }
+
+  @override
+  Future<bool> pinWidget() async => await _channel.invokeMethod<bool>('pinWidget') ?? false;
 
   @override
   Future<void> updateWidget(String? content) =>

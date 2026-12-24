@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// The real app, plus a small host in the same process that shows the phone's camera as its
 /// screen. Everything between the two is real: server, signatures, WebRTC and all channels.
@@ -300,6 +301,17 @@ class _LoopbackHost {
         container.read(routerProvider)
           ..go('/')
           ..push(query['to']!.replaceAll('HOST', identity.deviceId)).ignore();
+      case 'scan':
+        // The same scanner as on the pairing page, fed with a picture instead of the camera.
+        final scanner = MobileScannerController(autoStart: false);
+        final file = File('${Directory.systemTemp.path}/scan.png');
+        await file.writeAsBytes(decodeBase64Url(query['png']!));
+        final capture = await scanner.analyzeImage(file.path);
+        await scanner.dispose();
+        final text = capture?.barcodes.firstOrNull?.rawValue;
+        if (text == null) return 'nothing found';
+        final ticket = PairingTicket.fromQr(text);
+        return 'pairing code for ${ticket.server}';
       case 'timing':
         final context = rootNavigatorKey.currentContext!;
         final container = ProviderScope.containerOf(context, listen: false);

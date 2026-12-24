@@ -151,17 +151,29 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ],
             ),
-            if (hosts.length > 1)
+            if (hosts.isNotEmpty)
               _Group(
                 title: l10n.settingsWidget,
                 children: [
-                  _Choice<String>(
-                    icon: Icons.widgets_outlined,
-                    title: l10n.widgetComputer,
-                    value: settings.widgetHostId ?? hosts.first.id,
-                    options: [for (final host in hosts) (host.id, host.displayName)],
-                    onChanged: (value) => change((s) => s.copyWith(widgetHostId: value)),
+                  ListTile(
+                    leading: const Icon(Icons.widgets_outlined),
+                    title: Text(l10n.widgetAdd),
+                    subtitle: Text(l10n.widgetAddHelp),
+                    onTap: () async {
+                      final isPossible = await ref.read(systemBridgeProvider).pinWidget();
+                      if (!isPossible && context.mounted) {
+                        showMessage(context, l10n.widgetAddByHand);
+                      }
+                    },
                   ),
+                  if (hosts.length > 1)
+                    _Choice<String>(
+                      icon: Icons.desktop_windows_outlined,
+                      title: l10n.widgetComputer,
+                      value: settings.widgetHostId ?? hosts.first.id,
+                      options: [for (final host in hosts) (host.id, host.displayName)],
+                      onChanged: (value) => change((s) => s.copyWith(widgetHostId: value)),
+                    ),
                 ],
               ),
             _Group(

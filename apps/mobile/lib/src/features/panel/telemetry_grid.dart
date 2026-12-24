@@ -104,14 +104,15 @@ class _Grid extends StatelessWidget {
           detail: info == null ? null : (info.charging ? l10n.charging : l10n.onBattery),
           warning: isLow ? l10n.batteryLow : null,
         ),
-      GaugeTile(
-        icon: Icons.storage,
-        label: l10n.disk,
-        value: percent(disk),
-        fraction: disk ?? 0,
-        detail: diskFree == null ? null : l10n.diskFree(formatBytes(l10n, diskFree)),
-        warning: disk != null && disk > 0.95 ? l10n.diskFull : null,
-      ),
+      if (info == null || disk != null)
+        GaugeTile(
+          icon: Icons.storage,
+          label: l10n.disk,
+          value: percent(disk),
+          fraction: disk ?? 0,
+          detail: diskFree == null ? null : l10n.diskFree(formatBytes(l10n, diskFree)),
+          warning: disk != null && disk > 0.95 ? l10n.diskFull : null,
+        ),
       GaugeTile(
         icon: Icons.south,
         label: l10n.download,

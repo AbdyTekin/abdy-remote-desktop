@@ -1,0 +1,66 @@
+# Mobile app notes
+
+Android client. The rules of the [root file](../../AGENTS.md) apply; this adds what only
+matters in this folder. All commands run from `apps/mobile`.
+
+## Where things are
+
+| Path | Holds |
+| :--- | :--- |
+| `lib/src/app/` | Start, providers, router, theme, texts, reactions to Android events |
+| `lib/src/data/` | drift database and repositories |
+| `lib/src/platform/` | Interfaces to Android, each with its real implementation |
+| `lib/src/services/` | Server connections, REST, pairing, sync, transfers |
+| `lib/src/session/` | Remote session and pure logic: gestures, viewport, typing, air mouse, files |
+| `lib/src/features/` | Screens, one folder each |
+| `android/app/src/main/kotlin/` | Files, share target, transfer service, widget, small system calls |
+| `dev/` | Preview and loopback, never part of a release |
+| `test/` | Unit and widget tests; `test/support` has the fakes and the app harness |
+
+## Commands
+
+| Purpose | Command |
+| :--- | :--- |
+| Regenerate the database code | `dart run build_runner build`, then commit the `.g.dart` file |
+| After changing a table | raise `schemaVersion`, then `dart run drift_dev make-migrations`, fill in the step |
+| Regenerate the texts | `flutter gen-l10n` (also runs with every build) |
+| Every screen with made-up data | `flutter run -t dev/preview_main.dart` |
+| Real server and WebRTC without a PC | `flutter run -t dev/loopback_main.dart --dart-define=ARD_SERVER=http://10.0.2.2:8080` |
+
+Both `dev` programs listen for commands, which makes them usable from a script:
+
+- Preview: `adb forward tcp:8787 tcp:8787`, then `curl "localhost:8787/?to=/settings&theme=dark&lang=tr"`.
+  `HOST` in a path stands for the made-up PC. See `_run` in the file for all commands.
+- Loopback: `adb forward tcp:8788 tcp:8788`, then `curl "localhost:8788/?do=pair"`,
+  `?do=go&to=/session/HOST`, `?do=timing` and `?do=report`.
+
+## Rules of this app
+
+- **Generated drift code and schemas are committed**, so CI needs no code generation. The
+  localization files are generated from the ARB files in `lib/l10n` and committed too.
+- Fast-changing state (cursor, telemetry, statistics) lives in listenables of
+  `RemoteSession`, everything else in Riverpod providers in `app/providers.dart`.
+- One PC has one session. Get it with `SessionManager.acquire` and release the lease; never
+  create a `RemoteSession` in a screen.
+- Pointer input needs a screen session: the host ignores it in a data session.
+- Nothing may cover the remote picture for good. `test/features/session_test.dart` checks
+  this for NFR-04 and has to stay green.
+- Texts typed for the PC, clipboard contents, file names and codes never reach a log.
+  Classes that hold them have a `toString` that only gives lengths.
+- The app declares no deep link. Only `ShareActivity` is open to other apps, and it accepts
+  nothing but readable `content:` files.
+- `ml kit` (inside `mobile_scanner`) brings a library that reports usage to Google. The
+  manifest removes its services; keep it that way when the plugin is updated.
+
+## Pitfalls
+
+- Flutter's automatic NDK installation fails with the new Android CLI. Install it once with
+  `sdkmanager "ndk;28.2.13676358"` or let Gradle do it during the first build.
+- Debug builds sign in uncompiled Dart, about 100 times slower. A connection takes 8 s
+  there and about 1.4 s in a profile or release build. Measure only the latter.
+- The emulator crashes when the keyboard opens unless it runs with
+  `-gpu host -feature -Vulkan`.
+- Gboard sends Backspace as a key event and not as a text change. `RemoteKeyboard` has to
+  mirror it, otherwise autocorrect deletes too much on the PC.
+- `retryNow()` does nothing while the connection looks alive. Use
+  `ServerDirectory.reconnect()` after a change of network.

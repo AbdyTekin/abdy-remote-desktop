@@ -239,9 +239,9 @@ Sürümler 24 Kasım 2026'da pub.dev ve Flutter sürüm listesinden okundu; T-00
 | :--- | :--- |
 | SDK | Flutter 3.50.1, Dart 3.14.0 |
 | Gerçek zamanlı | flutter_webrtc 1.6.3 (Windows ekran yakalama desteği var; 1.5.0'dan beri sistem sesi de var) |
-| Durum, gezinme | flutter_riverpod 3.5.0, go_router 18.1.4 |
-| Yerel veri | drift 2.35.4 (SQLite), flutter_secure_storage 11.2.0 |
-| Cihaz | mobile_scanner 7.5.0, local_auth 3.0.2, sensors_plus 7.1.1, speech_to_text 7.5.0, receive_sharing_intent 1.9.0, flutter_local_notifications 23.0.4, home_widget 0.10.0 |
+| Durum, gezinme | flutter_riverpod 3.5.0, go_router 18.2.1 |
+| Yerel veri | drift 2.36.0 (SQLite), flutter_secure_storage 11.2.0 |
+| Cihaz | mobile_scanner 7.5.1, local_auth 3.0.4, sensors_plus 7.1.1, speech_to_text 7.5.0; paylaşım menüsü, dosya okuma ve yazma, aktarım bildirimi ve widget Kotlin ile |
 | Host | win32 6.4.0 (`SendInput`), qr 3.0.2; tepsi simgesi, oturum çubuğu ve pano C++ runner içinde |
 | Sunucu | shelf 1.4.3, shelf_web_socket 3.0.0, PostgreSQL 17, Docker Compose |
 | Kripto | cryptography 2.9.0 (Ed25519) |

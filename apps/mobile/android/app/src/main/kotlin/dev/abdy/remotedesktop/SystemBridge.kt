@@ -3,7 +3,9 @@ package dev.abdy.remotedesktop
 import android.Manifest
 import android.app.Activity
 import android.app.KeyguardManager
+import android.appwidget.AppWidgetManager
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -94,6 +96,14 @@ class SystemBridge(private val activity: Activity, messenger: BinaryMessenger) {
             "updateWidget" -> {
                 StatusWidget.update(activity.applicationContext, call.arguments as? String)
                 result.success(null)
+            }
+            "pinWidget" -> {
+                val manager = AppWidgetManager.getInstance(activity)
+                val widget = ComponentName(activity, StatusWidget::class.java)
+                result.success(
+                    manager.isRequestPinAppWidgetSupported &&
+                        manager.requestPinAppWidget(widget, null, null),
+                )
             }
             "transferShow" -> {
                 val context = activity.applicationContext

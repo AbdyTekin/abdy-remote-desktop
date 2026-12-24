@@ -62,6 +62,9 @@ class FakeSystemBridge implements SystemBridge {
   }
 
   @override
+  Future<bool> pinWidget() async => true;
+
+  @override
   Future<void> updateWidget(String? content) async => widget = content;
 
   @override

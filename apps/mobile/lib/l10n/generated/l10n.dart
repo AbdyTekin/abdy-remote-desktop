@@ -2781,6 +2781,24 @@ abstract class L10n {
   /// **'Bu bilgisayar uyandırılamıyor'**
   String get wakeUnavailableTitle;
 
+  /// No description provided for @widgetAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekrana ekle'**
+  String get widgetAdd;
+
+  /// No description provided for @widgetAddByHand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekranda boş bir yere basılı tut ve widget listesinden Abdy Remote\'u seç'**
+  String get widgetAddByHand;
+
+  /// No description provided for @widgetAddHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın durumu ve ilk iki makron'**
+  String get widgetAddHelp;
+
   /// No description provided for @widgetComputer.
   ///
   /// In tr, this message translates to:

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Launchers only draw a fixed set of views. Anything else, even a Space, makes them show an
+     error instead of the widget. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -67,15 +69,12 @@
             android:layout_height="match_parent"
             android:layout_weight="1" />
 
-        <Space
-            android:layout_width="8dp"
-            android:layout_height="match_parent" />
-
         <TextView
             android:id="@+id/widget_macro_2"
             style="@style/WidgetButton"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
             android:layout_weight="1" />
     </LinearLayout>
 </LinearLayout>
