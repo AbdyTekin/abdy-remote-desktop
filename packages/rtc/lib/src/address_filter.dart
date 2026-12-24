@@ -36,7 +36,8 @@ bool isAllowedCandidate(String candidate) {
   if (candidate.isEmpty) return true; // End of candidates.
   final parts = candidate.replaceFirst('a=', '').split(' ');
   if (parts.length < 8 || parts[6] != 'typ') return false;
-  return parts[7] == 'host' && isPrivateAddress(parts[4]);
+  // Nobody opens TCP ports (see tcpCandidatePolicy), so a TCP candidate can't be ours.
+  return parts[2].toLowerCase() == 'udp' && parts[7] == 'host' && isPrivateAddress(parts[4]);
 }
 
 final RegExp _lineBreak = RegExp(r'\r?\n');

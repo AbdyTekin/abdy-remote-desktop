@@ -104,6 +104,7 @@ C++ and ATL, and Windows Developer Mode for plugin symlinks.
 | Build host | `flutter build windows --release` in `apps/host` |
 | Host screenshots | `flutter test test/ui/screenshots_test.dart` in `apps/host`, with `ARD_SCREENSHOTS=<folder>`; made-up data only |
 | Check capture, sound and files on Windows | `flutter build windows --release -t dev/session_check.dart` in `apps/host`, then run the exe with `ARD_PROFILE=dev-check` |
+| Measure leftovers, sharpness and encoder, or file speed on a bad network | the same with `dev/picture_check.dart` or `dev/file_speed_check.dart` |
 | Check the whole host with a server | the same with `dev/server_check.dart` and `ARD_SERVER=http://127.0.0.1:8080` |
 | Start the server's test database | `docker compose -f infra/compose.test.yaml up -d --wait` |
 | Test server | `dart test apps/server`, with `ARD_TEST_DATABASE_URL=postgres://ard:ard@127.0.0.1:55432/ard`; without it the integration tests are skipped |
@@ -126,6 +127,10 @@ Material widgets come from `package:material_ui/material_ui.dart`, not from
   because the phone can press the buttons of the host window too. Use `changePermissions`.
 - System sound is added after the picture and needs a second offer in the session. The
   capture plugin stops the sound whenever any screen capture ends.
+- The host prefers VP9: VP8, H.264 and AV1 leave traces of closed windows on still
+  backgrounds. Measure with `picture_check` before changing codec or encoder limits.
+- `webrtc_overrides.h` turns off TCP candidates in the plugin, which would open ports and
+  make the Windows firewall ask. After a plugin update, check that no TCP port listens.
 - `ActionResult` with ref `host` is a notice, not an answer: `input_blocked`, `locked`,
   `unlocked`.
 

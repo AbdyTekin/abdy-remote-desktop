@@ -4,6 +4,7 @@ import 'package:ard_host/src/core/app_log.dart';
 import 'package:ard_host/src/core/host_config.dart';
 import 'package:ard_host/src/pairing/pairing_controller.dart';
 import 'package:ard_protocol/ard_protocol.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -219,6 +220,32 @@ void main() {
     sessionRunning = false;
     await pairing.approve();
     expect(stored, hasLength(1));
+  });
+
+  test('a finished pairing leaves no timer behind', () {
+    fakeAsync((async) {
+      // Answers as soon as the state changes, like a listener without a person.
+      void answer() {
+        if (pairing.value is PairingApproval) unawaited(pairing.approve());
+      }
+
+      pairing.addListener(answer);
+      late PairingCode code;
+      unawaited(open().then((value) => code = value));
+      async.flushMicrotasks();
+      final pending = request(code);
+      late Envelope envelope;
+      unawaited(pending.then((value) => envelope = value));
+      async.flushMicrotasks();
+      unawaited(pairing.handle(envelope));
+      async.flushMicrotasks();
+      expect(pairing.value, isA<PairingDone>());
+      expect(async.pendingTimers, isEmpty);
+      async.elapse(const Duration(minutes: 5));
+      expect(pairing.value, isA<PairingDone>());
+      expect(log.entries.map((entry) => entry.code), ['paired']);
+      pairing.removeListener(answer);
+    });
   });
 
   test('needs the server', () async {

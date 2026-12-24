@@ -115,6 +115,7 @@ class CursorPosition extends StatsMessage {
     required this.y,
     this.visible = true,
     this.shape = CursorShape.arrow,
+    this.caret,
   });
 
   factory CursorPosition.fromJson(JsonReader json) => CursorPosition(
@@ -122,6 +123,9 @@ class CursorPosition extends StatsMessage {
     y: json.number('y', min: 0, max: 1),
     visible: json.boolean('visible'),
     shape: json.enumValue('shape', CursorShape.values),
+    caret: json.has('caretX') && json.has('caretY')
+        ? (x: json.number('caretX', min: 0, max: 1), y: json.number('caretY', min: 0, max: 1))
+        : null,
   );
 
   static const tag = 'cursor';
@@ -133,6 +137,10 @@ class CursorPosition extends StatsMessage {
   final bool visible;
   final CursorShape shape;
 
+  /// Text cursor on the same monitor, sent while the phone types and Windows knows it. A
+  /// zoomed view follows this instead of the mouse. Only the place, never the text.
+  final ({double x, double y})? caret;
+
   @override
   Map<String, Object?> toJson() => {
     't': tag,
@@ -140,5 +148,6 @@ class CursorPosition extends StatsMessage {
     'y': y,
     'visible': visible,
     'shape': shape.name,
+    if (caret case final at?) ...{'caretX': at.x, 'caretY': at.y},
   };
 }
