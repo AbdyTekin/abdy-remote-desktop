@@ -22,6 +22,7 @@ import '../clipboard/clipboard_actions.dart';
 import '../panel/panel_page.dart';
 import '../voice/voice_sheet.dart';
 import 'connecting_view.dart';
+import 'full_screen.dart';
 import 'gesture_guide.dart';
 import 'remote_keyboard.dart';
 import 'session_colors.dart';
@@ -84,7 +85,7 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _lease.current.addListener(_onSession);
-    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
+    FullScreen.enter();
     unawaited(_system.keepScreenOn(enabled: true));
     _onSession();
   }
@@ -97,7 +98,7 @@ class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingO
     unawaited(_notices?.cancel());
     _lease.release();
     _desk?.dispose();
-    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    FullScreen.leave();
     unawaited(_system.keepScreenOn(enabled: false));
     super.dispose();
   }

@@ -11,6 +11,7 @@ import '../../app/theme.dart';
 import '../../platform/motion_source.dart';
 import '../../session/air_mouse_filter.dart';
 import '../../session/session_input.dart';
+import '../session/full_screen.dart';
 import '../session/remote_screen.dart';
 import '../session/session_colors.dart';
 import '../session/session_desk.dart';
@@ -35,7 +36,10 @@ class _AirMouseViewState extends ConsumerState<AirMouseView> {
   void initState() {
     super.initState();
     // Pointing with a phone held sideways would swap the axes.
-    unawaited(SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]));
+    unawaited(
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp])
+          .then((_) => FullScreen.apply()),
+    );
     _samples = ref
         .read(motionSourceProvider)
         .rotations
@@ -50,7 +54,7 @@ class _AirMouseViewState extends ConsumerState<AirMouseView> {
   @override
   void dispose() {
     unawaited(_samples?.cancel());
-    unawaited(SystemChrome.setPreferredOrientations(const []));
+    unawaited(SystemChrome.setPreferredOrientations(const []).then((_) => FullScreen.apply()));
     super.dispose();
   }
 
@@ -215,25 +219,32 @@ class _HoldButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(isHeld ? 48 : Corners.card),
           ),
           child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.screen_rotation_alt_outlined,
-                  size: 44,
-                  color: isHeld ? SessionColors.onAccent : SessionColors.accent,
+            // Shrinks for the moment before the phone turns upright, and in split screen.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: 260,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.screen_rotation_alt_outlined,
+                      size: 44,
+                      color: isHeld ? SessionColors.onAccent : SessionColors.accent,
+                    ),
+                    const SizedBox(height: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        isHeld ? l10n.airMouseMoving : l10n.airMouseHold,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: isHeld ? SessionColors.onAccent : SessionColors.text),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    isHeld ? l10n.airMouseMoving : l10n.airMouseHold,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(color: isHeld ? SessionColors.onAccent : SessionColors.text),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

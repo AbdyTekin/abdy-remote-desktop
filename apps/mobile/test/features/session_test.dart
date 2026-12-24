@@ -1,3 +1,4 @@
+import 'package:ard_mobile/src/app/app.dart';
 import 'package:ard_mobile/src/app/providers.dart';
 import 'package:ard_mobile/src/data/app_settings.dart';
 import 'package:ard_mobile/src/features/session/floating_dock.dart';
@@ -316,6 +317,31 @@ void main() {
     expect(find.byKey(const ValueKey('picture')), findsNothing);
     expect(app.signaling.sent.last.type, SignalType.sessionEnd);
     expect(app.system.isScreenKeptOn, isFalse);
+  });
+
+  testWidgets('replacing a session page keeps the full screen', (tester) async {
+    final modes = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'SystemChrome.setEnabledSystemUIMode') modes.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final app = await openSession(tester);
+    app.container.read(routerProvider)
+      ..go('/')
+      ..push('/session/${app.host.id}?view=air').ignore();
+    await app.settle(20);
+    expect(modes.last, 'SystemUiMode.immersiveSticky');
+    app.container.read(routerProvider).go('/');
+    await app.settle(20);
+    expect(modes.last, 'SystemUiMode.edgeToEdge');
   });
 
   testWidgets('quality, monitor and sound reach the PC', (tester) async {

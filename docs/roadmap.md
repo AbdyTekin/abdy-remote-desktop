@@ -67,7 +67,7 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 | T-011 | Sunucu: şema, cihaz kaydı, durum, signaling | FR-03, FR-61 | T-010 | İki sahte cihaz testte eşleşir | bitti |
 | T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | sürüyor |
 | T-013 | Host: tray, QR, onay penceresi, iptal | FR-01, FR-06 | T-010, T-011 | Süresi geçen kod reddedilir | bitti |
-| T-014 | Mobil: QR okuma, cihaz listesi, SQLite | FR-01, FR-02, FR-60 | T-010, T-011 | Sunucu kapalıyken liste açılır | yapılacak |
+| T-014 | Mobil: QR okuma, cihaz listesi, SQLite | FR-01, FR-02, FR-60 | T-010, T-011 | Sunucu kapalıyken liste açılır | bitti |
 | T-015 | `packages/rtc` ve ekran yayını | FR-04, FR-10 | T-004, T-005, T-013, T-014 | Farklı ağdan ilk kare | sürüyor |
 | T-016 | Trackpad, dokunma modu, doğrudan yazma | FR-21, FR-22 | T-015 | Türkçe karakter testi geçer | sürüyor |
 | T-017 | Prototip demosu, yedek ekran kaydı, 1. tanıtım paylaşımı | - | T-016 | Okul ağında prova | yapılacak |
@@ -76,11 +76,11 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 
 | ID | Görev | FR | Bağlı | Bitti sayılır | Durum |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| T-020 | Floating controls ve titreşim | FR-20, FR-24 | T-016 | NFR-04 ölçüldü | yapılacak |
-| T-021 | Düzenlenebilir kısayol çubuğu | FR-23 | T-016 | Düzen yeniden açılışta korunur | yapılacak |
+| T-020 | Floating controls ve titreşim | FR-20, FR-24 | T-016 | NFR-04 ölçüldü | bitti |
+| T-021 | Düzenlenebilir kısayol çubuğu | FR-23 | T-016 | Düzen yeniden açılışta korunur | bitti |
 | T-022 | Yakınlaştırma, kalite modları, istatistik katmanı | FR-11, FR-12 | T-015 | Mod değişimi oturumu kesmez | sürüyor |
 | T-023 | Yeniden bağlanma ve uyanık tutma | FR-07, FR-09 | T-015 | Wi-Fi kapatılınca 10 sn içinde sürer | sürüyor |
-| T-024 | Biyometrik kilit | FR-05 | T-014 | Arka plan dönüşünde istenir | yapılacak |
+| T-024 | Biyometrik kilit | FR-05 | T-014 | Arka plan dönüşünde istenir | bitti |
 | T-025 | 2. tur sunumu ve 2. tanıtım paylaşımı (yaklaşık 4. hafta) | - | - | Yapıldı | yapılacak |
 
 ### Faz 3: Dosya ve pano (4. hafta)
@@ -89,14 +89,14 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-030 | İki yönlü metin panosu | FR-50 | T-015 | Döngüye girmez, kapatılabilir | sürüyor |
 | T-031 | Dosya gönderme, bütünlük ve yol güvenliği | FR-51 | T-015 | SHA-256 eşleşir, `..` reddedilir | sürüyor |
-| T-032 | Android paylaşım menüsü ve ilerleme bildirimi | FR-51 | T-031 | Galeriden paylaşım çalışır | yapılacak |
+| T-032 | Android paylaşım menüsü ve ilerleme bildirimi | FR-51 | T-031 | Galeriden paylaşım çalışır | bitti |
 
 ### Faz 4: Sensör ve PC paneli (4-5. hafta)
 
 | ID | Görev | FR | Bağlı | Bitti sayılır | Durum |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| T-040 | Air mouse | FR-30 | T-016 | Bırakınca imleç durur | yapılacak |
-| T-041 | Sesle yazma | FR-31 | T-016 | Göndermeden önce metin görünür | yapılacak |
+| T-040 | Air mouse | FR-30 | T-016 | Bırakınca imleç durur | sürüyor |
+| T-041 | Sesle yazma | FR-31 | T-016 | Göndermeden önce metin görünür | sürüyor |
 | T-042 | Telemetri ve medya kontrolü | FR-40, FR-41 | T-011, T-015 | Yayın açmadan veri gelir | sürüyor |
 | T-043 | Makrolar, sunucu senkronu, oturum geçmişi | FR-42, FR-62, FR-63 | T-011, T-021 | İzin listesi dışı eylem reddedilir | sürüyor |
 | T-044 | 3. tanıtım paylaşımı (5. hafta); 3. tur sunumu yerine nihai sunum (T-060) | - | - | Yapıldı | yapılacak |
@@ -107,8 +107,8 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 | :--- | :--- | :--- | :--- | :--- |
 | T-050 | Güvenlik gözden geçirmesi (PRD bölüm 8'in her satırı) | Faz 4 | Her satır için test veya kanıt | yapılacak |
 | T-051 | NFR ölçümleri ve 30 dk dayanıklılık | Faz 4 | NFR tablosunda ölçülen değerler | yapılacak |
-| T-052 | Erişilebilirlik ve TR/EN metinler | Faz 4 | NFR-07 | yapılacak |
-| T-053 | P2 adayları: widget, çoklu monitör, ses, Wake-on-LAN | T-051 | Yalnızca zaman kalırsa | yapılacak |
+| T-052 | Erişilebilirlik ve TR/EN metinler | Faz 4 | NFR-07 | sürüyor |
+| T-053 | P2 adayları: widget, çoklu monitör, ses, Wake-on-LAN | T-051 | Yalnızca zaman kalırsa | sürüyor |
 
 ### Faz 6: Teslim (son ders ve final)
 

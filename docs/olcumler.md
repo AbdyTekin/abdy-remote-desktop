@@ -53,3 +53,33 @@ makinede olduğu için sayılar ağ gecikmesini içermez. Aralıklar en düşük
 **Sistem sesi.** Baştan açıldığında ilk kareyi bir saniyeden fazla geciktiriyordu. Artık görüntü geldikten
 sonra, istenirse ekleniyor. Ses yakalanırken mikrofon kullanılmıyor (Windows gizlilik kayıtlarında
 uygulama için mikrofon kaydı oluşmadı).
+
+## T-014 - T-043: Android istemci
+
+24 Aralık 2026. Android 16 öykünücüsü (1080×2400, 20:9, x86_64). Gerçek telefon ve gerçek PC ile
+**ölçülmedi**. Bağlantı ve dosya satırları `apps/mobile/dev/loopback_main.dart` ile alındı: gerçek
+uygulama, gerçek sunucu imajı ve PostgreSQL, gerçek WebRTC; host aynı süreçte çalışıyor ve ekran yerine
+öykünücü kamerasını yayınlıyor. Bu yüzden ağ gecikmesini içermezler.
+
+| Ölçüm | Sonuç |
+| :--- | :--- |
+| NFR-04: denetimler açıkken görünen uzak alan (16:10 ekran, yatay) | **%72,0**; görüntünün hiçbir pikseli kapanmıyor |
+| Dokunuştan ilk kareye, kamera açılışı dâhil (profil derlemesi, 3 oturum) | 1,1 / 1,3 / 1,4 sn |
+| Wi-Fi kapatılınca ve açılınca aynı oturumun sürmesi (FR-07) | değişimden yaklaşık 3 sn sonra |
+| 100 MB telefondan, uygulama arka plandayken, SHA-256 eşleşti (hata ayıklama derlemesi) | 8,7 sn |
+| 100 MB telefona, SHA-256 eşleşti (profil derlemesi) | 11,8 sn |
+| İmzalama ve doğrulama, zarf başına (profil derlemesi) | 4-4,6 ms |
+| Release APK, arm64 | 43,2 MB |
+
+**NFR-04 yöntemi.** CRD analizindeki gibi ekran görüntüsünde piksel sayıldı. Denetimler açık ve kapalıyken
+alınan iki görüntüde uzak masaüstünün 1728×1080 piksellik alanı karşılaştırıldı; fark 0 piksel. 16:10 bir
+ekran bu telefonda en fazla %72 yer kaplayabildiği için sonuç kuramsal sınıra eşit. CRD aynı durumda %55.
+
+**Bulunan ve çözülen sorunlar.** Yalnızca cihazda görülebildiler:
+
+| Sorun | Çözüm |
+| :--- | :--- |
+| Ağ değişince oturum "Yeniden bağlanılıyor"da kalıyor, 60 sn sonra kapanıyordu | ICE yenilemesi bağlantıyı kesmediyse `RtcLink` aramayı bitiriyor |
+| Klavyenin silme tuşu telefondaki metni PC'dekinden ayırıyordu | Tuş olarak gelen düzenlemeler telefonda da uygulanıyor |
+| Okuma izni olmayan dosya paylaşılınca uygulama kapanıyordu | Yalnızca izinli dosyalar aktarılıyor, diğerleri açıklanıyor |
+| Widget yüklenemiyordu | Başlatıcıların desteklemediği görünüm kaldırıldı |
