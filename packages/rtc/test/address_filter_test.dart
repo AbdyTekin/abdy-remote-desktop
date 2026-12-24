@@ -60,4 +60,37 @@ void main() {
     expect(balanced.scaleDownFor(1280), 1);
     expect(balanced.scaleDownFor(2560), closeTo(1.333, 0.001));
   });
+
+  test('start bitrate is added to video codecs only', () {
+    final sdp = [
+      'v=0',
+      'm=audio 9 UDP/TLS/RTP/SAVPF 111',
+      'a=rtpmap:111 opus/48000/2',
+      'a=fmtp:111 minptime=10',
+      'm=video 9 UDP/TLS/RTP/SAVPF 96 97 98',
+      'a=rtpmap:96 VP8/90000',
+      'a=rtpmap:97 rtx/90000',
+      'a=fmtp:97 apt=96',
+      'a=rtpmap:98 VP9/90000',
+      'a=fmtp:98 profile-id=0',
+      'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
+      '',
+    ];
+    final lines = withStartBitrate(sdp.join('\r\n')).split('\r\n');
+    expect(lines.where((l) => l.contains('x-google-start-bitrate')), [
+      'a=fmtp:96 x-google-start-bitrate=4000',
+      'a=fmtp:98 profile-id=0;x-google-start-bitrate=4000',
+    ]);
+    expect(lines, containsAll(['a=fmtp:111 minptime=10', 'a=fmtp:97 apt=96', '']));
+    expect(withStartBitrate('v=0'), 'v=0');
+  });
+
+  test('plain http is limited to private addresses', () {
+    for (final ok in ['https://a.ts.net', 'http://10.0.2.2:8080', 'http://localhost:8080']) {
+      expect(isServerUrlAllowed(Uri.parse(ok)), isTrue, reason: ok);
+    }
+    for (final bad in ['http://a.ts.net', 'http://8.8.8.8', 'ftp://10.0.0.1']) {
+      expect(isServerUrlAllowed(Uri.parse(bad)), isFalse, reason: bad);
+    }
+  });
 }

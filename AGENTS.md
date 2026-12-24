@@ -81,6 +81,7 @@ One pub workspace (K-06): a single `pubspec.lock` at the root, and every package
 | `apps/server/` | Dart server: registration, presence, signaling, sync (`ard_server`) |
 | `packages/protocol/` | Shared messages, signing, versioning. No Flutter imports |
 | `packages/rtc/` | Signaling connection and WebRTC session shared by mobile and host |
+| `packages/ui/` | Theme, fonts and logo shared by mobile and host |
 | `infra/` | Docker Compose, Tailscale Serve config, backups |
 
 ## Commands

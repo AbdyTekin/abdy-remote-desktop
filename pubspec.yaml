@@ -7,6 +7,7 @@ environment:
 workspace:
   - packages/protocol
   - packages/rtc
+  - packages/ui
   - apps/mobile
   - apps/host
   - apps/server
