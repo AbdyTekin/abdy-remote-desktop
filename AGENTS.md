@@ -97,9 +97,27 @@ C++ and ATL, and Windows Developer Mode for plugin symlinks.
 | Analyze | `dart analyze --fatal-infos` |
 | Test protocol | `dart test packages/protocol` |
 | Test rtc | `flutter test packages/rtc` |
+| Test host | `flutter test` in `apps/host` |
+| Build host | `flutter build windows --release` in `apps/host` |
+| Host screenshots | `flutter test test/ui/screenshots_test.dart` in `apps/host`, with `ARD_SCREENSHOTS=<folder>`; made-up data only |
+| Check capture, sound and files on Windows | `flutter build windows --release -t dev/session_check.dart` in `apps/host`, then run the exe with `ARD_PROFILE=dev-check` |
+| Check the whole host with a server | the same with `dev/server_check.dart` and `ARD_SERVER=http://127.0.0.1:8080` |
 
 Material widgets come from `package:material_ui/material_ui.dart`, not from
 `package:flutter/material.dart`.
+
+### Host notes
+
+- **Set `ARD_PROFILE=<name>` for every run that isn't the owner's.** It has its own
+  settings, key, receive folder and instance lock.
+- Code that needs a window handle, a message loop or COM is in the C++ runner
+  (`host_shell.cpp`, seen from Dart as `NativeShell`). Plain Win32 calls go through FFI.
+- A session starts and ends only in `SessionController`. Its value is set before anything
+  is captured, and the session bar follows that value.
+- System sound is added after the picture and needs a second offer in the session. The
+  capture plugin stops the sound whenever any screen capture ends.
+- `ActionResult` with ref `host` is a notice, not an answer: `input_blocked`, `locked`,
+  `unlocked`.
 
 ## Rules that protect the user
 
