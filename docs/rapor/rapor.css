@@ -1,0 +1,28 @@
+@font-face { font-family: 'Space Grotesk'; src: url('../../packages/ui/fonts/SpaceGrotesk.ttf'); font-weight: 300 700; }
+@font-face { font-family: 'Inter'; src: url('../../packages/ui/fonts/Inter.ttf'); font-weight: 100 900; }
+@page { size: A4; margin: 20mm 18mm 20mm; @bottom-right { content: counter(page); font: 9pt Inter; color: #43524e; } @bottom-left { content: 'Abdy Remote Desktop · Proje raporu'; font: 9pt Inter; color: #43524e; } }
+@page :first { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 10pt/1.5 Inter, sans-serif; color: #16211f; }
+h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; line-height: 1.15; break-after: avoid; letter-spacing: -.01em; }
+h2 { font-size: 20pt; margin: 0 0 5mm; color: #0f5e52; break-before: page; }
+h2.devam { break-before: auto; margin-top: 10mm; }
+h3 { font-size: 13pt; margin: 7mm 0 2.5mm; }
+p { margin: 0 0 3mm; } ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; } li { margin: 0 0 1mm; }
+a { color: #0f5e52; } code { font: 9pt Consolas, monospace; background: #eef1eb; padding: 0 1mm; border-radius: 1mm; }
+table { width: 100%; border-collapse: collapse; font-size: 8.4pt; line-height: 1.38; margin: 0 0 4mm; }
+thead { display: table-header-group; } tr { break-inside: avoid; }
+th { text-align: left; background: #e3e9e1; font-weight: 600; } th, td { padding: 1.5mm 2mm; border-bottom: .25mm solid #cbd5cd; vertical-align: top; }
+td:first-child { white-space: nowrap; font-weight: 500; }
+table.serbest td:first-child, .serbest td:first-child { white-space: normal; }
+figure { margin: 0 0 5mm; break-inside: avoid; } figcaption { font-size: 8.4pt; color: #43524e; margin-top: 1.5mm; }
+img { max-width: 100%; } .cerceve { border: .25mm solid #b9c5bd; border-radius: 2mm; }
+.sira { display: flex; gap: 4mm; align-items: flex-start; margin: 0 0 5mm; break-inside: avoid; } .sira figure { flex: 1; margin: 0; }
+.kapak { height: 297mm; padding: 28mm 22mm; background: #16211f; color: #f3f5f0; display: flex; flex-direction: column; }
+.kapak img { width: 26mm; margin-bottom: 22mm; } .kapak .ders { color: #ff9a70; font-weight: 600; letter-spacing: .08em; font-size: 10pt; }
+.kapak h1 { font-size: 40pt; margin: 4mm 0 6mm; } .kapak .alt { font-size: 14pt; line-height: 1.4; color: #d5dfd9; max-width: 130mm; }
+.kapak dl { margin: auto 0 0; display: grid; grid-template-columns: 42mm 1fr; gap: 2.5mm 4mm; font-size: 10.5pt; } .kapak dt { color: #b5c4be; } .kapak dd { margin: 0; } .kapak a { color: #ff9a70; }
+.toc ul { list-style: none; padding-left: 0; } .toc ul ul { display: none; } .toc li { border-bottom: .25mm solid #cbd5cd; padding: 2mm 0; font-size: 11pt; } .toc a { color: inherit; text-decoration: none; }
+.not { border-top: .5mm solid #0f5e52; background: #eef1eb; padding: 3mm 4mm; margin: 0 0 4mm; break-inside: avoid; }
+svg text { font-family: Inter, sans-serif; }
