@@ -37,6 +37,9 @@ class FakeSystemBridge implements SystemBridge {
   Future<void> hideFromRecents({required bool hidden}) async => isHiddenFromRecents = hidden;
 
   @override
+  Future<void> moveToBack() async {}
+
+  @override
   Future<bool> hasScreenLock() async => screenLock;
 
   @override

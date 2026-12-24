@@ -37,6 +37,9 @@ abstract interface class SystemBridge {
 
   /// Replaces the app's preview in the recent apps list with a blank one.
   Future<void> hideFromRecents({required bool hidden});
+
+  /// Leaves the app without ending it. Closing the activity would stop running transfers.
+  Future<void> moveToBack();
   Future<bool> hasScreenLock();
   Future<bool> openSecuritySettings();
   Future<bool> openAppSettings();
@@ -106,6 +109,9 @@ class AndroidSystemBridge implements SystemBridge {
   @override
   Future<void> hideFromRecents({required bool hidden}) =>
       _channel.invokeMethod<void>('hideFromRecents', hidden);
+
+  @override
+  Future<void> moveToBack() => _channel.invokeMethod<void>('moveToBack');
 
   @override
   Future<bool> hasScreenLock() async => await _channel.invokeMethod<bool>('hasScreenLock') ?? false;

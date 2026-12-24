@@ -101,11 +101,19 @@ class _FloatingDockState extends State<FloatingDock> {
       height: _isOpen ? height : FloatingDock.handleSize,
       child: Center(
         child: _isOpen
-            ? _OpenDock(
-                desk: widget.desk,
-                onTool: widget.onTool,
-                handle: _handle(isOverPicture: gutter == null),
-                isOverPicture: gutter == null,
+            // Laid out in its final size from the start and uncovered by the animation.
+            ? ClipRect(
+                child: OverflowBox(
+                  maxHeight: height,
+                  child: Center(
+                    child: _OpenDock(
+                      desk: widget.desk,
+                      onTool: widget.onTool,
+                      handle: _handle(isOverPicture: gutter == null),
+                      isOverPicture: gutter == null,
+                    ),
+                  ),
+                ),
               )
             : _handle(isOverPicture: gutter == null),
       ),
@@ -116,6 +124,7 @@ class _FloatingDockState extends State<FloatingDock> {
     button: true,
     label: _isOpen ? context.l10n.closeTools : context.l10n.openTools,
     child: GestureDetector(
+      key: const ValueKey('dockHandle'),
       behavior: HitTestBehavior.opaque,
       onTap: () => widget.desk.isDockOpen = !_isOpen,
       onPanStart: _onDragStart,

@@ -52,9 +52,12 @@ class RemoteSession {
     void Function(void Function() flush)? scheduleFlush,
   }) : _signaling = signaling,
        _openLink = openLink,
-       _scheduleFlush = scheduleFlush ?? _onNextFrame;
+       _scheduleFlush = scheduleFlush ?? _onNextFrame {
+    // Whoever doesn't wait for it must not get an unhandled error.
+    _usable.future.ignore();
+  }
 
-  static const int _historyLength = 60;
+  static const int _historyLength = 40;
 
   final String id = newId();
   final String hostId;
@@ -123,8 +126,6 @@ class RemoteSession {
   Future<void> start() async {
     _startedAt = DateTime.now();
     _sinceStart.start();
-    // Whoever doesn't wait for it must not get an unhandled error.
-    _usable.future.ignore();
     _subscriptions
       ..add(_signaling.messages.listen(_onSignal))
       ..add(_signaling.relayErrors.listen(_onRelayError));

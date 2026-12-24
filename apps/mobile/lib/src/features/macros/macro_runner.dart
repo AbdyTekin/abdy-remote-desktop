@@ -62,6 +62,7 @@ class MacroRunner extends Notifier<Map<String, MacroRunPhase>> {
     'app_failed' || 'launch_failed' => l10n.macroAppFailed,
     'input_blocked' => l10n.noticeInputBlocked,
     'busy' => l10n.macroBusy,
+    'cancelled' => l10n.macroCancelled,
     _ => l10n.macroFailed(code),
   };
 }

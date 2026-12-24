@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/providers.dart';
 import '../../app/texts.dart';
 import '../../services/pairing_service.dart';
 import '../../widgets/common.dart';
@@ -22,16 +24,17 @@ import '../../widgets/laptop_art.dart';
 };
 
 /// Shown while the PC's owner decides.
-class PairingWaitView extends StatelessWidget {
+class PairingWaitView extends ConsumerWidget {
   const PairingWaitView({required this.step, required this.onCancel, super.key});
 
   final PairingStep step;
   final VoidCallback onCancel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final fingerprint = deviceFingerprint(ref.watch(identityProvider).deviceId);
     final isWaiting = step == PairingStep.waitingForApproval;
     return Center(
       child: SingleChildScrollView(
@@ -60,6 +63,17 @@ class PairingWaitView extends StatelessWidget {
                 ),
               ),
             ),
+            if (isWaiting) ...[
+              const SizedBox(height: 20),
+              Text(l10n.pairFingerprintHint, style: theme.textTheme.bodyMedium),
+              const SizedBox(height: 4),
+              Text(
+                fingerprint,
+                // Read letter by letter, the way one compares it.
+                semanticsLabel: fingerprint.split('').join(' '),
+                style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 1.5),
+              ),
+            ],
             const SizedBox(height: 28),
             SizedBox(
               width: 200,

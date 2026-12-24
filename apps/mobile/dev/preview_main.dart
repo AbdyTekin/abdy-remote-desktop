@@ -54,7 +54,8 @@ Future<void> main() async {
       serverApiProvider.overrideWithValue((_) => FakeServerApi()),
       signalingFactoryProvider.overrideWithValue(
         ({required identity, required server, required deviceName, required keyFor}) =>
-            preview.signaling = FakeSignaling(identity: identity, hosts: preview.shown),
+            preview.signaling = FakeSignaling(identity: identity, hosts: preview.shown)
+              ..pairingHost = laptop,
       ),
       peerLinkFactoryProvider.overrideWithValue(
         ({required sessionId, required mode, required sendSignal}) async =>

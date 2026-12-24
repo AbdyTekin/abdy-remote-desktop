@@ -220,6 +220,7 @@
   "folderEmptyText": "Bu klasörde gösterilecek dosya yok.",
   "folderEmptyTitle": "Klasör boş",
   "folderErrorText": "Klasör taşınmış, silinmiş ya da artık paylaşılmıyor olabilir.",
+  "folderForbidden": "Bu klasör paylaşılmıyor.",
   "folderErrorTitle": "Klasör açılamadı",
   "folderTruncated": "Yalnızca ilk {count} öğe gösteriliyor.",
   "@folderTruncated": {
@@ -313,6 +314,7 @@
   "macroAppFailed": "Uygulama açılamadı",
   "macroAppNotAllowed": "Bu uygulama PC'deki izin listesinde yok",
   "macroBusy": "Başka bir makro çalışıyor",
+  "macroCancelled": "Makro durduruldu",
   "macroFailed": "çalışmadı ({code})",
   "@macroFailed": {
     "placeholders": {
@@ -396,8 +398,8 @@
   "noSharesText": "PC'deki uygulamada “Paylaşılan klasörler” bölümünden bir klasör ekle.",
   "noSharesTitle": "Paylaşılan klasör yok",
   "noticeInputBlocked": "PC'de yönetici yetkili bir pencere açık. Windows bu pencereye uzaktan girdiye izin vermiyor.",
-  "noticeLocked": "Bilgisayar kilitlendi. Kilit ekranı uzaktan açılamaz.",
-  "noticeUnlocked": "Bilgisayarın kilidi açıldı",
+  "noticeLocked": "Kilit ekranı uzaktan açılamaz. Biri PC'nin kilidini açınca görüntü geri gelir.",
+  "noticeLockedTitle": "Bilgisayar kilitli",
   "onBattery": "Pilden çalışıyor",
   "openSettings": "Ayarları aç",
   "openTools": "Araçları göster",
@@ -424,6 +426,7 @@
       }
     }
   },
+  "pairFingerprintHint": "PC'de şu kod görünmeli:",
   "pairExpiredText": "Kodlar 2 dakika geçerlidir. PC'de yeni bir kod oluştur.",
   "pairExpiredTitle": "Kodun süresi doldu",
   "pairInsecureText": "Şifresiz http yalnızca ev ağındaki adresler için kabul edilir. Adres https ile başlamalı.",
@@ -646,7 +649,7 @@
   "toolEnd": "Bitir",
   "toolKeyboard": "Klavye",
   "toolMore": "Diğer",
-  "toolVoice": "Sesle yaz",
+  "toolVoice": "Dikte",
   "torch": "Fener",
   "totalTime": "Toplam süre",
   "trackpadHint": "Tek parmak gezdirir, iki parmak kaydırır",
@@ -685,6 +688,8 @@
     }
   },
   "transferFailedTitle": "Bazı dosyalar aktarılamadı",
+  "transferForbidden": "Bu dosya paylaşılmıyor",
+  "transferBusy": "Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.",
   "transferHashMismatch": "Dosya bozuk geldiği için silindi. Yeniden dene.",
   "transferInterrupted": "Uygulama kapandığı için yarıda kaldı",
   "transferNoSpace": "Yeterli boş yer yok",

@@ -338,6 +338,9 @@ class L10nEn extends L10n {
   String get folderErrorText => 'The folder may have been moved, deleted or unshared.';
 
   @override
+  String get folderForbidden => 'This folder isn\'t shared.';
+
+  @override
   String get folderErrorTitle => 'The folder couldn\'t be opened';
 
   @override
@@ -543,6 +546,9 @@ class L10nEn extends L10n {
   String get macroBusy => 'Another macro is running';
 
   @override
+  String get macroCancelled => 'The macro was stopped';
+
+  @override
   String macroFailed(String code) {
     return 'didn\'t work ($code)';
   }
@@ -702,10 +708,11 @@ class L10nEn extends L10n {
       'A window with administrator rights is open on the PC. Windows doesn\'t allow remote input there.';
 
   @override
-  String get noticeLocked => 'The computer was locked. The lock screen can\'t be opened remotely.';
+  String get noticeLocked =>
+      'The lock screen can\'t be opened remotely. The picture returns when somebody unlocks the PC.';
 
   @override
-  String get noticeUnlocked => 'The computer was unlocked';
+  String get noticeLockedTitle => 'The computer is locked';
 
   @override
   String get onBattery => 'On battery';
@@ -768,6 +775,9 @@ class L10nEn extends L10n {
   String pairDoneTitle(String name) {
     return '$name is paired';
   }
+
+  @override
+  String get pairFingerprintHint => 'The PC should show this code:';
 
   @override
   String get pairExpiredText => 'Codes are valid for 2 minutes. Create a new one on the PC.';
@@ -1347,6 +1357,12 @@ class L10nEn extends L10n {
 
   @override
   String get transferFailedTitle => 'Some files weren\'t transferred';
+
+  @override
+  String get transferForbidden => 'This file isn\'t shared';
+
+  @override
+  String get transferBusy => 'The computer is sending other files. Try again in a moment.';
 
   @override
   String get transferHashMismatch => 'The file arrived damaged and was deleted. Try again.';

@@ -43,7 +43,7 @@ class PanelPage extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: SafeArea(top: false, child: PanelContent(hostId: hostId)),
+      body: SafeArea(top: false, bottom: false, child: PanelContent(hostId: hostId)),
     );
   }
 }
@@ -141,7 +141,7 @@ class _PanelList extends ConsumerWidget {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 720;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          padding: pagePadding(context, left: 20, top: 4, right: 20, bottom: 32),
           children: [
             _StatusLine(status: status),
             const SizedBox(height: 12),

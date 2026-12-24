@@ -29,6 +29,7 @@ class MacrosPage extends ConsumerWidget {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: macros.isEmpty
             ? ListView(
                 padding: const EdgeInsets.all(20),
@@ -36,7 +37,7 @@ class MacrosPage extends ConsumerWidget {
               )
             : ReadableWidth(
                 child: ReorderableListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+                  padding: pagePadding(context, left: 12, top: 4, right: 12, bottom: 96),
                   buildDefaultDragHandles: false,
                   itemCount: macros.length,
                   onReorderItem: (from, to) {

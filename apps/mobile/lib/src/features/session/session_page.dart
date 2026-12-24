@@ -31,18 +31,35 @@ import 'session_tools.dart';
 import 'session_view.dart';
 
 /// The remote desktop: connects, shows it and ends the session when the page is left.
-class SessionPage extends ConsumerStatefulWidget {
+class SessionPage extends StatelessWidget {
   const SessionPage({required this.hostId, this.startWithAirMouse = false, super.key});
 
   final String hostId;
   final bool startWithAirMouse;
 
+  /// The theme sits above the page's state, so that its sheets and messages are dark too.
   @override
-  ConsumerState<SessionPage> createState() => _SessionPageState();
+  Widget build(BuildContext context) => Theme(
+    data: mobileTheme(Brightness.dark),
+    child: _SessionBody(hostId: hostId, startWithAirMouse: startWithAirMouse),
+  );
 }
 
-class _SessionPageState extends ConsumerState<SessionPage> with WidgetsBindingObserver {
+class _SessionBody extends ConsumerStatefulWidget {
+  const _SessionBody({required this.hostId, required this.startWithAirMouse});
+
+  final String hostId;
+  final bool startWithAirMouse;
+
+  @override
+  ConsumerState<_SessionBody> createState() => _SessionBodyState();
+}
+
+class _SessionBodyState extends ConsumerState<_SessionBody> with WidgetsBindingObserver {
   static const Duration _backWindow = Duration(milliseconds: 2500);
+
+  /// A lost session is started again by itself, but not in a loop.
+  static const Duration _restartPause = Duration(seconds: 30);
 
   late final SessionLease _lease = ref
       .read(sessionManagerProvider)
@@ -53,6 +70,10 @@ class _SessionPageState extends ConsumerState<SessionPage> with WidgetsBindingOb
   RemoteSession? _followed;
   StreamSubscription<String>? _notices;
   DateTime? _lastBack;
+  DateTime? _lastRestart;
+
+  /// The PC shows its lock screen, which can't be captured or controlled (K-01).
+  bool _isPcLocked = false;
   SessionStatus _status = const SessionStatus(SessionPhase.reachingServer);
 
   /// True once this page has shown a picture, so that a reconnect keeps the layout.
@@ -109,12 +130,29 @@ class _SessionPageState extends ConsumerState<SessionPage> with WidgetsBindingOb
   void _onStatus() {
     if (!mounted) return;
     final next = _followed!.status.value;
+    if (next.problem == SessionProblem.connectionLost && _wasLive && _mayRestart()) {
+      // The PC forgot the session, for example after its app was restarted, or the path
+      // stayed broken for too long. The user is still here and wants the desktop back.
+      _isPcLocked = false;
+      scheduleMicrotask(_lease.retry);
+    }
     final becameLive = next.isLive && !_wasLive;
     setState(() {
       _status = next;
       if (next.isLive) _wasLive = true;
     });
     if (becameLive) _showGuideOnce();
+  }
+
+  bool _mayRestart() {
+    // Null only before Android has reported a state for the first time.
+    final lifecycle = WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed;
+    if (lifecycle != AppLifecycleState.resumed) return false;
+    final now = DateTime.now();
+    final last = _lastRestart;
+    if (last != null && now.difference(last) < _restartPause) return false;
+    _lastRestart = now;
+    return true;
   }
 
   void _showGuideOnce() {
@@ -125,14 +163,14 @@ class _SessionPageState extends ConsumerState<SessionPage> with WidgetsBindingOb
 
   void _onNotice(String code) {
     if (!mounted) return;
-    final l10n = context.l10n;
-    final text = switch (code) {
-      'input_blocked' => l10n.noticeInputBlocked,
-      'locked' => l10n.noticeLocked,
-      'unlocked' => l10n.noticeUnlocked,
-      _ => null,
-    };
-    if (text != null) showMessage(context, text);
+    switch (code) {
+      case 'input_blocked':
+        showMessage(context, context.l10n.noticeInputBlocked);
+      case 'locked':
+        setState(() => _isPcLocked = true);
+      case 'unlocked':
+        setState(() => _isPcLocked = false);
+    }
   }
 
   /// First what is open on top, then a second press ends the session. A dialog would be one
@@ -178,10 +216,7 @@ class _SessionPageState extends ConsumerState<SessionPage> with WidgetsBindingOb
     isScrollControlled: true,
     useSafeArea: true,
     constraints: const BoxConstraints(maxWidth: 560),
-    builder: (context) => Theme(
-      data: mobileTheme(Brightness.dark),
-      child: Builder(builder: builder),
-    ),
+    builder: builder,
   );
 
   void _onTool(SessionTool tool) {
@@ -227,16 +262,13 @@ class _SessionPageState extends ConsumerState<SessionPage> with WidgetsBindingOb
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _onBack();
       },
-      child: Theme(
-        data: mobileTheme(Brightness.dark),
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light,
-          child: Scaffold(
-            backgroundColor: SessionColors.background,
-            // The layout deals with the keyboard itself; see SessionView.
-            resizeToAvoidBottomInset: false,
-            body: AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: _body(name)),
-          ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: SessionColors.background,
+          // The layout deals with the keyboard itself; see SessionView.
+          resizeToAvoidBottomInset: false,
+          body: AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: _body(name)),
         ),
       ),
     );
@@ -281,7 +313,10 @@ class _SessionPageState extends ConsumerState<SessionPage> with WidgetsBindingOb
               desk: desk,
               child: SessionView(desk: desk, onTool: _onTool),
             ),
-          if (_status.phase == SessionPhase.reconnecting) ReconnectingOverlay(onEnd: _leave),
+          if (_status.phase == SessionPhase.reconnecting)
+            ReconnectingOverlay(onEnd: _leave)
+          else if (_isPcLocked)
+            PcLockedOverlay(onEnd: _leave),
         ],
       ),
     );

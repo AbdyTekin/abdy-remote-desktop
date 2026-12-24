@@ -166,8 +166,9 @@ class GestureGuidePage extends StatelessWidget {
     appBar: AppBar(title: Text(context.l10n.gestureGuide)),
     body: SafeArea(
       top: false,
+      bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: pagePadding(context, left: 20, top: 8, right: 20, bottom: 32),
         children: const [ReadableWidth(child: GestureGuide())],
       ),
     ),
@@ -180,7 +181,7 @@ class GestureGuideSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+    padding: pagePadding(context, left: 20, top: 0, right: 20, bottom: 24),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

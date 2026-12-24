@@ -121,8 +121,9 @@ class _MacroEditorPageState extends ConsumerState<MacroEditorPage> {
             ),
             body: SafeArea(
               top: false,
+              bottom: false,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                padding: pagePadding(context, left: 20, top: 8, right: 20, bottom: 32),
                 children: [
                   ReadableWidth(
                     child: Column(

@@ -15,12 +15,24 @@ class ReadableWidth extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topCenter,
+    // As low as its content, so that a bottom sheet doesn't fill the screen.
+    heightFactor: 1,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
       child: child,
     ),
   );
 }
+
+/// Padding of a scrolling page. The list runs under Android's gesture bar, and its last
+/// entry can still be moved above it.
+EdgeInsets pagePadding(
+  BuildContext context, {
+  double left = 20,
+  double top = 8,
+  double right = 20,
+  double bottom = 32,
+}) => EdgeInsets.fromLTRB(left, top, right, bottom + MediaQuery.paddingOf(context).bottom);
 
 /// Heading of a group on a page.
 class SectionTitle extends StatelessWidget {

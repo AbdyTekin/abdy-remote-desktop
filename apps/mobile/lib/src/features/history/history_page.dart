@@ -59,6 +59,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       appBar: AppBar(title: Text(l10n.history)),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: rows == null
             ? const SizedBox.shrink()
             : ReadableWidth(
@@ -96,7 +97,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                               text: l10n.historyEmptyText,
                             )
                           : ListView.builder(
-                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                              padding: pagePadding(
+                                context,
+                                left: 20,
+                                top: 8,
+                                right: 20,
+                                bottom: 24,
+                              ),
                               itemCount: rows.length + 1,
                               itemBuilder: (_, index) => index == 0
                                   ? _Summary(summary: HistorySummary.of(rows))

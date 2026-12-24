@@ -154,7 +154,7 @@ class SparklinePainter extends CustomPainter {
   const SparklinePainter({required this.values, required this.line, required this.grid});
 
   /// Points that fill the width; fewer are drawn from the right, where "now" is.
-  static const int capacity = 60;
+  static const int capacity = 40;
 
   final List<double> values;
   final Color line;

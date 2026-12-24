@@ -54,6 +54,7 @@ class _ManualPairPageState extends ConsumerState<ManualPairPage> {
       appBar: AppBar(title: Text(l10n.pairManualTitle)),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: switch (state) {
           PairingBusy(:final step) => PairingWaitView(step: step, onCancel: controller.reset),
           PairingSucceeded(:final host) => PairingDoneView(
@@ -76,7 +77,7 @@ class _ManualPairPageState extends ConsumerState<ManualPairPage> {
     final theme = Theme.of(context);
     final text = problem == null ? null : pairingProblemText(l10n, problem);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      padding: pagePadding(context, left: 20, top: 8, right: 20, bottom: 32),
       child: ReadableWidth(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

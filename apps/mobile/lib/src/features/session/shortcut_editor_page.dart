@@ -51,9 +51,10 @@ class ShortcutEditorPage extends ConsumerWidget {
             ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ReadableWidth(
           child: ReorderableListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+            padding: pagePadding(context, left: 16, top: 4, right: 16, bottom: 96),
             buildDefaultDragHandles: false,
             header: Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),

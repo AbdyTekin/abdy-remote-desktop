@@ -57,7 +57,7 @@ class SetupSteps extends StatelessWidget {
           ],
         );
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          padding: pagePadding(context, left: 24, top: 16, right: 24, bottom: 32),
           child: isWide
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -13,7 +13,9 @@ abstract final class Corners {
 ThemeData mobileTheme(Brightness brightness) {
   final base = ardTheme(brightness);
   final scheme = base.colorScheme;
-  final text = base.textTheme;
+  // The theme's own styles have no sizes yet; Flutter adds them for the language later. Styles
+  // that are copied into component themes need them now.
+  final text = Typography.material2021().englishLike.merge(base.textTheme);
   final tile = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corners.tile));
   const buttonSize = Size(64, 52);
   final buttonText = text.titleSmall?.copyWith(fontWeight: FontWeight.w600);

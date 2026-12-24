@@ -64,7 +64,11 @@ class _BrowsePageState extends ConsumerState<BrowsePage> {
       if (answer is FolderListing) {
         listing = answer;
       } else {
-        problem = (l10n.folderErrorTitle, l10n.folderErrorText);
+        final code = answer is ActionResult ? answer.code : '';
+        problem = (
+          l10n.folderErrorTitle,
+          code == 'forbidden' ? l10n.folderForbidden : l10n.folderErrorText,
+        );
       }
     } on SessionException catch (error) {
       final text = describeProblem(l10n, error.problem);
@@ -116,6 +120,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage> {
         ),
         body: SafeArea(
           top: false,
+          bottom: false,
           child: ReadableWidth(
             width: 760,
             child: Column(
@@ -157,7 +162,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage> {
       onRefresh: () => _open([..._path]),
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
+        padding: pagePadding(context, left: 8, top: 0, right: 8, bottom: 24),
         itemCount: listing.entries.length + (listing.truncated ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == listing.entries.length) {

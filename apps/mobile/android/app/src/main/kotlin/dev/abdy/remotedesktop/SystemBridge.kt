@@ -49,6 +49,8 @@ class SystemBridge(private val activity: Activity, messenger: BinaryMessenger) {
 
     fun dispose() {
         connectivity.unregisterNetworkCallback(networkCallback)
+        // The transfers run in Dart and end with it, for example when the app is swiped away.
+        TransferService.stop(activity.applicationContext, null, null)
         IntentInbox.onAdded = null
         TransferService.onCancel = null
         channel.setMethodCallHandler(null)
@@ -69,6 +71,10 @@ class SystemBridge(private val activity: Activity, messenger: BinaryMessenger) {
             }
             "hideFromRecents" -> {
                 hideFromRecents(call.arguments == true)
+                result.success(null)
+            }
+            "moveToBack" -> {
+                activity.moveTaskToBack(true)
                 result.success(null)
             }
             "hasScreenLock" ->

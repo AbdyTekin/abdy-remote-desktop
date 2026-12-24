@@ -325,6 +325,9 @@ class L10nTr extends L10n {
   String get folderErrorText => 'Klasör taşınmış, silinmiş ya da artık paylaşılmıyor olabilir.';
 
   @override
+  String get folderForbidden => 'Bu klasör paylaşılmıyor.';
+
+  @override
   String get folderErrorTitle => 'Klasör açılamadı';
 
   @override
@@ -530,6 +533,9 @@ class L10nTr extends L10n {
   String get macroBusy => 'Başka bir makro çalışıyor';
 
   @override
+  String get macroCancelled => 'Makro durduruldu';
+
+  @override
   String macroFailed(String code) {
     return 'çalışmadı ($code)';
   }
@@ -690,10 +696,11 @@ class L10nTr extends L10n {
       'PC\'de yönetici yetkili bir pencere açık. Windows bu pencereye uzaktan girdiye izin vermiyor.';
 
   @override
-  String get noticeLocked => 'Bilgisayar kilitlendi. Kilit ekranı uzaktan açılamaz.';
+  String get noticeLocked =>
+      'Kilit ekranı uzaktan açılamaz. Biri PC\'nin kilidini açınca görüntü geri gelir.';
 
   @override
-  String get noticeUnlocked => 'Bilgisayarın kilidi açıldı';
+  String get noticeLockedTitle => 'Bilgisayar kilitli';
 
   @override
   String get onBattery => 'Pilden çalışıyor';
@@ -755,6 +762,9 @@ class L10nTr extends L10n {
   String pairDoneTitle(String name) {
     return '$name eşleşti';
   }
+
+  @override
+  String get pairFingerprintHint => 'PC\'de şu kod görünmeli:';
 
   @override
   String get pairExpiredText => 'Kodlar 2 dakika geçerlidir. PC\'de yeni bir kod oluştur.';
@@ -1277,7 +1287,7 @@ class L10nTr extends L10n {
   String get toolMore => 'Diğer';
 
   @override
-  String get toolVoice => 'Sesle yaz';
+  String get toolVoice => 'Dikte';
 
   @override
   String get torch => 'Fener';
@@ -1326,6 +1336,12 @@ class L10nTr extends L10n {
 
   @override
   String get transferFailedTitle => 'Bazı dosyalar aktarılamadı';
+
+  @override
+  String get transferForbidden => 'Bu dosya paylaşılmıyor';
+
+  @override
+  String get transferBusy => 'Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.';
 
   @override
   String get transferHashMismatch => 'Dosya bozuk geldiği için silindi. Yeniden dene.';

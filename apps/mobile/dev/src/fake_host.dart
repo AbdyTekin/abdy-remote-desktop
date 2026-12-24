@@ -83,6 +83,9 @@ class FakeSignaling implements SignalingPort {
   final List<FakeHost> hosts;
   bool isReachable;
 
+  /// PC that shows the pairing code, if it isn't one of [hosts] yet.
+  FakeHost? pairingHost;
+
   /// True to report no pairings, as for a phone that was just installed.
   bool isEmpty;
 
@@ -158,6 +161,8 @@ class FakeSignaling implements SignalingPort {
 
   void deliver(Envelope envelope) => _messages.add(envelope);
 
+  void deliverPairing(Envelope envelope) => _pairing.add(envelope);
+
   @override
   void retryNow() {
     if (status == SignalingStatus.offline) unawaited(connect());
@@ -213,7 +218,7 @@ class FakeSignaling implements SignalingPort {
   ) async {
     final code = FakeHost.pairingCode;
     if (envelope.to != code.address) return fail('pair_not_found');
-    final host = hosts.first;
+    final host = pairingHost ?? hosts.first;
     await Future<void>.delayed(host.delay * 4);
     if (_pairing.isClosed) return;
     final rejection = host.pairingRejection;
@@ -238,6 +243,7 @@ class FakeSignaling implements SignalingPort {
     );
     if (rejection == null) {
       isEmpty = false;
+      if (!hosts.contains(host)) hosts.add(host);
       announce();
     }
   }

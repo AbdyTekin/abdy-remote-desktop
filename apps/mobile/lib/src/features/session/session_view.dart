@@ -197,7 +197,11 @@ class _Portrait extends ConsumerWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                child: _Trackpad(desk: desk, isSmall: isKeyboardOpen),
+                child: _Trackpad(
+                  key: const ValueKey('trackpad'),
+                  desk: desk,
+                  isSmall: isKeyboardOpen,
+                ),
               ),
             ),
           const SizedBox(height: 8),
@@ -234,7 +238,7 @@ class _Portrait extends ConsumerWidget {
 /// Large surface for one thumb. The dots are at rest where a finger isn't, which makes the
 /// area visible without drawing a box around it.
 class _Trackpad extends StatelessWidget {
-  const _Trackpad({required this.desk, required this.isSmall});
+  const _Trackpad({required this.desk, required this.isSmall, super.key});
 
   final SessionDesk desk;
   final bool isSmall;

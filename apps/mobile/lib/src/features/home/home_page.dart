@@ -22,45 +22,52 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final hosts = ref.watch(hostsProvider);
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 20,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ArdLogo(size: 32),
-            const SizedBox(width: 12),
-            Flexible(child: Text(l10n.appName, overflow: TextOverflow.ellipsis)),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(ref.read(systemBridgeProvider).moveToBack());
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: 20,
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ArdLogo(size: 32),
+              const SizedBox(width: 12),
+              Flexible(child: Text(l10n.appName, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          actions: [
+            IconButton(
+              tooltip: l10n.history,
+              onPressed: () => context.push('/history'),
+              icon: const Icon(Icons.history),
+            ),
+            IconButton(
+              tooltip: l10n.settings,
+              onPressed: () => context.push('/settings'),
+              icon: const Icon(Icons.tune),
+            ),
+            const SizedBox(width: 8),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: l10n.history,
-            onPressed: () => context.push('/history'),
-            icon: const Icon(Icons.history),
-          ),
-          IconButton(
-            tooltip: l10n.settings,
-            onPressed: () => context.push('/settings'),
-            icon: const Icon(Icons.tune),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: switch (hosts) {
-          AsyncData(value: final list) when list.isEmpty => const SetupSteps(),
-          AsyncData(value: final list) => _HostList(hosts: list),
-          AsyncError() => MessageView(
-            icon: Icons.storage,
-            title: l10n.databaseErrorTitle,
-            text: l10n.databaseErrorText,
-            isError: true,
-          ),
-          // Takes a few milliseconds; a spinner would only flash.
-          _ => const SizedBox.shrink(),
-        },
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: switch (hosts) {
+            AsyncData(value: final list) when list.isEmpty => const SetupSteps(),
+            AsyncData(value: final list) => _HostList(hosts: list),
+            AsyncError() => MessageView(
+              icon: Icons.storage,
+              title: l10n.databaseErrorTitle,
+              text: l10n.databaseErrorText,
+              isError: true,
+            ),
+            // Takes a few milliseconds; a spinner would only flash.
+            _ => const SizedBox.shrink(),
+          },
+        ),
       ),
     );
   }
@@ -103,7 +110,7 @@ class _HostList extends ConsumerWidget {
           ];
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: pagePadding(context, left: 20, top: 8, right: 20, bottom: 32),
             children: [
               const ServerNotice(),
               if (isWide)

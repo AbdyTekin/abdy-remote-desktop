@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../app/texts.dart';
+import '../../services/pairing_service.dart' show deviceFingerprint;
 import '../../services/signaling_port.dart' show kAppVersion;
 import '../../widgets/common.dart';
 
@@ -17,15 +18,15 @@ class AboutPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final id = ref.watch(identityProvider).deviceId;
     // The same short form the PC shows when it asks for approval.
-    final fingerprint = [for (var i = 0; i < 12; i += 4) id.substring(i, i + 4).toUpperCase()]
-        .join('-');
+    final fingerprint = deviceFingerprint(id);
     final soft = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.about)),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          padding: pagePadding(context, left: 24, top: 16, right: 24, bottom: 32),
           children: [
             ReadableWidth(
               child: Column(

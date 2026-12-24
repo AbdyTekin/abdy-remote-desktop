@@ -94,6 +94,7 @@ class _StepRow extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               child: switch (state) {
                 _StepState.done => const Icon(
+                  key: ValueKey('done'),
                   Icons.check_circle,
                   size: 22,
                   color: SessionColors.accent,
@@ -103,6 +104,7 @@ class _StepRow extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2.5, color: SessionColors.accent),
                 ),
                 _StepState.waiting => const Icon(
+                  key: ValueKey('waiting'),
                   Icons.circle_outlined,
                   size: 22,
                   color: SessionColors.line,
@@ -169,8 +171,47 @@ class ReconnectingOverlay extends StatelessWidget {
   final VoidCallback onEnd;
 
   @override
+  Widget build(BuildContext context) => _Overlay(
+    leading: const SizedBox.square(
+      dimension: 24,
+      child: CircularProgressIndicator(strokeWidth: 3, color: SessionColors.accent),
+    ),
+    title: context.l10n.reconnectingTitle,
+    text: context.l10n.reconnectingText,
+    onEnd: onEnd,
+  );
+}
+
+/// Shown until the PC reports that somebody has unlocked it.
+class PcLockedOverlay extends StatelessWidget {
+  const PcLockedOverlay({required this.onEnd, super.key});
+
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) => _Overlay(
+    leading: const Icon(Icons.lock_outline, color: SessionColors.warm),
+    title: context.l10n.noticeLockedTitle,
+    text: context.l10n.noticeLocked,
+    onEnd: onEnd,
+  );
+}
+
+class _Overlay extends StatelessWidget {
+  const _Overlay({
+    required this.leading,
+    required this.title,
+    required this.text,
+    required this.onEnd,
+  });
+
+  final Widget leading;
+  final String title;
+  final String text;
+  final VoidCallback onEnd;
+
+  @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
     return ColoredBox(
       color: SessionColors.background.withValues(alpha: 0.78),
@@ -178,6 +219,7 @@ class ReconnectingOverlay extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.all(24),
           padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
+          constraints: const BoxConstraints(maxWidth: 480),
           decoration: BoxDecoration(
             color: SessionColors.surface,
             borderRadius: BorderRadius.circular(20),
@@ -185,10 +227,7 @@ class ReconnectingOverlay extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 3, color: SessionColors.accent),
-              ),
+              leading,
               const SizedBox(width: 18),
               Flexible(
                 child: Semantics(
@@ -197,9 +236,9 @@ class ReconnectingOverlay extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.reconnectingTitle, style: theme.textTheme.titleMedium),
+                      Text(title, style: theme.textTheme.titleMedium),
                       Text(
-                        l10n.reconnectingText,
+                        text,
                         style: theme.textTheme.bodyMedium?.copyWith(color: SessionColors.soft),
                       ),
                     ],
@@ -207,7 +246,7 @@ class ReconnectingOverlay extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              TextButton(onPressed: onEnd, child: Text(l10n.toolEnd)),
+              TextButton(onPressed: onEnd, child: Text(context.l10n.toolEnd)),
             ],
           ),
         ),

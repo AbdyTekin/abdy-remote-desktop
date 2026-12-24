@@ -33,6 +33,7 @@ class TransfersPage extends ConsumerWidget {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: transfers == null
             ? const SizedBox.shrink()
             : transfers.isEmpty
@@ -44,7 +45,7 @@ class TransfersPage extends ConsumerWidget {
             : ReadableWidth(
                 width: 760,
                 child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
+                  padding: pagePadding(context, left: 8, top: 4, right: 8, bottom: 24),
                   itemCount: transfers.length,
                   itemBuilder: (_, index) => _TransferRow(row: transfers[index]),
                 ),
@@ -145,7 +146,9 @@ String transferProblemText(L10n l10n, String code) {
     'denied' || 'io' || 'read_failed' => l10n.transferUnreadable,
     'changed' => l10n.transferChanged,
     'interrupted' => l10n.transferInterrupted,
-    'not_found' || 'forbidden' => l10n.transferNotFound,
+    'not_found' => l10n.transferNotFound,
+    'forbidden' => l10n.transferForbidden,
+    'busy' => l10n.transferBusy,
     _ => l10n.transferFailedCode(code),
   };
 }

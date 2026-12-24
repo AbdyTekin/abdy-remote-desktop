@@ -639,6 +639,12 @@ abstract class L10n {
   /// **'Klasör taşınmış, silinmiş ya da artık paylaşılmıyor olabilir.'**
   String get folderErrorText;
 
+  /// No description provided for @folderForbidden.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klasör paylaşılmıyor.'**
+  String get folderForbidden;
+
   /// No description provided for @folderErrorTitle.
   ///
   /// In tr, this message translates to:
@@ -1029,6 +1035,12 @@ abstract class L10n {
   /// **'Başka bir makro çalışıyor'**
   String get macroBusy;
 
+  /// No description provided for @macroCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makro durduruldu'**
+  String get macroCancelled;
+
   /// No description provided for @macroFailed.
   ///
   /// In tr, this message translates to:
@@ -1320,14 +1332,14 @@ abstract class L10n {
   /// No description provided for @noticeLocked.
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar kilitlendi. Kilit ekranı uzaktan açılamaz.'**
+  /// **'Kilit ekranı uzaktan açılamaz. Biri PC\'nin kilidini açınca görüntü geri gelir.'**
   String get noticeLocked;
 
-  /// No description provided for @noticeUnlocked.
+  /// No description provided for @noticeLockedTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarın kilidi açıldı'**
-  String get noticeUnlocked;
+  /// **'Bilgisayar kilitli'**
+  String get noticeLockedTitle;
 
   /// No description provided for @onBattery.
   ///
@@ -1442,6 +1454,12 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'{name} eşleşti'**
   String pairDoneTitle(String name);
+
+  /// No description provided for @pairFingerprintHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de şu kod görünmeli:'**
+  String get pairFingerprintHint;
 
   /// No description provided for @pairExpiredText.
   ///
@@ -2424,7 +2442,7 @@ abstract class L10n {
   /// No description provided for @toolVoice.
   ///
   /// In tr, this message translates to:
-  /// **'Sesle yaz'**
+  /// **'Dikte'**
   String get toolVoice;
 
   /// No description provided for @torch.
@@ -2510,6 +2528,18 @@ abstract class L10n {
   /// In tr, this message translates to:
   /// **'Bazı dosyalar aktarılamadı'**
   String get transferFailedTitle;
+
+  /// No description provided for @transferForbidden.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya paylaşılmıyor'**
+  String get transferForbidden;
+
+  /// No description provided for @transferBusy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar başka dosyalar gönderiyor. Biraz sonra yeniden dene.'**
+  String get transferBusy;
 
   /// No description provided for @transferHashMismatch.
   ///

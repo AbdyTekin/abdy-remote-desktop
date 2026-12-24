@@ -29,8 +29,9 @@ class SettingsPage extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.settings)),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          padding: pagePadding(context, left: 16, top: 4, right: 16, bottom: 32),
           children: [
             _Group(
               title: l10n.settingsLook,
