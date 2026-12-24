@@ -56,7 +56,7 @@ CRD'yi her gün kullanıyorum ve dört noktada takılıyorum. Kanıtlar: [analiz
 
 ## 5. Fonksiyonel gereksinimler
 
-Öncelik: **P0** vize prototipi, **P1** nihai sürüm, **P2** zaman kalırsa.
+Öncelik: **P0** prototip, **P1** nihai sürüm, **P2** zaman kalırsa.
 
 ### 5.1 Bağlantı ve cihazlar
 
@@ -86,7 +86,7 @@ CRD'yi her gün kullanıyorum ve dört noktada takılıyorum. Kanıtlar: [analiz
 
 | ID | Ö | Gereksinim | Kabul ölçütü |
 | :--- | :--- | :--- | :--- |
-| FR-20 | P1 | Yüzen denetim | Kenara yapışır, sürüklenir. 16:10 ekranda uzak görüntünün hiçbir pikselini kalıcı olarak kapatmaz; yan boşlukları kullanır. |
+| FR-20 | P1 | Floating controls (yüzen denetim) | Kenara yapışır, sürüklenir. 16:10 ekranda uzak görüntünün hiçbir pikselini kalıcı olarak kapatmaz; yan boşlukları kullanır. |
 | FR-21 | P0 | Trackpad ve dokunma modu | Tek dokunma sol tık, iki parmak dokunma sağ tık, iki parmak sürükleme kaydırma, çift dokun-sürükle seçim. Aktif modun adı yazılır. |
 | FR-22 | P0 | Doğrudan yazma | Klavyedeki her karakter anında gider; Türkçe karakterler (ğ, ü, ş, ı, İ, ö, ç) doğru çıkar. Metin kutusu modu isteğe bağlıdır. |
 | FR-23 | P1 | Kısayol çubuğu | Ctrl, Alt, Shift, Win yapışkan tuşlar; kullanıcı çubuğu düzenler, düzen SQLite'ta saklanır. |
@@ -287,10 +287,10 @@ Sürümler 24 Kasım 2026'da pub.dev ve Flutter sürüm listesinden okundu; T-00
 | 1 | Başlık, kapsam, iş planı dokümanı | Bu PRD ve [roadmap](roadmap.md) | Hazır |
 | 2 | Yürütücü ve organizasyon şeması | [Roadmap bölüm 2](roadmap.md#2-organizasyon-şeması) | Hazır |
 | 3 | GitHub, private ise hocaya görüntüleme izni | Private repo açıldı | **Hocayı davet etmek gerekiyor** |
-| 4 | Haftalık ilerleme raporu | `docs/raporlar/`, her hafta | H6'da başlar |
+| 4 | Haftalık ilerleme raporu | `docs/raporlar/`, her hafta | 1. haftada başlar |
 | 5 | Halkla ilişkiler | Her faz sonunda bir YouTube/blog paylaşımı | Planlı |
 | 6 | SQLite ve/veya uzak depolama | İkisi de (FR-60, FR-61) | Planlı |
-| 7 | Vize prototipi ve final sunumu | Faz 1 ve Faz 6 | Planlı |
+| 7 | Vize prototipi ve final sunumu | Faz 1 ve Faz 6 | Planlı; prototip vize haftasından sonra, 3. haftada |
 | 8 | Proje raporu | Faz 6; tüm dokümanlar depoda birikir | Planlı |
 | 9 | Mağaza yayını (opsiyonel) | Zaman kalırsa Play Store kapalı test | P2 |
 
@@ -305,6 +305,6 @@ intent'i, ana ekran widget'ı, çoklu dil, erişilebilirlik, yatay/dikey düzen,
 
 ## 14. Açık sorular
 
-1. Vize ve son ders haftalarının kesin numarası (roadmap H8 ve H14 varsayıyor).
+1. Son dersin kesin haftası (roadmap 5. haftayı varsayıyor).
 2. Dizüstünde kablolu ağ ve Wake-on-LAN desteği var mı? (FR-08 için)
 3. Sınıf ağında Tailscale doğrudan mı, relay üzerinden mi bağlanıyor? (R-05, sunumdan önce denenmeli)

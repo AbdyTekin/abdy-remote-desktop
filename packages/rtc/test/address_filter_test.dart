@@ -1,0 +1,63 @@
+import 'package:ard_protocol/ard_protocol.dart';
+import 'package:ard_rtc/ard_rtc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String candidate(String address, {String type = 'host'}) =>
+    'candidate:1 1 udp 2122260223 $address 50000 typ $type generation 0';
+
+void main() {
+  test('tailnet and private addresses are allowed', () {
+    for (final address in [
+      '100.64.0.1',
+      '100.127.255.254',
+      'fd7a:115c:a1e0::1',
+      '192.168.1.5',
+      '10.0.2.15',
+      '172.16.0.1',
+      '172.31.255.1',
+      'fd00::1',
+      'fe80::1',
+      '127.0.0.1',
+    ]) {
+      expect(isAllowedCandidate(candidate(address)), isTrue, reason: address);
+    }
+    expect(isAllowedCandidate(''), isTrue);
+  });
+
+  test('public, reflexive and relayed candidates are dropped (K-04)', () {
+    for (final address in ['8.8.8.8', '100.63.0.1', '100.128.0.1', '172.32.0.1', '2a00::1', 'x']) {
+      expect(isAllowedCandidate(candidate(address)), isFalse, reason: address);
+    }
+    for (final type in ['srflx', 'relay', 'prflx']) {
+      expect(isAllowedCandidate(candidate('192.168.1.5', type: type)), isFalse, reason: type);
+    }
+    expect(isAllowedCandidate('garbage'), isFalse);
+  });
+
+  test('descriptions lose only the disallowed candidate lines', () {
+    final sdp = [
+      'v=0',
+      'a=fingerprint:sha-256 AA',
+      'a=${candidate('8.8.8.8')}',
+      'a=${candidate('192.168.1.5')}',
+      '',
+    ].join('\r\n');
+    final filtered = filterSdp(sdp);
+    expect(filtered, contains('192.168.1.5'));
+    expect(filtered, contains('fingerprint'));
+    expect(filtered, isNot(contains('8.8.8.8')));
+    expect(filtered, endsWith('\r\n'));
+  });
+
+  test('connection kind', () {
+    expect(classifyConnection('192.168.1.2', '192.168.1.3'), ConnectionKind.local);
+    expect(classifyConnection('192.168.1.2', '100.100.1.1'), ConnectionKind.tailscale);
+    expect(classifyConnection(null, ''), ConnectionKind.unknown);
+  });
+
+  test('quality only scales down', () {
+    final balanced = QualityProfile.of(QualityMode.balanced);
+    expect(balanced.scaleDownFor(1280), 1);
+    expect(balanced.scaleDownFor(2560), closeTo(1.333, 0.001));
+  });
+}
