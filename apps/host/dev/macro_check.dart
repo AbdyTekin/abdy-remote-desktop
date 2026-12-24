@@ -38,11 +38,7 @@ void main() {
   test('programs open and come to the front', () async {
     await check('start notepad', const MacroOpenApp('n'), 'notepad.exe');
     final first = windows.windowOf('notepad.exe');
-    await check(
-      'site',
-      const MacroOpenLink(appId: 'z', url: 'https://example.com/'),
-      'zen.exe',
-    );
+    await check('site', const MacroOpenLink(appId: 'z', url: 'https://example.com/'), 'zen.exe');
     await check('notepad again', const MacroOpenApp('n'), 'notepad.exe');
     expect(windows.windowOf('notepad.exe'), first, reason: 'no second window');
     await check('zen again', const MacroOpenApp('z'), 'zen.exe');
