@@ -17,6 +17,7 @@ using flutter::EncodableValue;
 namespace {
 
 constexpr UINT kNetworkMessage = WM_APP + 2;
+constexpr UINT kCaretMessage = WM_APP + 3;
 
 std::wstring ToWide(const std::string& text) {
   if (text.empty()) return {};
@@ -183,6 +184,12 @@ void HostShell::OnCall(const Call& call, std::unique_ptr<Result> result) {
                                   ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
                                   : ES_CONTINUOUS);
     result->Success();
+  } else if (method == "caretPosition") {
+    if (caret_.Start(window_, kCaretMessage)) {
+      caret_result_ = std::move(result);
+    } else {
+      result->Success();
+    }
   } else if (method == "sleep") {
     result->Success(EncodableValue(SleepSystem(window_)));
   } else {
@@ -197,6 +204,20 @@ std::optional<LRESULT> HostShell::HandleMessage(UINT message, WPARAM wparam, LPA
     return 0;
   }
   switch (message) {
+    case kCaretMessage: {
+      const auto rect = caret_.Take();
+      if (!caret_result_) return 0;
+      if (rect) {
+        // The middle of the line, so that the line stays in view and not only its top.
+        caret_result_->Success(EncodableValue(EncodableList{
+            EncodableValue(static_cast<int64_t>(rect->left)),
+            EncodableValue(static_cast<int64_t>((rect->top + rect->bottom) / 2))}));
+      } else {
+        caret_result_->Success();
+      }
+      caret_result_ = nullptr;
+      return 0;
+    }
     case kNetworkMessage:
       Send("networkChanged");
       return 0;

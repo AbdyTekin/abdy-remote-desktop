@@ -197,6 +197,21 @@ void main() {
       expect(connected, [phone.deviceId]);
     });
 
+    test('tells where the text appears while the phone types', () async {
+      final transport = await connect(phone);
+      CursorPosition last() => transport.stats.whereType<CursorPosition>().last;
+      bench.shell.caret = (x: 0, y: 1439);
+      await until(() => transport.stats.whereType<CursorPosition>().isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(last().caret, isNull, reason: 'nobody types');
+      transport.receive(const TextInput('a'));
+      await until(() => last().caret != null);
+      expect(last().caret, (x: 0.0, y: 1.0));
+      // On another display it would lead the view to the wrong place.
+      bench.shell.caret = (x: -500, y: 0);
+      await until(() => last().caret == null);
+    });
+
     test('a data session shows nothing of the desktop', () async {
       final transport = await connect(phone, mode: SessionMode.data);
       expect(transport.opened, [null]);

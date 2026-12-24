@@ -65,6 +65,7 @@ class HostSession {
     source: _services.cursor,
     monitor: () => _monitor,
     send: _sendStats,
+    readCaret: _services.shell.caretPosition,
   );
   late final TelemetryReporter _telemetry = TelemetryReporter(
     read: _services.shell.systemSnapshot,
@@ -196,10 +197,13 @@ class HostSession {
         _input.scroll(message);
       case KeyStroke():
         _input.key(message);
+        _cursor.onTyping();
       case KeyCombo(:final keys):
         _input.combo(keys);
+        _cursor.onTyping();
       case TextInput(:final text):
         _input.text(text);
+        _cursor.onTyping();
       case ClipboardText():
         _run('clipboard', _clipboard.onRemoteText(message));
       case MediaCommand(:final action):

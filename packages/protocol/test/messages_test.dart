@@ -237,11 +237,15 @@ void main() {
         diskFree: 4,
         diskTotal: 5,
       );
-      for (final message in [telemetry, const CursorPosition(x: 0.1, y: 0.2)]) {
+      for (final message in [
+        telemetry,
+        const CursorPosition(x: 0.1, y: 0.2),
+        const CursorPosition(x: 0.1, y: 0.2, caret: (x: 0.5, y: 1)),
+      ]) {
         roundTrip(
           message.toJson(),
           (json) => StatsMessage.decode(jsonEncode(json)).toJson(),
-          optional: {'battery', 'volume', 'diskFree', 'diskTotal'},
+          optional: {'battery', 'volume', 'diskFree', 'diskTotal', 'caretX', 'caretY'},
         );
       }
       expect(() => StatsMessage.decode('{"t":"x"}'), throwsCode('unknown_type'));
