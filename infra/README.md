@@ -32,20 +32,20 @@ verebilirsiniz. Vermezseniz ilk açılışta log'da bir giriş bağlantısı ç�
 
 TrueNAS 24.10 veya üstü gerekir (uygulamalar Docker Compose ile çalışır).
 
-1. **İmaj erişimi.** İmajı `server-image` GitHub Actions iş akışı üretir. Depo private olduğu için
-   paket de private başlar. İki seçenek var:
+1. **İmaj erişimi.** İmajı `server-image` GitHub Actions iş akışı üretir. Yeni bir GHCR paketi
+   private başlar. İki seçenek var:
    - GitHub'da paketin sayfasında **Package settings > Change visibility > Public**. İmajda yalnızca
      derlenmiş sunucu bulunur; anahtar ya da ayar bulunmaz.
    - Ya da TrueNAS'ta **Apps > Configuration > Sign-in to a Docker registry**: adres
      `https://ghcr.io`, kullanıcı adınız ve `read:packages` yetkili bir GitHub token'ı.
 2. **Yedek klasörü (önerilir).** Bir dataset açın, örneğin `/mnt/tank/ard-backups`.
 3. **Apps > Discover Apps**, sağ üstteki **⋮ > Install via YAML**. Ad: `ard`.
-4. `compose.yaml` içeriğini yapıştırın ve `${...}` ile yazılmış şu değerleri doğrudan değiştirin:
+4. `compose.yaml` içeriğini yapıştırın. Olduğu gibi çalışır. İsterseniz `${...}` ile yazılmış şu
+   değerleri doğrudan değiştirin:
 
    | Yazan | Yerine |
    | :--- | :--- |
-   | `${ARD_DB_PASSWORD:?...}` | Tırnak içinde uzun, rastgele bir parola (tek yerde yazılır, diğerleri ona bağlıdır) |
-   | `${TS_AUTHKEY:-}` | Auth key; yoksa `""` |
+   | `${TS_AUTHKEY:-}` | Auth key |
    | `${ARD_BACKUP_DIR:-backups}` | `/mnt/tank/ard-backups` |
 
    Kalanlar varsayılan değerleriyle çalışır.
@@ -56,8 +56,8 @@ TrueNAS 24.10 veya üstü gerekir (uygulamalar Docker Compose ile çalışır).
 6. Tailscale panelinde `ard` makinesinin menüsünden **Disable key expiry** seçin. Seçilmezse
    sunucu yaklaşık altı ay sonra tailnet'ten düşer.
 
-Docker çalışan başka bir makinede: `.env.example` dosyasını `infra/.env` olarak kopyalayıp doldurun,
-sonra `docker compose -f infra/compose.yaml up -d`.
+Docker çalışan başka bir makinede `docker compose -f infra/compose.yaml up -d` yeterlidir.
+Ayarları değiştirmek için `.env.example` dosyasını `infra/.env` olarak kopyalayın.
 
 ### Güncelleme
 
@@ -100,19 +100,23 @@ TrueNAS'ta konteyner adları `ix-ard-` ile başlar; başka makinede `ard-` ile. 
 
 ```sh
 # Hemen yedek al (konteyner açılışta, son yedek 20 saatten eskiyse kendisi de alır)
-docker exec ix-ard-backup-1 sh -c 'pg_dump --format=custom --file=/backups/ard-elle.dump'
+docker exec ix-ard-backup-1 sh -c \
+  'PGPASSWORD=$(cat /secrets/db_password) pg_dump --format=custom --file=/backups/ard-elle.dump'
 
 # Yedekleri listele
 docker exec ix-ard-backup-1 ls -l /backups
 
 # Geri yükle: önce sunucuyu durdur, sonra yükle, sonra başlat
 docker stop ix-ard-server-1
-docker exec ix-ard-backup-1 pg_restore --clean --if-exists --single-transaction \
-  -d ard /backups/ard-20261224-003000.dump
+docker exec ix-ard-backup-1 sh -c 'PGPASSWORD=$(cat /secrets/db_password) \
+  pg_restore --clean --if-exists --single-transaction -d ard /backups/ard-20261224-003000.dump'
 docker start ix-ard-server-1
 ```
 
 `--single-transaction` sayesinde yarım kalan bir yükleme eski veriyi bozmaz.
+
+Veritabanı parolası ilk açılışta rastgele üretilir ve `db-secret` biriminde durur; `db-data` yalnızca
+bu parolayı kabul eder, bu yüzden ikisi birlikte yaşar.
 
 `tailscale-state` birimi makinenin tailnet kimliğini tutar ve yedeğe girmez. Kaybolursa yeniden giriş
 yapmak yeter.
