@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Abdy Remote</string>
+    <string name="share_target">PC\'ye gönder</string>
+    <string name="widget_name">PC durumu</string>
+    <string name="widget_description">Seçili bilgisayarın durumu ve iki makro</string>
+    <string name="widget_empty_title">Bilgisayar seçilmedi</string>
+    <string name="widget_empty_text">Uygulamayı açıp bir bilgisayar eşleştir</string>
+    <string name="transfer_channel">Dosya aktarımı</string>
+    <string name="transfer_channel_text">Süren aktarımların ilerlemesi</string>
+    <string name="transfer_cancel">İptal</string>
+</resources>

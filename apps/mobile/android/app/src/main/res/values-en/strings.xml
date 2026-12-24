@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Abdy Remote</string>
+    <string name="share_target">Send to PC</string>
+    <string name="widget_name">PC status</string>
+    <string name="widget_description">Status of the chosen computer and two macros</string>
+    <string name="widget_empty_title">No computer chosen</string>
+    <string name="widget_empty_text">Open the app and pair a computer</string>
+    <string name="transfer_channel">File transfer</string>
+    <string name="transfer_channel_text">Progress of running transfers</string>
+    <string name="transfer_cancel">Cancel</string>
+</resources>
