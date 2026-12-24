@@ -167,12 +167,14 @@ HICON TrayIcon::DrawIcon() const {
     graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
     graphics.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
     Gdiplus::ImageAttributes attributes;
+    // Without this the edge pixels are blended with black.
+    attributes.SetWrapMode(Gdiplus::WrapModeTileFlipXY);
     if (state_ == TrayState::kOffline) {
       Gdiplus::ColorMatrix fade = {{{0.3f, 0.3f, 0.3f, 0, 0},
                                     {0.59f, 0.59f, 0.59f, 0, 0},
                                     {0.11f, 0.11f, 0.11f, 0, 0},
                                     {0, 0, 0, 0.7f, 0},
-                                    {0, 0, 0, 0, 1}}};
+                                    {0.22f, 0.22f, 0.22f, 0, 1}}};
       attributes.SetColorMatrix(&fade);
     }
     graphics.DrawImage(&source, Gdiplus::Rect(0, 0, size, size), 0, 0, size * 2, size * 2,

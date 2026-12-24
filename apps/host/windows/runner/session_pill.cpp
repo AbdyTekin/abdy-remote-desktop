@@ -221,6 +221,10 @@ LRESULT SessionPill::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) n
       ::EndPaint(window_, &paint);
       return 0;
     }
+    case WM_PRINTCLIENT:
+      // Lets PrintWindow draw the bar for the documentation; screen capture can't see it.
+      Paint(reinterpret_cast<HDC>(wparam));
+      return 0;
     case WM_TIMER:
       // Another topmost window may have covered the bar, or something may have hidden it.
       ::SetWindowPos(window_, HWND_TOPMOST, 0, 0, 0, 0,
