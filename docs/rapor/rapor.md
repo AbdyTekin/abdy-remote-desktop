@@ -120,7 +120,7 @@ Durumlar: **Denendi**, gerçek Windows bilgisayar, sunucu ve Android 16 emülat�
 | NFR-02 | Girdiden görüntüye 150 ms (aynı ağ), 250 ms (farklı ağ) | Uçtan uca ölçülmedi. Kodlama 5 ms, ağ gidiş dönüşü 1 ms; imleç telefonda çizildiği için hareketi beklemez | Ölçülmedi |
 | NFR-03 | Aynı ağda 1080p, en az 30 fps | 1080p 30 fps, 1440p 20 fps, 720p 56 fps | Tuttu |
 | NFR-04 | Denetimler açıkken görünen uzak alan en az %70 | %72,0 (16:10 ekranda kuramsal üst sınır) | Tuttu |
-| NFR-05 | İnternete açık port sıfır | Sunucuda ve Windows uygulamasında dinleyen dış port yok; Compose dosyasını otomatik test denetliyor | Tuttu |
+| NFR-05 | İnternete açık port sıfır | Sunucuda dışarı açılan port, Windows uygulamasında dinleyen TCP portu yok; Compose dosyasını otomatik test denetliyor | Tuttu |
 | NFR-06 | 30 dk oturumda çökme yok | 30 dakikalık kesintisiz oturum denenmedi; en uzun test oturumu 8 dakika, çökme yok | Ölçülmedi |
 | NFR-07 | Dokunma hedefi en az 48 dp, TalkBack etiketleri, TR ve EN | Otomatik testlerle denetleniyor; TalkBack ile elle kullanılmadı | Kısmen |
 | NFR-08 | Aylık maliyet 0 TL | Tailscale Personal, GitHub ve kendi sunucum | Tuttu |

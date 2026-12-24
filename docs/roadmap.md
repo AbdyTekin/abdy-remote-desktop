@@ -54,7 +54,7 @@ Her görev tek oturumda bitecek büyüklüktedir; bitmiyorsa bölünür.
 | T-001 | Repo, CRD analizi, PRD, roadmap, ajan kuralları | - | Dosyalar `main` dalında | bitti |
 | T-002 | 1. tur sunumu | T-001 | 5 dakikada prova edildi | inceleme |
 | T-003 | Flutter SDK kurulumu, pub workspace iskeleti, CI (format, analyze, test) | T-001 | Üç uygulama açılır, CI yeşil, `AGENTS.md` komutları dolu | bitti |
-| T-004 | Spike R-01: Android ve Windows arasında Tailscale üzerinden WebRTC veri kanalı | T-003 | Dört ağ koşulunda sonuç tablosu ve karar | bitti |
+| T-004 | Spike R-01: Android ve Windows arasında Tailscale üzerinden WebRTC veri kanalı | T-003 | Dört ağ koşulunda sonuç tablosu ve karar | sürüyor |
 | T-005 | Spike R-02: Windows ekran yakalama, `SendInput`, CPU/fps/gecikme ölçümü | T-003 | Ölçüm tablosu, NFR güncellemesi | bitti |
 
 T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, Tailscale yalnızca relay.
@@ -65,7 +65,7 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-010 | `packages/protocol` v1: zarf, imza, sürüm | - | T-003 | Reddetme testleri dâhil yeşil | bitti |
 | T-011 | Sunucu: şema, cihaz kaydı, durum, signaling | FR-03, FR-61 | T-010 | İki sahte cihaz testte eşleşir | bitti |
-| T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | sürüyor |
+| T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | bitti |
 | T-013 | Host: tray, QR, onay penceresi, iptal | FR-01, FR-06 | T-010, T-011 | Süresi geçen kod reddedilir | bitti |
 | T-014 | Mobil: QR okuma, cihaz listesi, SQLite | FR-01, FR-02, FR-60 | T-010, T-011 | Sunucu kapalıyken liste açılır | bitti |
 | T-015 | `packages/rtc` ve ekran yayını | FR-04, FR-10 | T-004, T-005, T-013, T-014 | Farklı ağdan ilk kare | sürüyor |
@@ -105,8 +105,8 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 
 | ID | Görev | Bağlı | Bitti sayılır | Durum |
 | :--- | :--- | :--- | :--- | :--- |
-| T-050 | Güvenlik gözden geçirmesi (PRD bölüm 8'in her satırı) | Faz 4 | Her satır için test veya kanıt | yapılacak |
-| T-051 | NFR ölçümleri ve 30 dk dayanıklılık | Faz 4 | NFR tablosunda ölçülen değerler | yapılacak |
+| T-050 | Güvenlik gözden geçirmesi (PRD bölüm 8'in her satırı) | Faz 4 | Her satır için test veya kanıt | bitti |
+| T-051 | NFR ölçümleri ve 30 dk dayanıklılık | Faz 4 | NFR tablosunda ölçülen değerler | sürüyor |
 | T-052 | Erişilebilirlik ve TR/EN metinler | Faz 4 | NFR-07 | sürüyor |
 | T-053 | P2 adayları: widget, çoklu monitör, ses, Wake-on-LAN | T-051 | Yalnızca zaman kalırsa | sürüyor |
 
@@ -114,9 +114,9 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 
 | ID | Görev | Bağlı | Bitti sayılır | Durum |
 | :--- | :--- | :--- | :--- | :--- |
-| T-060 | Nihai sunum ve canlı demo | Faz 5 | Son derste sunuldu | yapılacak |
-| T-061 | Final videosu | T-060 | Gönderildi | yapılacak |
-| T-062 | Proje raporu, tüm dosyalar dâhil | T-060 | Gönderildi | yapılacak |
+| T-060 | Nihai sunum ve canlı demo | Faz 5 | Son derste sunuldu | sürüyor |
+| T-061 | Final videosu | T-060 | Gönderildi | sürüyor |
+| T-062 | Proje raporu, tüm dosyalar dâhil | T-060 | Gönderildi | sürüyor |
 | T-063 | Opsiyonel: Play Store kapalı test | T-051 | Yayında | yapılacak |
 
 ## 4. Haftalık ritim
