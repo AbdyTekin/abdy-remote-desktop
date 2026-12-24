@@ -198,10 +198,15 @@ Görüntüler uydurma verilerle, gerçek uygulamadan alındı.
 <figure markdown="0"><img class="cerceve" src="../images/mobile/oturum-yatay.png"><figcaption>Yatay oturum: denetimler boş yan alanda, uzak görüntünün hiçbir pikselini kapatmıyor</figcaption></figure>
 
 <div class="sira" markdown="0">
+<figure><img class="cerceve" src="../images/mobile/oturum-yatay-klavye.png"><figcaption>Saydam klavye görüntünün üzerinde, görüntü yerinden oynamıyor</figcaption></figure>
+<figure><img class="cerceve" src="../images/mobile/oturum-odak.png"><figcaption>Bölgeye odaklanma: yalnızca seçilen bölüm görünür</figcaption></figure>
+</div>
+
+<div class="sira" markdown="0">
 <figure><img class="cerceve" src="../images/mobile/oturum-dikey-klavye.png"><figcaption>Dikey oturum, doğrudan yazma</figcaption></figure>
 <figure><img class="cerceve" src="../images/mobile/dikte.png"><figcaption>Sesle yazma: metin göndermeden önce görünür</figcaption></figure>
 <figure><img class="cerceve" src="../images/mobile/paylas.png"><figcaption>Android paylaşım menüsünden PC'ye</figcaption></figure>
-<figure><img class="cerceve" src="../images/mobile/gecmis.png"><figcaption>Oturum geçmişi</figcaption></figure>
+<figure><img class="cerceve" src="../images/mobile/makro-claude.png"><figcaption>Tek dokunuşla Claude oturumu makrosu</figcaption></figure>
 </div>
 
 <div class="sira" markdown="0">
@@ -264,7 +269,8 @@ yapay zekâ ajanlarına bırakılmasıyla fazların paralel yürütülebilmesidi
 | Android uygulaması (T-014, T-020, T-021, T-024, T-032, T-040, T-041, T-052, T-053) | 2-5. hafta | 24 Aralık 2026 | PR 7 |
 | Uçtan uca test ve ölçüm (T-051) | 5. hafta | 24 Aralık 2026 | PR 8 |
 | Son cihaz denetimleri, ekran görüntüleri (T-061) | 5. hafta | 24 Aralık 2026 | PR 9 |
-| Rapor, sunum, videolar (T-060, T-061, T-062) | 5. hafta ve final | 24 Aralık 2026 | Bu rapor |
+| Rapor, sunum, videolar (T-060, T-061, T-062) | 5. hafta ve final | 24 Aralık 2026 | PR 10 |
+| Telefon denemesi ve istekleri (T-054) | 5. hafta | 24 Aralık 2026 | PR 11 |
 {: .serbest }
 
 ## 8. Test ve doğrulama
@@ -273,12 +279,12 @@ yapay zekâ ajanlarına bırakılmasıyla fazların paralel yürütülebilmesidi
 
 | Bölüm | Test sayısı | Kapsam |
 | :--- | ---: | :--- |
-| `packages/protocol` | 54 | Mesajlar, imza, tekrar koruması, eşleştirme, dosya adı |
+| `packages/protocol` | 56 | Mesajlar, imza, tekrar koruması, eşleştirme, dosya adı |
 | `packages/rtc` | 24 | Sunucu bağlantısı, kopma, adres filtresi |
 | `apps/server` | 87 | Gerçek PostgreSQL ile eşleştirme, iletim, senkron, yetki |
-| `apps/host` | 149 | Oturum, girdi, dosya, makro, izinler, arayüz |
-| `apps/mobile` | 247 | Hareketler, yazma, kilit, senkron, dosya, arayüz |
-| **Toplam** | **561** | Her pull request'te GitHub Actions üzerinde çalışır |
+| `apps/host` | 157 | Oturum, girdi, dosya, makro, izinler, arayüz |
+| `apps/mobile` | 261 | Hareketler, yazma, kilit, senkron, dosya, arayüz |
+| **Toplam** | **585** | Her pull request'te GitHub Actions üzerinde çalışır |
 
 ### 8.2 Uçtan uca test
 
@@ -361,6 +367,7 @@ niyetli bir sunucu, sonsuz küçük parçaya bölünmüş tek bir mesajla telefo
 - Windows kilit ekranı ve yönetici onayı (UAC) penceresi yönetilemez; uygulama kullanıcı yetkisiyle çalışır.
 - Yalnızca Android istemci ve Windows bilgisayar desteklenir.
 - Telefonda ve bilgisayarda Tailscale açık olmalıdır. Ev interneti kesilirse yeni oturum açılamaz.
+- Bölgeye odaklanma yalnızca görüntüyü ve imleci sınırlar; klavye kısayolları bütün bilgisayarda çalışır.
 - Birden fazla monitör, donanım klavye ve faresi ile TalkBack gerçek donanımda denenmedi.
 - Telefondan bilgisayara dosya hızı, paket kaybı olan ağlarda WebRTC'nin tıkanıklık denetimiyle sınırlıdır.
 
