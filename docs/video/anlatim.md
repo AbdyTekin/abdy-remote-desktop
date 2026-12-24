@@ -52,7 +52,7 @@ Mobil tarafta en çok uğraştıran parça hareket motoru. Tek dokunuş, çift d
 Telefondaki veriler SQLite'ta, drift kütüphanesiyle. Bilgisayarlar, oturum geçmişi, kısayol düzeni, makrolar, aktarımlar ve ayarlar burada. Sunucu kapalıyken de bilgisayar listesi açılıyor. Yapılan değişiklikler senkron kuyruğuna yazılıyor ve bağlantı gelince sunucuya gidiyor. Cihazın özel anahtarı ise bu veritabanında değil, Android Keystore ile korunan güvenli depoda.
 
 ## a17 [slide:kalite]
-Kaliteyi nasıl denetledim? Beş yüzden fazla otomatik test var ve her değişiklik GitHub Actions'ta bu testlerden geçiyor. Kodu yazarken yapay zekâ kodlama ajanları kullandım. Ne yapılacağını, kabul ölçütlerini ve güvenlik kurallarını PRD dokümanında tanımladım; ajanlar bu kurallara göre çalıştı. Bir ajanın yazdığını başka bir ajan inceledi. Bu incelemeler gerçek hatalar buldu; örneğin bilgisayar uykudan uyanınca kendini çevrimiçi sanabiliyordu. Hepsi düzeltildi ve her biri için test eklendi.
+Kaliteyi nasıl denetledim? Beş yüzden fazla otomatik test var ve her değişiklik GitHub Actions'ta bu testlerden geçiyor. Kodu yazarken yapay zekâ kodlama ajanları kullandım. Ne yapılacağı, kabul ölçütleri ve güvenlik kuralları PRD dokümanında yazılı; ajanlar bu kurallara göre çalıştı. Bir ajanın yazdığını başka bir ajan inceledi. Bu incelemeler gerçek hatalar buldu; örneğin bilgisayar uykudan uyanınca kendini çevrimiçi sanabiliyordu. Hepsi düzeltildi ve her biri için test eklendi.
 
 ## b01 [slide:kullanim]
 Şimdi uygulamayı kullanalım. Önce bilgisayarı ekleyeceğim, sonra ekranına bağlanıp yöneteceğim, ardından diğer özelliklere geçeceğim.
