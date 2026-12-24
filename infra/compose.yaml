@@ -1,0 +1,188 @@
+# Home server of Abdy Remote Desktop. See infra/README.md (Turkish) for the installation.
+#
+# Nothing here publishes a port. The only way in is Tailscale Serve, which is reachable
+# inside the tailnet and never from the internet (K-03, NFR-05). Don't add `ports:` and
+# don't turn on Funnel.
+name: ard
+
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.104.7
+    hostname: ${TS_HOSTNAME:-ard}
+    environment:
+      TS_HOSTNAME: ${TS_HOSTNAME:-ard}
+      # Optional. Without a key the log shows a login link on the first start.
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      # The default of one minute would replace the login link before anyone can open it.
+      TS_BOOT_TIMEOUT: 30m
+      TS_STATE_DIR: /var/lib/tailscale
+      # No TUN device and no NET_ADMIN: Serve works without them.
+      TS_USERSPACE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+    configs:
+      - source: tailscale-serve
+        target: /config/serve.json
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+    # `outside` is only for reaching Tailscale; `relay` leads to the server.
+    networks: [outside, relay]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # Fails until the machine has been added to the tailnet.
+      test: [CMD, tailscale, status, --peers=false]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
+    depends_on:
+      server:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 200
+    restart: unless-stopped
+    logging: &logging
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+  server:
+    image: ${ARD_SERVER_IMAGE:-ghcr.io/abdytekin/ard-server:latest}
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: ard
+      DATABASE_USER: ard
+      DATABASE_PASSWORD: &db-password ${ARD_DB_PASSWORD:?Set ARD_DB_PASSWORD to a long random password}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Only Tailscale Serve can reach the server, and it sets X-Forwarded-For itself.
+      TRUST_PROXY: "true"
+      # Wake-on-LAN stays off: broadcasts don't leave these networks. See infra/README.md.
+      WAKE_BROADCAST: ${WAKE_BROADCAST:-}
+    networks: [relay, data]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 100
+    restart: unless-stopped
+    logging: *logging
+
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: ard
+      POSTGRES_USER: ard
+      POSTGRES_PASSWORD: *db-password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # Over TCP, because during the first start a temporary server answers on the socket.
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U ard -d ard]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 1m
+      start_interval: 1s
+    shm_size: 128m
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 200
+    stop_grace_period: 1m
+    restart: unless-stopped
+    logging: *logging
+
+  backup:
+    image: postgres:17.12-alpine
+    environment:
+      PGHOST: db
+      PGDATABASE: ard
+      PGUSER: ard
+      PGPASSWORD: *db-password
+    entrypoint: [sh, /config/backup.sh]
+    configs:
+      - source: backup-script
+        target: /config/backup.sh
+    volumes:
+      - ${ARD_BACKUP_DIR:-backups}:/backups
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    healthcheck:
+      # Unhealthy when the newest backup is older than 26 hours.
+      test: [CMD-SHELL, "find /backups -name 'ard-*.dump' -mmin -1560 | grep -q ."]
+      interval: 5m
+      timeout: 5s
+      retries: 1
+      start_period: 2m
+      start_interval: 5s
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 50
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  outside:
+  # `internal` means no route to the LAN or the internet, in either direction.
+  relay:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  tailscale-state:
+  db-data:
+  backups:
+
+# Inline, so this file can be pasted into TrueNAS on its own. `$$` is a literal `$`.
+configs:
+  tailscale-serve:
+    # Tailscale fills in TS_CERT_DOMAIN. Never add "AllowFunnel".
+    content: |
+      {
+        "TCP": {"443": {"HTTPS": true}},
+        "Web": {
+          "$${TS_CERT_DOMAIN}:443": {
+            "Handlers": {"/": {"Proxy": "http://server:8080"}}
+          }
+        }
+      }
+
+  backup-script:
+    content: |
+      # Dumps the database once a day at 00:30 UTC (03:30 in Turkey) and keeps 14 days.
+      partial=/backups/partial.tmp
+      backup() {
+        target="/backups/ard-$$(date -u +%Y%m%d-%H%M%S).dump"
+        # The dump gets its final name once it is complete and readable. Old ones expire
+        # only after that, so repeated failures never cost the last good backup.
+        if pg_dump --format=custom --file="$$partial" &&
+          pg_restore --list "$$partial" > /dev/null; then
+          mv "$$partial" "$$target"
+          find /backups -maxdepth 1 -name 'ard-*.dump' -mtime +13 -delete
+          echo "backup written: $$target"
+        else
+          echo "backup failed" >&2
+        fi
+      }
+
+      trap 'exit 0' TERM INT
+      # After a restart there is no need for another one if the last is recent.
+      find /backups -name 'ard-*.dump' -mmin -1200 | grep -q . || backup
+      while true; do
+        # Seconds until the next 00:30 UTC.
+        now=$$(date -u +%s)
+        sleep $$(( 86400 - (now - 1800) % 86400 )) &
+        wait $$!
+        backup
+      done

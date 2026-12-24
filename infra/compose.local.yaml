@@ -1,0 +1,60 @@
+# Server and database on this computer, without Tailscale: for development, and for a demo
+# when the home internet is down (R-06).
+#
+#   docker compose -f infra/compose.local.yaml up -d --wait
+#   curl http://127.0.0.1:8080/health
+#
+# The port is bound to this computer only. An Android emulator reaches it as
+# http://10.0.2.2:8080; for a real phone see infra/README.md.
+name: ard-local
+
+services:
+  server:
+    image: ${ARD_SERVER_IMAGE:-ghcr.io/abdytekin/ard-server:latest}
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: ard
+      DATABASE_USER: ard
+      DATABASE_PASSWORD: ard-local
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      WAKE_BROADCAST: ${WAKE_BROADCAST:-}
+    ports:
+      - ${ARD_LOCAL_BIND:-127.0.0.1}:${ARD_LOCAL_PORT:-8080}:8080
+    networks: [front, data]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+    restart: unless-stopped
+
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: ard
+      POSTGRES_USER: ard
+      # A fixed password is fine here: only the server can reach the database.
+      POSTGRES_PASSWORD: ard-local
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U ard -d ard]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 1m
+      start_interval: 1s
+    mem_limit: 512m
+    restart: unless-stopped
+
+networks:
+  front:
+  data:
+    internal: true
+
+volumes:
+  db-data:
