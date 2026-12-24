@@ -20,8 +20,8 @@ K-04, T-015) in branches, commits, PRs and code comments where they help.
 
 ## Current state
 
-The workspace, `packages/protocol` and `packages/rtc` exist. The roadmap has the status of
-each task. Don't document a command that hasn't been run.
+The workspace, `packages/protocol`, `packages/rtc` and `apps/server` with its `infra/` files
+exist. The roadmap has the status of each task. Don't document a command that hasn't been run.
 
 ## Working across agents
 
@@ -97,6 +97,11 @@ C++ and ATL, and Windows Developer Mode for plugin symlinks.
 | Analyze | `dart analyze --fatal-infos` |
 | Test protocol | `dart test packages/protocol` |
 | Test rtc | `flutter test packages/rtc` |
+| Start the server's test database | `docker compose -f infra/compose.test.yaml up -d --wait` |
+| Test server | `dart test apps/server`, with `ARD_TEST_DATABASE_URL=postgres://ard:ard@127.0.0.1:55432/ard`; without it the integration tests are skipped |
+| Build the server image | `docker build -f apps/server/Dockerfile -t ard-server:dev .` |
+| Run the server locally | `docker compose -f infra/compose.local.yaml up -d --wait`, with `ARD_SERVER_IMAGE=ard-server:dev` |
+| Check a running server | `dart run apps/server/tool/smoke.dart http://127.0.0.1:8080` |
 
 Material widgets come from `package:material_ui/material_ui.dart`, not from
 `package:flutter/material.dart`.
@@ -152,7 +157,8 @@ This app gives full control of a computer. Don't weaken these without being aske
 ## Screenshots and data
 
 Mask email addresses, tailnet names, device names and tokens before adding an image. The
-instructor and other students may see this repo.
+repo is public. The same goes for code, docs, commits and PRs: no tailnet names, no addresses
+of the user's devices.
 
 ## Git
 

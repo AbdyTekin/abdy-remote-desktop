@@ -64,8 +64,8 @@ T-004 koşulları: aynı Wi-Fi, telefon mobil veride, dizüstü okul ağında, T
 | ID | Görev | FR | Bağlı | Bitti sayılır | Durum |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-010 | `packages/protocol` v1: zarf, imza, sürüm | - | T-003 | Reddetme testleri dâhil yeşil | yapılacak |
-| T-011 | Sunucu: şema, cihaz kaydı, durum, signaling | FR-03, FR-61 | T-010 | İki sahte cihaz testte eşleşir | yapılacak |
-| T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | yapılacak |
+| T-011 | Sunucu: şema, cihaz kaydı, durum, signaling | FR-03, FR-61 | T-010 | İki sahte cihaz testte eşleşir | bitti |
+| T-012 | Compose ve Tailscale sidecar, TrueNAS'a kurulum, yedek | FR-61 | T-011 | Telefondan `/health` yanıtı, dış porttan yanıt yok | sürüyor |
 | T-013 | Host: tray, QR, onay penceresi, iptal | FR-01, FR-06 | T-010, T-011 | Süresi geçen kod reddedilir | yapılacak |
 | T-014 | Mobil: QR okuma, cihaz listesi, SQLite | FR-01, FR-02, FR-60 | T-010, T-011 | Sunucu kapalıyken liste açılır | yapılacak |
 | T-015 | `packages/rtc` ve ekran yayını | FR-04, FR-10 | T-004, T-005, T-013, T-014 | Farklı ağdan ilk kare | yapılacak |

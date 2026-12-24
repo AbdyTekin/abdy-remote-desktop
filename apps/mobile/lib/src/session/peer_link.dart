@@ -150,7 +150,10 @@ class _RendererVideo implements RemoteVideo {
   ValueListenable<Size?> get size => _size;
 
   void show(MediaStream stream) {
-    if (!_disposed && stream.getVideoTracks().isNotEmpty) renderer.srcObject = stream;
+    // Switching the PC's sound on renegotiates and announces the same stream again. Setting
+    // it a second time would only make the picture blink.
+    final isNew = renderer.srcObject?.id != stream.id;
+    if (!_disposed && isNew && stream.getVideoTracks().isNotEmpty) renderer.srcObject = stream;
   }
 
   void _update() {

@@ -75,6 +75,11 @@ class PairingTicket {
   final DevicePublicKey? hostKey;
 }
 
+/// Short form of a device's ID that the PC shows when it asks its owner. Comparing it by eye
+/// proves that the request on the PC comes from this phone.
+String deviceFingerprint(String deviceId) =>
+    [for (var i = 0; i < 12; i += 4) deviceId.substring(i, i + 4)].join('-').toUpperCase();
+
 enum PairingStep { reachingServer, waitingForApproval }
 
 class PairedHost {
