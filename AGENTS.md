@@ -11,8 +11,8 @@ Mobile Programming project built by one person.
 
 | File | Read it when |
 | :--- | :--- |
-| [docs/prd.md](docs/prd.md) | Always. Requirements (FR, NFR), decisions (K), risks (R), security model |
-| [docs/roadmap.md](docs/roadmap.md) | Always. Task list (T) and what is in progress |
+| [docs/prd.md](docs/prd.md) | Starting any task. Requirements (FR, NFR), decisions (K), risks (R), security model |
+| [docs/roadmap.md](docs/roadmap.md) | Starting any task. Task list (T) and what is in progress |
 | [docs/crd-analizi.md](docs/crd-analizi.md) | Working on UI, or on anything compared with Chrome Remote Desktop |
 
 Docs are in Turkish because the class and the instructor read them. Cite IDs (FR-22,
@@ -20,8 +20,8 @@ K-04, T-015) in branches, commits, PRs and code comments where they help.
 
 ## Current state
 
-The workspace, `packages/protocol`, `packages/rtc` and `apps/server` with its `infra/` files
-exist. The roadmap has the status of each task. Don't document a command that hasn't been run.
+v1.0.0 was released on 2026-12-24 with the phone app, the Windows host and the server. The
+roadmap has the status of each task. Don't document a command that hasn't been run.
 
 ## Working across agents
 
@@ -75,7 +75,7 @@ One pub workspace (K-06): a single `pubspec.lock` at the root, and every package
 | Path | Holds |
 | :--- | :--- |
 | `docs/` | PRD, roadmap, analysis, reports, screenshots |
-| `apps/mobile/` | Flutter Android client (`ard_mobile`) |
+| `apps/mobile/` | Flutter Android client (`ard_mobile`). **Read [its notes](apps/mobile/AGENTS.md) before you work there**, because not every tool loads them by itself |
 | `apps/host/` | Flutter Windows host (`ard_host`) |
 | `apps/server/` | Dart server: registration, presence, signaling, sync (`ard_server`) |
 | `packages/protocol/` | Shared messages, signing, versioning. No Flutter imports |
